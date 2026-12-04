@@ -92,9 +92,54 @@
       .toLowerCase();
   }
   // 基底宽松键：先剥季度等后缀得到基底标题，再按完整标题键归一（连标点也剥掉）。
-  // 新番导视判「已看过」用它：导视名与日志名只差标点 / 季度写法时也能对上。
   function baseLooseKeyOf(name) {
     return fullKeyOf(baseTitleOf(name));
+  }
+  // 中文 / 全角数字转整数（一、二…十、十一、3、３）；解析不了返回 NaN
+  function cnNum(t) {
+    const s = String(t || '').replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
+    if (/^\d+$/.test(s)) return parseInt(s, 10);
+    const D = { 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 };
+    if (s === '十') return 10;
+    if (s.length === 2 && s[0] === '十' && D[s[1]] != null) return 10 + D[s[1]];
+    if (s.length === 2 && s[1] === '十' && D[s[0]] != null) return D[s[0]] * 10;
+    if (s.length === 1 && D[s] != null) return D[s];
+    return NaN;
+  }
+  // 季度签名：这部是系列里的哪一作——第几季 + 第几部分 / 前后篇 / 第几酷。
+  // 剧场版 / 总集篇单独一类；最终季 / 完结篇记 'sF'；没有任何标记 = 第一季 's1'。
+  // 导视判「已看过」时基底相同还不够，签名也必须相同，否则同系列没看过的新季
+  // （甚至还没开播的）会被误判成已看过。
+  function seasonSigOf(name) {
+    const s = String(name || '');
+    if (/剧场版|劇場版|总集篇|總集篇/.test(s)) return 'movie';
+    let season = null;
+    let m = s.match(/第([0-9０-９]+|[一二三四五六七八九十]+)[季期幕]/);
+    if (m && !isNaN(cnNum(m[1]))) season = cnNum(m[1]);
+    if (season == null) {
+      m = s.match(/[Ss]eason[\s.]*([0-9]+)/) || s.match(/([0-9]+)(?:st|nd|rd|th)[\s.]*[Ss]eason/);
+      if (m) season = parseInt(m[1], 10);
+    }
+    if (season == null) {
+      m = s.match(/[\s　](II|III|IV|V|VI|Ⅱ|Ⅲ|Ⅳ|Ⅴ|Ⅵ)\s*$/);
+      if (m) season = { II: 2, III: 3, IV: 4, V: 5, VI: 6, 'Ⅱ': 2, 'Ⅲ': 3, 'Ⅳ': 4, 'Ⅴ': 5, 'Ⅵ': 6 }[m[1]];
+    }
+    if (season == null) {
+      if (/最终季|最終季|完结季|完結季|完结篇|完結篇|最终章|最終章/.test(s)) return 'sF';
+      season = 1;
+    }
+    let part = '';
+    const pm = s.match(/第([0-9０-９]+|[一二三四五六七八九十]+)部分/);
+    if (pm && !isNaN(cnNum(pm[1]))) part = 'P' + cnNum(pm[1]);
+    else {
+      const pp = s.match(/[Pp][Aa][Rr][Tt][\s.]*([0-9]+)/);
+      if (pp) part = 'P' + parseInt(pp[1], 10);
+      else if (/后篇|後編|后半/.test(s)) part = 'B';
+      else if (/前篇|前編|前半/.test(s)) part = 'A';
+    }
+    const cm = s.match(/第([0-9０-９]+)クール/);
+    if (cm && !isNaN(cnNum(cm[1]))) part += 'C' + cnNum(cm[1]);
+    return 's' + season + part;
   }
   // ---------- 观看次数（watchNo） ----------
   // 一条记录是第几遍看：watchNo 缺失时由 rewatch 推导（二刷过 = 2，没刷过 = 1）。
@@ -2788,17 +2833,23 @@
       seasonsData[seasonsData.length - 1] || null;
   }
 
-  // 导视条目匹配到的记录：精确同名优先；否则用基底宽松键比对——条目基底与任一
-  // 记录的片名基底、或任一记录的系列名基底相同就算匹配到。导视名（Bangumi）与
-  // 日志名常只差标点 / 空格 / 季度写法，只对精确名会漏判，漏判的条目还留着导入
-  // 按钮，一点就重复记一份。「已看过」徽标与详情面板共用这一个匹配函数。
+  // 导视条目匹配到的记录：精确同名、完整标题键相同优先；再退到「基底相同 +
+  // 季度签名相同」——导视名（Bangumi）与日志名常只差标点 / 空格，只对精确名会
+  // 漏判；但只比基底会把同系列没看过的新季（甚至还没开播的未来季）误判成
+  // 已看过，所以季度 / 部分 / 前后篇必须也对得上。系列名基底相同也可匹配，
+  // 同样要求季度签名一致。「已看过」徽标与详情面板共用这一个匹配函数。
   function findSeasonMatchRecord(it) {
     const exact = records.find((r) => r.name === it.name);
     if (exact) return exact;
+    const fkey = fullKeyOf(it.name);
+    const byFull = records.find((r) => fullKeyOf(r.name) === fkey);
+    if (byFull) return byFull;
     const key = baseLooseKeyOf(it.name);
     if (!key) return null;
-    return records.find((r) => baseLooseKeyOf(r.name) === key ||
-      (!!r.series && baseLooseKeyOf(r.series) === key)) || null;
+    const sig = seasonSigOf(it.name);
+    return records.find((r) => seasonSigOf(r.name) === sig &&
+      (baseLooseKeyOf(r.name) === key ||
+       (!!r.series && baseLooseKeyOf(r.series) === key))) || null;
   }
   function seasonItemWatched(it) {
     return !!findSeasonMatchRecord(it);
