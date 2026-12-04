@@ -1958,6 +1958,11 @@
     }
   }
 
+  // 是否含日文假名（平假名 / 片假名）——用来识别日文文本
+  function hasKana(s) {
+    return /[぀-ヿ]/.test(String(s || ''));
+  }
+
   // 把 enrichData 里有、而记录里还空着的字段填上；返回实际更新的记录数。
   async function applyEnrichData() {
     const batch = db.batch();
@@ -1980,8 +1985,14 @@
       if (Array.isArray(e.tags) && e.tags.length && !(Array.isArray(r.tags) && r.tags.length)) {
         updates.tags = e.tags.slice();
       }
-      // 简介同样只填空：记录简介为空、补全条目带了简介时才填
-      if (e.summary && !(r.summary && String(r.summary).trim())) updates.summary = e.summary;
+      // 简介：一般只填空；但记录里存的是日文简介（含假名）、而补全条目给的
+      // 是中文简介（不含假名）时破例覆盖——补全数据中文化后，把早先按原文
+      // 填进去的日文简介换成中文。换完的简介不再含假名，天然幂等。
+      if (e.summary) {
+        const curSummary = r.summary && String(r.summary).trim();
+        if (!curSummary) updates.summary = e.summary;
+        else if (hasKana(curSummary) && !hasKana(e.summary)) updates.summary = e.summary;
+      }
       if (Object.keys(updates).length) {
         batch.update(db.collection('records').doc(r.id), updates);
         updated++;
