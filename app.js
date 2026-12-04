@@ -1636,6 +1636,11 @@
       .filter((s) => s.count >= 2)
       .sort((a, b) => b.count - a.count || b.episodes - a.episodes)
       .slice(0, 10);
+    // 系列总集数排行：所有系列都参与（含只有一部的），按整个系列的集数合计排
+    const seriesEpsTop = Object.keys(seriesMap).map((k) => seriesMap[k])
+      .filter((s) => s.episodes > 0)
+      .sort((a, b) => b.episodes - a.episodes || b.count - a.count)
+      .slice(0, 10);
     return {
       records: list.length,
       titles: titles.size,
@@ -1648,7 +1653,7 @@
       latest: byRelease.slice().reverse().slice(0, 10),
       releaseMissing: list.length - withRelease.length,
       ratingTop, ratingAvg, ratingCount: rated.length,
-      tagCounts, seriesTop
+      tagCounts, seriesTop, seriesEpsTop
     };
   }
 
@@ -1850,6 +1855,13 @@
       '<span class="when">共 ' + x.episodes + ' 集</span>', i)
     ).join('');
     $('series-top-empty').classList.toggle('hidden', s.seriesTop.length > 0);
+
+    // 系列总集数 Top 10（所有系列参与，按整个系列集数合计排）
+    $('series-eps-list').innerHTML = s.seriesEpsTop.map((x, i) => rankLi(
+      esc(x.name) + '<span class="eps">' + x.episodes + ' 集</span>' +
+      '<span class="when">' + x.count + ' 部</span>', i)
+    ).join('');
+    $('series-eps-empty').classList.toggle('hidden', s.seriesEpsTop.length > 0);
 
     // 年度报告的时期下拉：全部 + 数据里出现过的时期（保持已选中的值）
     const curPoster = els.posterPeriod.value;
