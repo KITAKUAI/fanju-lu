@@ -942,6 +942,21 @@
 
   // ---------- 随机重温 ----------
   // 从已加载记录里随机抽一部，展示成高亮卡；纯客户端，不写任何数据。
+  // 把看完日期说成人话：2025-03-01 → 「约 9 个月前」。
+  function relWatched(dateStr) {
+    const then = new Date(dateStr + 'T00:00:00');
+    if (isNaN(then)) return '';
+    const now = new Date();
+    const days = Math.floor((now - then) / 86400000);
+    if (days <= 0) return '就是今天';
+    if (days === 1) return '昨天';
+    if (days < 30) return days + ' 天前';
+    const months = Math.floor(days / 30);
+    if (months < 12) return '约 ' + months + ' 个月前';
+    const years = Math.floor(months / 12);
+    const rest = months % 12;
+    return '约 ' + years + ' 年' + (rest ? ' ' + rest + ' 个月' : '') + '前';
+  }
   function pickRandom() {
     if (!records.length) {
       els.randomResult.innerHTML = '<p class="stats-note">还没有记录可以抽，先记几部再来。</p>';
@@ -951,9 +966,12 @@
     const meta = [];
     if (r.episodes != null) meta.push('📺 ' + r.episodes + ' 集');
     if (r.releaseDate) meta.push('首播 ' + esc(r.releaseDate));
-    if (r.date) meta.push('看完于 ' + esc(r.date));
+    if (r.date) meta.push('上次看完 ' + esc(r.date) + '（' + relWatched(r.date) + '）');
     if (r.rating != null) meta.push('★ 我的评分 ' + Number(r.rating).toFixed(1));
     if (r.rewatch) meta.push('二刷过');
+    const tagsHtml = (r.tags && r.tags.length) ?
+      '<div class="card-tags random-tags">' + r.tags.map((t) =>
+        '<span class="tag-chip">' + esc(t) + '</span>').join('') + '</div>' : '';
     const cover = r.coverUrl ?
       '<div class="random-cover"><img src="' + esc(r.coverUrl) + '" alt="" loading="lazy" ' +
       'onerror="this.parentNode.style.display=\'none\'"></div>' :
@@ -961,7 +979,7 @@
     els.randomResult.innerHTML =
       '<div class="random-card">' + cover +
       '<div class="random-info"><h4>' + esc(r.name) + '</h4>' +
-      '<div class="random-meta">' + meta.join('<br>') + '</div>' +
+      '<div class="random-meta">' + meta.join('<br>') + '</div>' + tagsHtml +
       '<button id="btn-random-again" class="btn btn-ghost random-again">🎲 再抽一次</button>' +
       '</div></div>';
     const again = document.getElementById('btn-random-again');

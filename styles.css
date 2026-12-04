@@ -564,6 +564,7 @@ dialog::backdrop { background: rgba(60, 30, 10, .35); }
 .random-info { flex: 1; min-width: 0; }
 .random-info h4 { margin: 0 0 8px; font-size: 18px; line-height: 1.4; word-break: break-all; }
 .random-meta { color: var(--muted); font-size: 13.5px; line-height: 1.85; }
+.random-tags { margin-top: 8px; }
 .random-again { margin-top: 10px; }
 
 /* ---------- 想看清单 ---------- */
