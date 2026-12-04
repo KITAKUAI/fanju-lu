@@ -1,0 +1,950 @@
+[
+ {
+  "oldName": "16bit的感动",
+  "newName": "16bit的感动 ANOTHER LAYER",
+  "oldSeries": "16bit的感动",
+  "newSeries": "16bit的感动 ANOTHER LAYER"
+ },
+ {
+  "oldName": "四个人各自有着自己的秘密",
+  "newName": "4个人各自有着自己的秘密",
+  "oldSeries": "四个人各自有着自己的秘密",
+  "newSeries": "4个人各自有着自己的秘密"
+ },
+ {
+  "oldName": "AURA 魔龙院光牙最后的战斗",
+  "newName": "AURA ～魔龙院光牙最后的战斗～",
+  "oldSeries": "AURA 魔龙院光牙最后的战斗",
+  "newSeries": "AURA ～魔龙院光牙最后的战斗～"
+ },
+ {
+  "oldName": "another",
+  "newName": "Another",
+  "oldSeries": "another",
+  "newSeries": "Another"
+ },
+ {
+  "oldName": "Clannad",
+  "newName": "CLANNAD",
+  "oldSeries": "Clannad",
+  "newSeries": "CLANNAD"
+ },
+ {
+  "oldName": "国家队",
+  "newName": "DARLING in the FRANXX",
+  "oldSeries": "国家队",
+  "newSeries": "DARLING in the FRANXX"
+ },
+ {
+  "oldName": "fate",
+  "newName": "Fate/stay night",
+  "oldSeries": "Fate",
+  "newSeries": "Fate/stay night"
+ },
+ {
+  "oldName": "Happy Sugar Life （砂糖酱的幸福生活）",
+  "newName": "Happy Sugar Life",
+  "oldSeries": "Happy Sugar Life （砂糖酱的幸福生活）",
+  "newSeries": "Happy Sugar Life"
+ },
+ {
+  "oldName": "Just because",
+  "newName": "Just Because!",
+  "oldSeries": "Just because",
+  "newSeries": "Just Because!"
+ },
+ {
+  "oldName": "Love Live",
+  "newName": "Love Live!",
+  "oldSeries": "Love Live",
+  "newSeries": "Love Live!"
+ },
+ {
+  "oldName": "猫娘乐园",
+  "newName": "NEKOPARA",
+  "oldSeries": "猫娘乐园",
+  "newSeries": "NEKOPARA"
+ },
+ {
+  "oldName": "OVERLORD（骨王）",
+  "newName": "OVERLORD",
+  "oldSeries": "OVERLORD（骨王）",
+  "newSeries": "OVERLORD"
+ },
+ {
+  "oldName": "柑橘味香气",
+  "newName": "citrus～柑橘味香气～",
+  "oldSeries": "柑橘味香气",
+  "newSeries": "citrus～柑橘味香气～"
+ },
+ {
+  "oldName": "PUPA",
+  "newName": "pupa",
+  "oldSeries": "PUPA",
+  "newSeries": "pupa"
+ },
+ {
+  "oldName": "凭你也想讨伐魔王",
+  "newName": "「凭你也想讨伐魔王？」被勇者小队逐出队伍，只好在王都自在过活",
+  "oldSeries": "凭你也想讨伐魔王",
+  "newSeries": "「凭你也想讨伐魔王？」被勇者小队逐出队伍，只好在王都自在过活"
+ },
+ {
+  "oldName": "『你们先走我断后』，于是10年后我成了传说",
+  "newName": "『你们先走我断后』，于是10年后我成为了传说",
+  "oldSeries": "『你们先走我断后』，于是10年后我成了传说",
+  "newSeries": "『你们先走我断后』，于是10年后我成为了传说"
+ },
+ {
+  "oldName": "我推的孩子",
+  "newName": "【我推的孩子】",
+  "oldSeries": "我推的孩子",
+  "newSeries": "【我推的孩子】"
+ },
+ {
+  "oldName": "我推的孩子 第三季",
+  "newName": "【我推的孩子】 第三季",
+  "oldSeries": "我推的孩子",
+  "newSeries": "【我推的孩子】"
+ },
+ {
+  "oldName": "与变成了异世界美少女的大叔一起冒险",
+  "newName": "与成为异世界美少女的大叔一起",
+  "oldSeries": "与变成了异世界美少女的大叔一起冒险",
+  "newSeries": "与成为异世界美少女的大叔一起"
+ },
+ {
+  "oldName": "世界顶尖的暗杀者转生成为异世界贵族",
+  "newName": "世界顶尖的暗杀者转生为异世界贵族",
+  "oldSeries": "世界顶尖的暗杀者转生成为异世界贵族",
+  "newSeries": "世界顶尖的暗杀者转生为异世界贵族"
+ },
+ {
+  "oldName": "东京食种",
+  "newName": "东京喰种",
+  "oldSeries": "东京食种",
+  "newSeries": "东京喰种"
+ },
+ {
+  "oldName": "中二病也要谈恋爱",
+  "newName": "中二病也要谈恋爱！",
+  "oldSeries": "中二病也要谈恋爱",
+  "newSeries": "中二病也要谈恋爱！"
+ },
+ {
+  "oldName": "为美好世界献上祝福",
+  "newName": "为美好的世界献上祝福！",
+  "oldSeries": "为美好世界献上祝福",
+  "newSeries": "为美好的世界献上祝福！"
+ },
+ {
+  "oldName": "为美好的世界献上祝福！第三季",
+  "newName": "为美好的世界献上祝福！第三季",
+  "oldSeries": "为美好世界献上祝福",
+  "newSeries": "为美好的世界献上祝福！"
+ },
+ {
+  "oldName": "Jose与虎与鱼们",
+  "newName": "乔西的虎与鱼",
+  "oldSeries": "Jose与虎与鱼们",
+  "newSeries": "乔西的虎与鱼"
+ },
+ {
+  "oldName": "乱步奇谭",
+  "newName": "乱步奇谭 拉普拉斯的游戏",
+  "oldSeries": "乱步奇谭",
+  "newSeries": "乱步奇谭 拉普拉斯的游戏"
+ },
+ {
+  "oldName": "五等分的花嫁",
+  "newName": "五等分的新娘",
+  "oldSeries": "五等分的花嫁",
+  "newSeries": "五等分的新娘"
+ },
+ {
+  "oldName": "亡骸游戏 Part2",
+  "newName": "亡骸游戏 第2部分",
+  "oldSeries": "亡骸游戏",
+  "newSeries": "亡骸游戏"
+ },
+ {
+  "oldName": "人渣的本性",
+  "newName": "人渣的本愿",
+  "oldSeries": "人渣的本性",
+  "newSeries": "人渣的本愿"
+ },
+ {
+  "oldName": "Re:从零开始的异世界生活",
+  "newName": "Re：从零开始的异世界生活",
+  "oldSeries": "从零开始的异世界生活",
+  "newSeries": "从零开始的异世界生活"
+ },
+ {
+  "oldName": "从零开始的异世界生活 第三季 袭击篇",
+  "newName": "Re：从零开始的异世界生活 第三季 袭击篇",
+  "oldSeries": "从零开始的异世界生活",
+  "newSeries": "从零开始的异世界生活"
+ },
+ {
+  "oldName": "从零开始的异世界生活 第三季反击篇",
+  "newName": "Re：从零开始的异世界生活 第三季 反击篇",
+  "oldSeries": "从零开始的异世界生活",
+  "newSeries": "从零开始的异世界生活"
+ },
+ {
+  "oldName": "从零开始的异世界生活 第四季",
+  "newName": "Re：从零开始的异世界生活 第四季 丧失篇",
+  "oldSeries": "从零开始的异世界生活",
+  "newSeries": "从零开始的异世界生活"
+ },
+ {
+  "oldName": "从零开始的异世界生活 第四季 夺还片",
+  "newName": "Re：从零开始的异世界生活 第四季 夺还篇",
+  "oldSeries": "从零开始的异世界生活",
+  "newSeries": "从零开始的异世界生活"
+ },
+ {
+  "oldName": "Hello world（你好世界）",
+  "newName": "你好 世界",
+  "oldSeries": "Hello world（你好世界）",
+  "newSeries": "你好 世界"
+ },
+ {
+  "oldName": "你的名字",
+  "newName": "你的名字。",
+  "oldSeries": "你的名字",
+  "newSeries": "你的名字。"
+ },
+ {
+  "oldName": "最狂辅助职业【话术士】世界最强战团听我号令",
+  "newName": "依靠最弱辅助职能【话术士】的我统领世界最强氏族",
+  "oldSeries": "最狂辅助职业【话术士】世界最强战团听我号令",
+  "newSeries": "依靠最弱辅助职能【话术士】的我统领世界最强氏族"
+ },
+ {
+  "oldName": "公主连结",
+  "newName": "公主连结 Re:Dive",
+  "oldSeries": "公主连结",
+  "newSeries": "公主连结 Re:Dive"
+ },
+ {
+  "oldName": "关于我转生成为史莱姆这档事",
+  "newName": "关于我转生变成史莱姆这档事",
+  "oldSeries": "关于我转生变成史莱姆这档事",
+  "newSeries": "关于我转生变成史莱姆这档事"
+ },
+ {
+  "oldName": "关于我转生成为史莱姆这档事 彩叶草之梦",
+  "newName": "关于我转生变成史莱姆这档事 柯里乌斯之梦",
+  "oldSeries": "关于我转生变成史莱姆这档事",
+  "newSeries": "关于我转生变成史莱姆这档事"
+ },
+ {
+  "oldName": "转生成为史莱姆",
+  "newName": "关于我转生变成史莱姆这档事",
+  "oldSeries": "关于我转生变成史莱姆这档事",
+  "newSeries": "关于我转生变成史莱姆这档事"
+ },
+ {
+  "oldName": "其实，我乃最强？",
+  "newName": "其实，我是最强的？",
+  "oldSeries": "其实，我乃最强？",
+  "newSeries": "其实，我是最强的？"
+ },
+ {
+  "oldName": "长门有希的消失",
+  "newName": "长门有希酱的消失",
+  "oldSeries": "凉宫春日的忧郁",
+  "newSeries": "凉宫春日的忧郁"
+ },
+ {
+  "oldName": "出包王女14集",
+  "newName": "出包王女",
+  "oldSeries": "出包王女",
+  "newSeries": "出包王女"
+ },
+ {
+  "oldName": "刀剑神域 GunGaleOnline",
+  "newName": "刀剑神域外传 Gun Gale Online",
+  "oldSeries": "刀剑神域",
+  "newSeries": "刀剑神域"
+ },
+ {
+  "oldName": "剃须。然后捡到女高中生",
+  "newName": "剃须。然后捡到女高中生。",
+  "oldSeries": "剃须。然后捡到女高中生",
+  "newSeries": "剃须。然后捡到女高中生。"
+ },
+ {
+  "oldName": "勇者死了",
+  "newName": "勇者死了！",
+  "oldSeries": "勇者死了",
+  "newSeries": "勇者死了！"
+ },
+ {
+  "oldName": "午夜心旋律",
+  "newName": "午夜的倾心旋律",
+  "oldSeries": "午夜心旋律",
+  "newSeries": "午夜的倾心旋律"
+ },
+ {
+  "oldName": "半田君传说",
+  "newName": "半田君",
+  "oldSeries": "半田君传说",
+  "newSeries": "半田君"
+ },
+ {
+  "oldName": "只有我不在的街道",
+  "newName": "只有我不存在的城市",
+  "oldSeries": "只有我不在的街道",
+  "newSeries": "只有我不存在的城市"
+ },
+ {
+  "oldName": "史上最强大魔王转生成为村民A",
+  "newName": "史上最强的大魔王转生为村民A",
+  "oldSeries": "史上最强大魔王转生成为村民A",
+  "newSeries": "史上最强的大魔王转生为村民A"
+ },
+ {
+  "oldName": "叹气的亡灵想隐退 part2",
+  "newName": "叹气的亡灵想隐退 第2部分",
+  "oldSeries": "叹气的亡灵想隐退",
+  "newSeries": "叹气的亡灵想隐退"
+ },
+ {
+  "oldName": "名侦探柯南：百万美元的五棱形",
+  "newName": "名侦探柯南 百万美元的五棱星",
+  "oldSeries": "名侦探柯南",
+  "newSeries": "名侦探柯南"
+ },
+ {
+  "oldName": "剧场版吹响!上低音号角~欢迎来到北宇治高中吹奏乐部~",
+  "newName": "剧场版 吹响吧！上低音号～欢迎来到北宇治高中吹奏乐部～",
+  "oldSeries": "吹响！上低音号",
+  "newSeries": "吹响吧！上低音号"
+ },
+ {
+  "oldName": "吹响吧！转校生的上低音号~第三季",
+  "newName": "吹响吧！上低音号 第三季",
+  "oldSeries": "吹响！上低音号",
+  "newSeries": "吹响吧！上低音号"
+ },
+ {
+  "oldName": "吹响！上低音号",
+  "newName": "吹响吧！上低音号",
+  "oldSeries": "吹响！上低音号",
+  "newSeries": "吹响吧！上低音号"
+ },
+ {
+  "oldName": "咒术回战 第三季",
+  "newName": "咒术回战 死灭回游 前篇",
+  "oldSeries": "咒术回战",
+  "newSeries": "咒术回战"
+ },
+ {
+  "oldName": "咒术回战 第二季",
+  "newName": "咒术回战 怀玉･玉折 / 涩谷事变",
+  "oldSeries": "咒术回战",
+  "newSeries": "咒术回战"
+ },
+ {
+  "oldName": "回复术士的重启人生",
+  "newName": "回复术士的重来人生",
+  "oldSeries": "回复术士的重启人生",
+  "newSeries": "回复术士的重来人生"
+ },
+ {
+  "oldName": "因为怕痛就全点防御力了",
+  "newName": "因为太怕痛就全点防御力了。",
+  "oldSeries": "因为怕痛就全点防御力了",
+  "newSeries": "因为太怕痛就全点防御力了。"
+ },
+ {
+  "oldName": "圣诞之吻",
+  "newName": "圣诞之吻SS",
+  "oldSeries": "圣诞之吻",
+  "newSeries": "圣诞之吻SS"
+ },
+ {
+  "oldName": "Charlotte 夏洛特",
+  "newName": "夏洛特",
+  "oldSeries": "Charlotte 夏洛特",
+  "newSeries": "夏洛特"
+ },
+ {
+  "oldName": "Angel Beats!",
+  "newName": "天使的心跳！",
+  "oldSeries": "Angel Beats!",
+  "newSeries": "天使的心跳！"
+ },
+ {
+  "oldName": "失格纹的最强勇者",
+  "newName": "失格纹的最强贤者",
+  "oldSeries": "失格纹的最强勇者",
+  "newSeries": "失格纹的最强贤者"
+ },
+ {
+  "oldName": "如果有妹妹就好了",
+  "newName": "如果有妹妹就好了。",
+  "oldSeries": "如果有妹妹就好了",
+  "newSeries": "如果有妹妹就好了。"
+ },
+ {
+  "oldName": "剧场总集篇孤独摇滚! Re:",
+  "newName": "剧场总集篇孤独摇滚！ Re:Re:",
+  "oldSeries": "孤独摇滚",
+  "newSeries": "孤独摇滚！"
+ },
+ {
+  "oldName": "孤独摇滚",
+  "newName": "孤独摇滚！",
+  "oldSeries": "孤独摇滚",
+  "newSeries": "孤独摇滚！"
+ },
+ {
+  "oldName": "学园默示录",
+  "newName": "学园默示录 HIGHSCHOOL OF THE DEAD",
+  "oldSeries": "学园默示录",
+  "newSeries": "学园默示录 HIGHSCHOOL OF THE DEAD"
+ },
+ {
+  "oldName": "宇崎学姐想要玩耍！",
+  "newName": "宇崎学妹想要玩！",
+  "oldSeries": "宇崎学姐想要玩耍！",
+  "newSeries": "宇崎学妹想要玩！"
+ },
+ {
+  "oldName": "寄生兽",
+  "newName": "寄生兽 生命的准则",
+  "oldSeries": "寄生兽",
+  "newSeries": "寄生兽 生命的准则"
+ },
+ {
+  "oldName": "GIRLS BAND CRY",
+  "newName": "少女乐队的呐喊",
+  "oldSeries": "GIRLS BAND CRY",
+  "newSeries": "少女乐队的呐喊"
+ },
+ {
+  "oldName": "尸体派对",
+  "newName": "尸体派对 Tortured Souls",
+  "oldSeries": "尸体派对",
+  "newSeries": "尸体派对 Tortured Souls"
+ },
+ {
+  "oldName": "差点在迷宫深处被信赖的伙伴杀掉",
+  "newName": "差点在迷宫深处被信任的伙伴杀掉，但靠着天赐技能「无限扭蛋」获得等级9999的伙伴，我要向前队友和世界展开复仇&「给他们好看！」",
+  "oldSeries": "差点在迷宫深处被信赖的伙伴杀掉",
+  "newSeries": "差点在迷宫深处被信任的伙伴杀掉，但靠着天赐技能「无限扭蛋」获得等级9999的伙伴，我要向前队友和世界展开复仇&「给他们好看！」"
+ },
+ {
+  "oldName": "带着智能手机闯荡异世界",
+  "newName": "带着智能手机闯荡异世界。",
+  "oldSeries": "带着智能手机闯荡异世界",
+  "newSeries": "带着智能手机闯荡异世界。"
+ },
+ {
+  "oldName": "异世界一击无双姐姐",
+  "newName": "异世界一击无双姐姐 ～姐同伴异世界生活开启～",
+  "oldSeries": "异世界一击无双姐姐",
+  "newSeries": "异世界一击无双姐姐 ～姐同伴异世界生活开启～"
+ },
+ {
+  "oldName": "在异世界迷宫开后宫",
+  "newName": "异世界迷宫里的后宫生活",
+  "oldSeries": "在异世界迷宫开后宫",
+  "newSeries": "异世界迷宫里的后宫生活"
+ },
+ {
+  "oldName": "异世界黑心迷宫企业",
+  "newName": "异世界迷宫黑心企业",
+  "oldSeries": "异世界黑心迷宫企业",
+  "newSeries": "异世界迷宫黑心企业"
+ },
+ {
+  "oldName": "弑神者",
+  "newName": "弒神者！～不顺从之神与弑神的魔王～",
+  "oldSeries": "弑神者",
+  "newSeries": "弒神者！～不顺从之神与弑神的魔王～"
+ },
+ {
+  "oldName": "弱势角色友崎君",
+  "newName": "弱角友崎同学",
+  "oldSeries": "弱势角色友崎君",
+  "newSeries": "弱角友崎同学"
+ },
+ {
+  "oldName": "当不成勇者的我 只好认真找工作了。",
+  "newName": "当不成勇者的我，只好认真找工作了。",
+  "oldSeries": "当不成勇者的我 只好认真找工作了。",
+  "newSeries": "当不成勇者的我，只好认真找工作了。"
+ },
+ {
+  "oldName": "心灵想要大声呼喊",
+  "newName": "心灵想要大声呼喊。",
+  "oldSeries": "心灵想要大声呼喊",
+  "newSeries": "心灵想要大声呼喊。"
+ },
+ {
+  "oldName": "快藏起来！玛琪娜同学！！",
+  "newName": "快藏起来！玛琪娜同学!!",
+  "oldSeries": "快藏起来！玛琪娜同学！！",
+  "newSeries": "快藏起来！玛琪娜同学!!"
+ },
+ {
+  "oldName": "乙女游戏世界对路人角色很不友好",
+  "newName": "恋爱游戏世界对路人角色很不友好",
+  "oldSeries": "乙女游戏世界对路人角色很不友好",
+  "newSeries": "恋爱游戏世界对路人角色很不友好"
+ },
+ {
+  "oldName": "恋爱游戏世界对路人角色很不友好",
+  "newName": "恋爱游戏世界对路人角色很不友好",
+  "oldSeries": "乙女游戏世界对路人角色很不友好",
+  "newSeries": "恋爱游戏世界对路人角色很不友好"
+ },
+ {
+  "oldName": "恶魔高校",
+  "newName": "恶魔高校 D×D",
+  "oldSeries": "恶魔高校",
+  "newSeries": "恶魔高校 D×D"
+ },
+ {
+  "oldName": "惊爆游戏",
+  "newName": "惊爆游戏!",
+  "oldSeries": "惊爆游戏",
+  "newSeries": "惊爆游戏!"
+ },
+ {
+  "oldName": "想要成为影之实力者",
+  "newName": "想要成为影之实力者！",
+  "oldSeries": "想要成为影之实力者",
+  "newSeries": "想要成为影之实力者！"
+ },
+ {
+  "oldName": "这个勇者明明超强却过分慎重",
+  "newName": "慎重勇者 ～这个勇者明明超强却过分慎重～",
+  "oldSeries": "这个勇者明明超强却过分慎重",
+  "newSeries": "慎重勇者 ～这个勇者明明超强却过分慎重～"
+ },
+ {
+  "oldName": "我们仍未知道那天所看见的花的名字",
+  "newName": "我们仍未知道那天所看见的花的名字。",
+  "oldSeries": "我们仍未知道那天所看见的花的名字",
+  "newSeries": "我们仍未知道那天所看见的花的名字。"
+ },
+ {
+  "oldName": "我独自升级 第二季 起于暗影",
+  "newName": "我独自升级 第二季 -起于暗影-",
+  "oldSeries": "我独自升级",
+  "newSeries": "我独自升级"
+ },
+ {
+  "oldName": "我的妹妹不可能这么可爱",
+  "newName": "我的妹妹哪有这么可爱！",
+  "oldSeries": "我的妹妹不可能这么可爱",
+  "newSeries": "我的妹妹哪有这么可爱！"
+ },
+ {
+  "oldName": "我的脑内恋碍选项",
+  "newName": "我的脑内选项正在全力妨碍学园恋爱喜剧",
+  "oldSeries": "我的脑内恋碍选项",
+  "newSeries": "我的脑内选项正在全力妨碍学园恋爱喜剧"
+ },
+ {
+  "oldName": "我不是说了能力要平均值么！",
+  "newName": "我，不是说了能力要平均值么！",
+  "oldSeries": "我不是说了能力要平均值么！",
+  "newSeries": "我，不是说了能力要平均值么！"
+ },
+ {
+  "oldName": "我要成为双马尾",
+  "newName": "我，要成为双马尾",
+  "oldSeries": "我要成为双马尾",
+  "newSeries": "我，要成为双马尾"
+ },
+ {
+  "oldName": "打了300年史莱姆 不知不觉就练到了满级",
+  "newName": "打了300年的史莱姆，不知不觉就练到了满级",
+  "oldSeries": "打了300年史莱姆 不知不觉就练到了满级",
+  "newSeries": "打了300年的史莱姆，不知不觉就练到了满级"
+ },
+ {
+  "oldName": "斩！赤瞳之红",
+  "newName": "斩·赤红之瞳！",
+  "oldSeries": "斩！赤瞳之红",
+  "newSeries": "斩·赤红之瞳！"
+ },
+ {
+  "oldName": "EVA",
+  "newName": "新世纪福音战士",
+  "oldSeries": "新世纪福音战士",
+  "newSeries": "新世纪福音战士"
+ },
+ {
+  "oldName": "EVA剧场版 死与新生",
+  "newName": "新世纪福音战士剧场版 死与新生",
+  "oldSeries": "新世纪福音战士",
+  "newSeries": "新世纪福音战士"
+ },
+ {
+  "oldName": "EVA新世纪福音战士剧场版Air/真心为你",
+  "newName": "新世纪福音战士剧场版 Air/真心为你",
+  "oldSeries": "新世纪福音战士",
+  "newSeries": "新世纪福音战士"
+ },
+ {
+  "oldName": "生而为狗，我很幸福",
+  "newName": "无意间变成狗，被喜欢的女生捡回家。",
+  "oldSeries": "生而为狗，我很幸福",
+  "newSeries": "无意间变成狗，被喜欢的女生捡回家。"
+ },
+ {
+  "oldName": "无职转生",
+  "newName": "无职转生～到了异世界就拿出真本事～",
+  "oldSeries": "无职转生",
+  "newSeries": "无职转生"
+ },
+ {
+  "oldName": "无职转生 第二季 part.2",
+  "newName": "无职转生 第二季 ～到了异世界就拿出真本事～ 第2部分",
+  "oldSeries": "无职转生",
+  "newSeries": "无职转生"
+ },
+ {
+  "oldName": "无能力者奈奈",
+  "newName": "无能的奈奈",
+  "oldSeries": "无能力者娜娜",
+  "newSeries": "无能的奈奈"
+ },
+ {
+  "oldName": "无能力者娜娜",
+  "newName": "无能的奈奈",
+  "oldSeries": "无能力者娜娜",
+  "newSeries": "无能的奈奈"
+ },
+ {
+  "oldName": "Infinite Dendrogram（无限系统树）",
+  "newName": "无限系统树",
+  "oldSeries": "Infinite Dendrogram（无限系统树）",
+  "newSeries": "无限系统树"
+ },
+ {
+  "oldName": "School Days",
+  "newName": "日在校园",
+  "oldSeries": "School Days",
+  "newSeries": "日在校园"
+ },
+ {
+  "oldName": "身为暗杀者的我明显比勇者还强",
+  "newName": "明明只是暗杀者，我的面板数值却比勇者还要强",
+  "oldSeries": "身为暗杀者的我明显比勇者还强",
+  "newSeries": "明明只是暗杀者，我的面板数值却比勇者还要强"
+ },
+ {
+  "oldName": "你妈平砍连击带顺劈",
+  "newName": "普通攻击是全体攻击而且能二次攻击的妈妈你喜欢吗？",
+  "oldSeries": "普通攻击是全体攻击而且能二次攻击的妈妈你喜欢吗？",
+  "newSeries": "普通攻击是全体攻击而且能二次攻击的妈妈你喜欢吗？"
+ },
+ {
+  "oldName": "最后的大魔王",
+  "newName": "最后大魔王",
+  "oldSeries": "最后的大魔王",
+  "newSeries": "最后大魔王"
+ },
+ {
+  "oldName": "朝花夕誓",
+  "newName": "朝花夕誓——于离别之朝束起约定之花",
+  "oldSeries": "朝花夕誓",
+  "newSeries": "朝花夕誓——于离别之朝束起约定之花"
+ },
+ {
+  "oldName": "极黑的布伦希尔特",
+  "newName": "极黑的布伦希尔德",
+  "oldSeries": "极黑的布伦希尔特",
+  "newSeries": "极黑的布伦希尔德"
+ },
+ {
+  "oldName": "欢迎来到实力主义至上教室",
+  "newName": "欢迎来到实力至上主义的教室",
+  "oldSeries": "欢迎来到实力至上主义教室",
+  "newSeries": "欢迎来到实力至上主义的教室"
+ },
+ {
+  "oldName": "欢迎来到实力主义至上教室 第三季",
+  "newName": "欢迎来到实力至上主义的教室 第三季",
+  "oldSeries": "欢迎来到实力至上主义教室",
+  "newSeries": "欢迎来到实力至上主义的教室"
+ },
+ {
+  "oldName": "欢迎来到实力至上主义教室 第四季",
+  "newName": "欢迎来到实力至上主义的教室 第四季",
+  "oldSeries": "欢迎来到实力至上主义教室",
+  "newSeries": "欢迎来到实力至上主义的教室"
+ },
+ {
+  "oldName": "战斗员，派遣中！",
+  "newName": "派遣战斗员！",
+  "oldSeries": "战斗员，派遣中！",
+  "newSeries": "派遣战斗员！"
+ },
+ {
+  "oldName": "混沌之脑",
+  "newName": "混沌头",
+  "oldSeries": "混沌之脑",
+  "newSeries": "混沌头"
+ },
+ {
+  "oldName": "混沌之子",
+  "newName": "混沌子",
+  "oldSeries": "混沌之子",
+  "newSeries": "混沌子"
+ },
+ {
+  "oldName": "NO GAME NO LIFE（游戏人生）",
+  "newName": "游戏人生",
+  "oldSeries": "NO GAME NO LIFE（游戏人生）",
+  "newSeries": "游戏人生"
+ },
+ {
+  "oldName": "漆黑的子弹",
+  "newName": "漆黑的子弹",
+  "oldSeries": "黑色子弹",
+  "newSeries": "漆黑的子弹"
+ },
+ {
+  "oldName": "黑色子弹",
+  "newName": "漆黑的子弹",
+  "oldSeries": "黑色子弹",
+  "newSeries": "漆黑的子弹"
+ },
+ {
+  "oldName": "灰色三部曲",
+  "newName": "灰色的果实",
+  "oldSeries": "灰色三部曲",
+  "newSeries": "灰色的果实"
+ },
+ {
+  "oldName": "物理魔法使马修 第二季",
+  "newName": "物理魔法使马修 神觉者候补选拔试验篇",
+  "oldSeries": "物理魔法使马修",
+  "newSeries": "物理魔法使马修"
+ },
+ {
+  "oldName": "物语系列",
+  "newName": "化物语",
+  "oldSeries": "物语系列",
+  "newSeries": "物语系列"
+ },
+ {
+  "oldName": "铃音",
+  "newName": "玲音",
+  "oldSeries": "玲音",
+  "newSeries": "玲音"
+ },
+ {
+  "oldName": "铂金终局",
+  "newName": "白金终局",
+  "oldSeries": "铂金终局",
+  "newSeries": "白金终局"
+ },
+ {
+  "oldName": "碧蓝航线",
+  "newName": "碧蓝航线 THE ANIMATION",
+  "oldSeries": "碧蓝航线",
+  "newSeries": "碧蓝航线 THE ANIMATION"
+ },
+ {
+  "oldName": "秒速五厘米",
+  "newName": "秒速5厘米",
+  "oldSeries": "秒速五厘米",
+  "newSeries": "秒速5厘米"
+ },
+ {
+  "oldName": "英雄王，为了穷尽武道而转生～然后，成为世界最强的见习骑士♀～",
+  "newName": "英雄王，为了穷尽武道而转生～而后，成为世界最强的见习骑士♀～",
+  "oldSeries": "英雄王，为了穷尽武道而转生～然后，成为世界最强的见习骑士♀～",
+  "newSeries": "英雄王，为了穷尽武道而转生～而后，成为世界最强的见习骑士♀～"
+ },
+ {
+  "oldName": "葬送的芙莉莲 第三季",
+  "newName": "葬送的芙莉莲 第二季",
+  "oldSeries": "葬送的芙莉莲",
+  "newSeries": "葬送的芙莉莲"
+ },
+ {
+  "oldName": "见面五秒开始战斗",
+  "newName": "见面之后5秒开始战斗",
+  "oldSeries": "见面五秒开始战斗",
+  "newSeries": "见面之后5秒开始战斗"
+ },
+ {
+  "oldName": "触碰你",
+  "newName": "触碰。",
+  "oldSeries": "触碰你",
+  "newSeries": "触碰。"
+ },
+ {
+  "oldName": "超人高中生即便在异世界也能从容生活",
+  "newName": "超人高校生在异世界也可以活的风生水起！",
+  "oldSeries": "超人高中生即便在异世界也能从容生活",
+  "newSeries": "超人高校生在异世界也可以活的风生水起！"
+ },
+ {
+  "oldName": "转生王女与天才千金的魔法革命",
+  "newName": "转生公主与天才千金的魔法革命",
+  "oldSeries": "转生王女与天才千金的魔法革命",
+  "newSeries": "转生公主与天才千金的魔法革命"
+ },
+ {
+  "oldName": "转生成为魔剑",
+  "newName": "转生就是剑",
+  "oldSeries": "转生成为魔剑",
+  "newSeries": "转生就是剑"
+ },
+ {
+  "oldName": "转生成为了只有乙女游戏破灭flag的邪恶大小姐",
+  "newName": "转生成为了只有乙女游戏破灭Flag的邪恶大小姐",
+  "oldSeries": "转生成为了只有乙女游戏破灭flag的邪恶大小姐",
+  "newSeries": "转生成为了只有乙女游戏破灭Flag的邪恶大小姐"
+ },
+ {
+  "oldName": "转生贵族的异世界冒险录～不知自重的诸神的使徒～",
+  "newName": "转生贵族的异世界冒险录 〜不知自重的诸神的使徒〜",
+  "oldSeries": "转生贵族的异世界冒险录～不知自重的诸神的使徒～",
+  "newSeries": "转生贵族的异世界冒险录 〜不知自重的诸神的使徒〜"
+ },
+ {
+  "oldName": "辉夜大小姐想让我告白",
+  "newName": "辉夜大小姐想让我告白～天才们的恋爱头脑战～",
+  "oldSeries": "辉夜大小姐想让我告白",
+  "newSeries": "辉夜大小姐想让我告白～天才们的恋爱头脑战～"
+ },
+ {
+  "oldName": "这个美术社有大问题",
+  "newName": "这个美术社大有问题！",
+  "oldSeries": "这个美术社有大问题",
+  "newSeries": "这个美术社大有问题！"
+ },
+ {
+  "oldName": "通往夏天的隧道，离别的出口",
+  "newName": "通往夏天的隧道，再见的出口",
+  "oldSeries": "通往夏天的隧道，离别的出口",
+  "newSeries": "通往夏天的隧道，再见的出口"
+ },
+ {
+  "oldName": "重来吧，魔王大人！",
+  "newName": "重来吧、魔王大人！",
+  "oldSeries": "重来吧，魔王大人！",
+  "newSeries": "重来吧、魔王大人！"
+ },
+ {
+  "oldName": "重来吧，魔王大人！R",
+  "newName": "重来吧、魔王大人！R",
+  "oldSeries": "重来吧，魔王大人！",
+  "newSeries": "重来吧、魔王大人！"
+ },
+ {
+  "oldName": "铃芽户缔",
+  "newName": "铃芽之旅",
+  "oldSeries": "铃芽户缔",
+  "newSeries": "铃芽之旅"
+ },
+ {
+  "oldName": "电锯人",
+  "newName": "链锯人",
+  "oldSeries": "电锯人",
+  "newSeries": "链锯人"
+ },
+ {
+  "oldName": "青春猪头少年不会梦到兔女郎学姐",
+  "newName": "青春猪头少年不会梦到兔女郎学姐",
+  "oldSeries": "青春猪头少年",
+  "newSeries": "青春猪头少年不会梦到兔女郎学姐"
+ },
+ {
+  "oldName": "青春猪头少年不会梦到圣诞服女郎",
+  "newName": "青春猪头少年不会梦到圣诞服女郎",
+  "oldSeries": "青春猪头少年",
+  "newSeries": "青春猪头少年不会梦到兔女郎学姐"
+ },
+ {
+  "oldName": "青春猪头少年不会梦到娇怜外出妹",
+  "newName": "青春猪头少年不会梦到娇怜外出妹",
+  "oldSeries": "青春猪头少年",
+  "newSeries": "青春猪头少年不会梦到兔女郎学姐"
+ },
+ {
+  "oldName": "青春猪头少年不会梦到红书包女孩",
+  "newName": "青春猪头少年不会梦到红书包女孩",
+  "oldSeries": "青春猪头少年",
+  "newSeries": "青春猪头少年不会梦到兔女郎学姐"
+ },
+ {
+  "oldName": "香格里拉·弗陇提亚~屎作猎人向神作发起挑战~ 第二季",
+  "newName": "香格里拉边境 第二季",
+  "oldSeries": "香格里拉·弗陇提亚",
+  "newSeries": "香格里拉边境"
+ },
+ {
+  "oldName": "香格里拉·弗陇提亚～屎作猎人向神作发起挑战～",
+  "newName": "香格里拉边境",
+  "oldSeries": "香格里拉·弗陇提亚",
+  "newSeries": "香格里拉边境"
+ },
+ {
+  "oldName": "鬼灭之刃 无限城第一集",
+  "newName": "剧场版 鬼灭之刃 无限城篇 第一章 猗窝座再袭",
+  "oldSeries": "鬼灭之刃",
+  "newSeries": "鬼灭之刃"
+ },
+ {
+  "oldName": "鬼灭之刃 柱水片",
+  "newName": "鬼灭之刃 柱训练篇",
+  "oldSeries": "鬼灭之刃",
+  "newSeries": "鬼灭之刃"
+ },
+ {
+  "oldName": "魔王学院的不适任者~史上最强的魔王始祖,转生就读子孙们的学校~第二季第2部分",
+  "newName": "魔王学院的不适任者～史上最强的魔王始祖，转生就读子孙们的学校～ 第二季 第2部分",
+  "oldSeries": "魔王学院的不适格者",
+  "newSeries": "魔王学院的不适任者"
+ },
+ {
+  "oldName": "魔王学院的不适合者",
+  "newName": "魔王学院的不适任者～史上最强的魔王始祖，转生就读子孙们的学校～",
+  "oldSeries": "魔王学院的不适格者",
+  "newSeries": "魔王学院的不适任者"
+ },
+ {
+  "oldName": "魔装学园hxh",
+  "newName": "魔装学园H×H",
+  "oldSeries": "魔装学园hxh",
+  "newSeries": "魔装学园H×H"
+ },
+ {
+  "oldName": "黑之契约者 第一季",
+  "newName": "DARKER THAN BLACK -黑之契约者-",
+  "oldSeries": "黑之契约者",
+  "newSeries": "黑之契约者"
+ },
+ {
+  "oldName": "黑之契约者 第二季",
+  "newName": "DARKER THAN BLACK -流星的双子-",
+  "oldSeries": "黑之契约者",
+  "newSeries": "黑之契约者"
+ },
+ {
+  "oldName": "龙之界点",
+  "newName": "龙之界点！",
+  "oldSeries": "龙之界点",
+  "newSeries": "龙之界点！"
+ },
+ {
+  "oldName": "龙王的工作",
+  "newName": "龙王的工作！",
+  "oldSeries": "龙王的工作",
+  "newSeries": "龙王的工作！"
+ }
+]

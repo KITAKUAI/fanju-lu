@@ -28,7 +28,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "AURA 魔龙院光牙最后的战斗",
+  "name": "AURA ～魔龙院光牙最后的战斗～",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -40,7 +40,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "Angel Beats!",
+  "name": "天使的心跳！",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -64,7 +64,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "Charlotte 夏洛特",
+  "name": "夏洛特",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -76,7 +76,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "Clannad",
+  "name": "CLANNAD",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -88,7 +88,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "EVA",
+  "name": "新世纪福音战士",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -100,7 +100,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "Happy Sugar Life （砂糖酱的幸福生活）",
+  "name": "Happy Sugar Life",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -112,7 +112,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "Hello world（你好世界）",
+  "name": "你好 世界",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -124,7 +124,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "Infinite Dendrogram（无限系统树）",
+  "name": "无限系统树",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -136,7 +136,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "Jose与虎与鱼们",
+  "name": "乔西的虎与鱼",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -148,7 +148,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "Just because",
+  "name": "Just Because!",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -160,7 +160,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "Love Live",
+  "name": "Love Live!",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -172,7 +172,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "NO GAME NO LIFE（游戏人生）",
+  "name": "游戏人生",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -184,7 +184,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "OVERLORD（骨王）",
+  "name": "OVERLORD",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -208,7 +208,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "PUPA",
+  "name": "pupa",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -220,7 +220,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "Re:从零开始的异世界生活",
+  "name": "Re：从零开始的异世界生活",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -232,7 +232,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "School Days",
+  "name": "日在校园",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -244,7 +244,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "another",
+  "name": "Another",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -256,7 +256,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "fate",
+  "name": "Fate/stay night",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -292,7 +292,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "与变成了异世界美少女的大叔一起冒险",
+  "name": "与成为异世界美少女的大叔一起",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -304,7 +304,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "世界顶尖的暗杀者转生成为异世界贵族",
+  "name": "世界顶尖的暗杀者转生为异世界贵族",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -328,7 +328,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "东京食种",
+  "name": "东京喰种",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -340,7 +340,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "中二病也要谈恋爱",
+  "name": "中二病也要谈恋爱！",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -352,7 +352,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "为美好世界献上祝福",
+  "name": "为美好的世界献上祝福！",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -364,7 +364,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "乙女游戏世界对路人角色很不友好",
+  "name": "恋爱游戏世界对路人角色很不友好",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -376,7 +376,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "乱步奇谭",
+  "name": "乱步奇谭 拉普拉斯的游戏",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -388,7 +388,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "五等分的花嫁",
+  "name": "五等分的新娘",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -412,7 +412,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "人渣的本性",
+  "name": "人渣的本愿",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -460,7 +460,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "你妈平砍连击带顺劈",
+  "name": "普通攻击是全体攻击而且能二次攻击的妈妈你喜欢吗？",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -472,7 +472,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "你的名字",
+  "name": "你的名字。",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -496,7 +496,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "公主连结",
+  "name": "公主连结 Re:Dive",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -520,7 +520,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "关于我转生成为史莱姆这档事",
+  "name": "关于我转生变成史莱姆这档事",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -544,7 +544,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "其实，我乃最强？",
+  "name": "其实，我是最强的？",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -592,7 +592,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "出包王女14集",
+  "name": "出包王女",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -652,7 +652,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "剃须。然后捡到女高中生",
+  "name": "剃须。然后捡到女高中生。",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -664,7 +664,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "勇者死了",
+  "name": "勇者死了！",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -700,7 +700,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "半田君传说",
+  "name": "半田君",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -712,7 +712,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "只有我不在的街道",
+  "name": "只有我不存在的城市",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -748,7 +748,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "史上最强大魔王转生成为村民A",
+  "name": "史上最强的大魔王转生为村民A",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -772,7 +772,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "吹响！上低音号",
+  "name": "吹响吧！上低音号",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -820,7 +820,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "四个人各自有着自己的秘密",
+  "name": "4个人各自有着自己的秘密",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -844,7 +844,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "回复术士的重启人生",
+  "name": "回复术士的重来人生",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -856,7 +856,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "因为怕痛就全点防御力了",
+  "name": "因为太怕痛就全点防御力了。",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -868,7 +868,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "国家队",
+  "name": "DARLING in the FRANXX",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -916,7 +916,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "圣诞之吻",
+  "name": "圣诞之吻SS",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -952,7 +952,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "在异世界迷宫开后宫",
+  "name": "异世界迷宫里的后宫生活",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -1120,7 +1120,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "失格纹的最强勇者",
+  "name": "失格纹的最强贤者",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -1144,7 +1144,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "如果有妹妹就好了",
+  "name": "如果有妹妹就好了。",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -1168,7 +1168,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "孤独摇滚",
+  "name": "孤独摇滚！",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -1192,7 +1192,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "学园默示录",
+  "name": "学园默示录 HIGHSCHOOL OF THE DEAD",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -1204,7 +1204,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "宇崎学姐想要玩耍！",
+  "name": "宇崎学妹想要玩！",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -1228,7 +1228,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "寄生兽",
+  "name": "寄生兽 生命的准则",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -1252,7 +1252,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "尸体派对",
+  "name": "尸体派对 Tortured Souls",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -1288,7 +1288,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "带着智能手机闯荡异世界",
+  "name": "带着智能手机闯荡异世界。",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -1324,7 +1324,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "异世界一击无双姐姐",
+  "name": "异世界一击无双姐姐 ～姐同伴异世界生活开启～",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -1360,7 +1360,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "异世界黑心迷宫企业",
+  "name": "异世界迷宫黑心企业",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -1372,7 +1372,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "弑神者",
+  "name": "弒神者！～不顺从之神与弑神的魔王～",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -1384,7 +1384,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "弱势角色友崎君",
+  "name": "弱角友崎同学",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -1396,7 +1396,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "当不成勇者的我 只好认真找工作了。",
+  "name": "当不成勇者的我，只好认真找工作了。",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -1420,7 +1420,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "心灵想要大声呼喊",
+  "name": "心灵想要大声呼喊。",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -1504,7 +1504,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "恶魔高校",
+  "name": "恶魔高校 D×D",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -1516,7 +1516,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "惊爆游戏",
+  "name": "惊爆游戏!",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -1528,7 +1528,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "想要成为影之实力者",
+  "name": "想要成为影之实力者！",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -1552,7 +1552,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "我不是说了能力要平均值么！",
+  "name": "我，不是说了能力要平均值么！",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -1564,7 +1564,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "我们仍未知道那天所看见的花的名字",
+  "name": "我们仍未知道那天所看见的花的名字。",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -1612,7 +1612,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "我推的孩子",
+  "name": "【我推的孩子】",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -1624,7 +1624,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "我的妹妹不可能这么可爱",
+  "name": "我的妹妹哪有这么可爱！",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -1648,7 +1648,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "我的脑内恋碍选项",
+  "name": "我的脑内选项正在全力妨碍学园恋爱喜剧",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -1684,7 +1684,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "我要成为双马尾",
+  "name": "我，要成为双马尾",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -1696,7 +1696,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "打了300年史莱姆 不知不觉就练到了满级",
+  "name": "打了300年的史莱姆，不知不觉就练到了满级",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -1768,7 +1768,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "斩！赤瞳之红",
+  "name": "斩·赤红之瞳！",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -1816,7 +1816,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "无职转生",
+  "name": "无职转生～到了异世界就拿出真本事～",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -1828,7 +1828,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "无能力者娜娜",
+  "name": "无能的奈奈",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -1876,7 +1876,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "最后的大魔王",
+  "name": "最后大魔王",
   "episodes": 12,
   "date": null,
   "status": "2019~2023",
@@ -1924,7 +1924,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "朝花夕誓",
+  "name": "朝花夕誓——于离别之朝束起约定之花",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -1996,7 +1996,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "极黑的布伦希尔特",
+  "name": "极黑的布伦希尔德",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -2008,7 +2008,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "柑橘味香气",
+  "name": "citrus～柑橘味香气～",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -2044,7 +2044,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "欢迎来到实力主义至上教室",
+  "name": "欢迎来到实力至上主义的教室",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -2104,7 +2104,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "混沌之子",
+  "name": "混沌子",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -2116,7 +2116,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "混沌之脑",
+  "name": "混沌头",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -2140,7 +2140,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "灰色三部曲",
+  "name": "灰色的果实",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -2188,7 +2188,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "物语系列",
+  "name": "化物语",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -2212,7 +2212,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "猫娘乐园",
+  "name": "NEKOPARA",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -2260,7 +2260,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "生而为狗，我很幸福",
+  "name": "无意间变成狗，被喜欢的女生捡回家。",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -2272,7 +2272,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "电锯人",
+  "name": "链锯人",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -2356,7 +2356,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "碧蓝航线",
+  "name": "碧蓝航线 THE ANIMATION",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -2368,7 +2368,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "秒速五厘米",
+  "name": "秒速5厘米",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -2572,7 +2572,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "英雄王，为了穷尽武道而转生～然后，成为世界最强的见习骑士♀～",
+  "name": "英雄王，为了穷尽武道而转生～而后，成为世界最强的见习骑士♀～",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -2632,7 +2632,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "见面五秒开始战斗",
+  "name": "见面之后5秒开始战斗",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -2680,7 +2680,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "超人高中生即便在异世界也能从容生活",
+  "name": "超人高校生在异世界也可以活的风生水起！",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -2704,7 +2704,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "转生成为了只有乙女游戏破灭flag的邪恶大小姐",
+  "name": "转生成为了只有乙女游戏破灭Flag的邪恶大小姐",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -2716,7 +2716,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "转生成为史莱姆",
+  "name": "关于我转生变成史莱姆这档事",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -2728,7 +2728,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "转生成为魔剑",
+  "name": "转生就是剑",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -2752,7 +2752,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "转生王女与天才千金的魔法革命",
+  "name": "转生公主与天才千金的魔法革命",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -2764,7 +2764,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "转生贵族的异世界冒险录～不知自重的诸神的使徒～",
+  "name": "转生贵族的异世界冒险录 〜不知自重的诸神的使徒〜",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -2788,7 +2788,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "辉夜大小姐想让我告白",
+  "name": "辉夜大小姐想让我告白～天才们的恋爱头脑战～",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -2812,7 +2812,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "这个勇者明明超强却过分慎重",
+  "name": "慎重勇者 ～这个勇者明明超强却过分慎重～",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -2824,7 +2824,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "这个美术社有大问题",
+  "name": "这个美术社大有问题！",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -2836,7 +2836,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "通往夏天的隧道，离别的出口",
+  "name": "通往夏天的隧道，再见的出口",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -2860,7 +2860,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "重来吧，魔王大人！",
+  "name": "重来吧、魔王大人！",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -2884,7 +2884,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "铂金终局",
+  "name": "白金终局",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -2896,7 +2896,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "铃芽户缔",
+  "name": "铃芽之旅",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -2908,7 +2908,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "铃音",
+  "name": "玲音",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -2920,7 +2920,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "长门有希的消失",
+  "name": "长门有希酱的消失",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -2992,7 +2992,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "香格里拉·弗陇提亚～屎作猎人向神作发起挑战～",
+  "name": "香格里拉边境",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -3076,7 +3076,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "魔王学院的不适合者",
+  "name": "魔王学院的不适任者～史上最强的魔王始祖，转生就读子孙们的学校～",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -3088,7 +3088,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "魔装学园hxh",
+  "name": "魔装学园H×H",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -3112,7 +3112,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "黑色子弹",
+  "name": "漆黑的子弹",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -3148,7 +3148,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "龙之界点",
+  "name": "龙之界点！",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -3160,7 +3160,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "龙王的工作",
+  "name": "龙王的工作！",
   "episodes": null,
   "date": null,
   "status": "2019~2023",
@@ -3196,7 +3196,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "亡骸游戏 Part2",
+  "name": "亡骸游戏 第2部分",
   "episodes": 12,
   "date": "2024-01-16",
   "status": "2024",
@@ -3208,7 +3208,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "咒术回战 第二季",
+  "name": "咒术回战 怀玉･玉折 / 涩谷事变",
   "episodes": 23,
   "date": "2024-01-23",
   "status": "2024",
@@ -3220,7 +3220,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "关于我转生成为史莱姆这档事 彩叶草之梦",
+  "name": "关于我转生变成史莱姆这档事 柯里乌斯之梦",
   "episodes": 3,
   "date": "2024-01-27",
   "status": "2024",
@@ -3268,7 +3268,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "刀剑神域 GunGaleOnline",
+  "name": "刀剑神域外传 Gun Gale Online",
   "episodes": 12,
   "date": "2024-02-25",
   "status": "2024",
@@ -3304,7 +3304,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "欢迎来到实力主义至上教室 第三季",
+  "name": "欢迎来到实力至上主义的教室 第三季",
   "episodes": 12,
   "date": "2024-04-02",
   "status": "2024",
@@ -3316,7 +3316,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "香格里拉·弗陇提亚～屎作猎人向神作发起挑战～",
+  "name": "香格里拉边境",
   "episodes": 25,
   "date": "2024-04-09",
   "status": "2024",
@@ -3340,7 +3340,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "物理魔法使马修 第二季",
+  "name": "物理魔法使马修 神觉者候补选拔试验篇",
   "episodes": 12,
   "date": "2024-04-22",
   "status": "2024",
@@ -3364,7 +3364,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "16bit的感动",
+  "name": "16bit的感动 ANOTHER LAYER",
   "episodes": 13,
   "date": "2024-05-06",
   "status": "2024",
@@ -3412,7 +3412,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "黑之契约者 第一季",
+  "name": "DARKER THAN BLACK -黑之契约者-",
   "episodes": 26,
   "date": "2024-06-18",
   "status": "2024",
@@ -3424,7 +3424,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "黑之契约者 第二季",
+  "name": "DARKER THAN BLACK -流星的双子-",
   "episodes": 12,
   "date": "2024-07-04",
   "status": "2024",
@@ -3436,7 +3436,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "鬼灭之刃 柱水片",
+  "name": "鬼灭之刃 柱训练篇",
   "episodes": 8,
   "date": "2024-07-06",
   "status": "2024",
@@ -3448,7 +3448,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "无职转生 第二季 part.2",
+  "name": "无职转生 第二季 ～到了异世界就拿出真本事～ 第2部分",
   "episodes": 12,
   "date": "2024-07-08",
   "status": "2024",
@@ -3496,7 +3496,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "剧场版吹响!上低音号角~欢迎来到北宇治高中吹奏乐部~",
+  "name": "剧场版 吹响吧！上低音号～欢迎来到北宇治高中吹奏乐部～",
   "episodes": 1,
   "date": "2024-07-24",
   "status": "2024",
@@ -3508,7 +3508,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "吹响吧！转校生的上低音号~第三季",
+  "name": "吹响吧！上低音号 第三季",
   "episodes": 13,
   "date": "2024-07-30",
   "status": "2024",
@@ -3520,7 +3520,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "魔王学院的不适任者~史上最强的魔王始祖,转生就读子孙们的学校~第二季第2部分",
+  "name": "魔王学院的不适任者～史上最强的魔王始祖，转生就读子孙们的学校～ 第二季 第2部分",
   "episodes": 12,
   "date": "2024-08-03",
   "status": "2024",
@@ -3640,7 +3640,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "我推的孩子",
+  "name": "【我推的孩子】",
   "episodes": 13,
   "date": "2024-11-07",
   "status": "2024",
@@ -3652,7 +3652,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "从零开始的异世界生活 第三季 袭击篇",
+  "name": "Re：从零开始的异世界生活 第三季 袭击篇",
   "episodes": 8,
   "date": "2024-11-20",
   "status": "2024",
@@ -3700,7 +3700,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "战斗员，派遣中！",
+  "name": "派遣战斗员！",
   "episodes": 12,
   "date": "2024-12-21",
   "status": "2024",
@@ -3736,7 +3736,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "名侦探柯南：百万美元的五棱形",
+  "name": "名侦探柯南 百万美元的五棱星",
   "episodes": 1,
   "date": "2025-01-04",
   "status": "2025",
@@ -3760,7 +3760,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "最狂辅助职业【话术士】世界最强战团听我号令",
+  "name": "依靠最弱辅助职能【话术士】的我统领世界最强氏族",
   "episodes": 12,
   "date": "2025-01-06",
   "status": "2025",
@@ -3796,7 +3796,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "重来吧，魔王大人！",
+  "name": "重来吧、魔王大人！",
   "episodes": 12,
   "date": "2025-01-14",
   "status": "2025",
@@ -3808,7 +3808,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "重来吧，魔王大人！R",
+  "name": "重来吧、魔王大人！R",
   "episodes": 12,
   "date": "2025-01-16",
   "status": "2025",
@@ -3832,7 +3832,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "EVA剧场版 死与新生",
+  "name": "新世纪福音战士剧场版 死与新生",
   "episodes": 1,
   "date": "2025-01-21",
   "status": "2025",
@@ -3856,7 +3856,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "GIRLS BAND CRY",
+  "name": "少女乐队的呐喊",
   "episodes": 13,
   "date": "2025-01-30",
   "status": "2025",
@@ -3880,7 +3880,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "EVA新世纪福音战士剧场版Air/真心为你",
+  "name": "新世纪福音战士剧场版 Air/真心为你",
   "episodes": 2,
   "date": "2025-02-08",
   "status": "2025",
@@ -3928,7 +3928,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "剧场总集篇孤独摇滚! Re:",
+  "name": "剧场总集篇孤独摇滚！ Re:Re:",
   "episodes": 1,
   "date": "2025-03-01",
   "status": "2025",
@@ -3940,7 +3940,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "从零开始的异世界生活 第三季反击篇",
+  "name": "Re：从零开始的异世界生活 第三季 反击篇",
   "episodes": 8,
   "date": "2025-03-28",
   "status": "2025",
@@ -3964,7 +3964,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "我独自升级 第二季 起于暗影",
+  "name": "我独自升级 第二季 -起于暗影-",
   "episodes": 13,
   "date": "2025-04-10",
   "status": "2025",
@@ -3976,7 +3976,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "香格里拉·弗陇提亚~屎作猎人向神作发起挑战~ 第二季",
+  "name": "香格里拉边境 第二季",
   "episodes": 25,
   "date": "2025-04-22",
   "status": "2025",
@@ -3988,7 +3988,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "无能力者奈奈",
+  "name": "无能的奈奈",
   "episodes": 13,
   "date": "2025-04-23",
   "status": "2025",
@@ -4000,7 +4000,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "触碰你",
+  "name": "触碰。",
   "episodes": 1,
   "date": "2025-04-26",
   "status": "2025",
@@ -4024,7 +4024,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "快藏起来！玛琪娜同学！！",
+  "name": "快藏起来！玛琪娜同学!!",
   "episodes": 12,
   "date": "2025-07-07",
   "status": "2025",
@@ -4084,7 +4084,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "鬼灭之刃 无限城第一集",
+  "name": "剧场版 鬼灭之刃 无限城篇 第一章 猗窝座再袭",
   "episodes": 1,
   "date": "2025-11-14",
   "status": "2025",
@@ -4168,7 +4168,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "叹气的亡灵想隐退 part2",
+  "name": "叹气的亡灵想隐退 第2部分",
   "episodes": 12,
   "date": "2026-05-26",
   "status": "2026",
@@ -4180,7 +4180,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "我推的孩子 第三季",
+  "name": "【我推的孩子】 第三季",
   "episodes": 11,
   "date": "2026-05-29",
   "status": "2026",
@@ -4192,7 +4192,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "葬送的芙莉莲 第三季",
+  "name": "葬送的芙莉莲 第二季",
   "episodes": 12,
   "date": "2026-06-15",
   "status": "2026",
@@ -4204,7 +4204,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "差点在迷宫深处被信赖的伙伴杀掉",
+  "name": "差点在迷宫深处被信任的伙伴杀掉，但靠着天赐技能「无限扭蛋」获得等级9999的伙伴，我要向前队友和世界展开复仇&「给他们好看！」",
   "episodes": 12,
   "date": "2026-06-21",
   "status": "2026",
@@ -4216,7 +4216,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "午夜心旋律",
+  "name": "午夜的倾心旋律",
   "episodes": 12,
   "date": "2026-06-28",
   "status": "2026",
@@ -4228,7 +4228,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "欢迎来到实力至上主义教室 第四季",
+  "name": "欢迎来到实力至上主义的教室 第四季",
   "episodes": 16,
   "date": "2026-07-04",
   "status": "2026",
@@ -4240,7 +4240,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "从零开始的异世界生活 第四季",
+  "name": "Re：从零开始的异世界生活 第四季 丧失篇",
   "episodes": 11,
   "date": "2026-07-07",
   "status": "2026",
@@ -4264,7 +4264,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "身为暗杀者的我明显比勇者还强",
+  "name": "明明只是暗杀者，我的面板数值却比勇者还要强",
   "episodes": 12,
   "date": "2026-08-18",
   "status": "2026",
@@ -4276,7 +4276,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "凭你也想讨伐魔王",
+  "name": "「凭你也想讨伐魔王？」被勇者小队逐出队伍，只好在王都自在过活",
   "episodes": 12,
   "date": "2026-08-25",
   "status": "2026",
@@ -4288,7 +4288,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "咒术回战 第三季",
+  "name": "咒术回战 死灭回游 前篇",
   "episodes": 12,
   "date": "2026-09-18",
   "status": "2026",
@@ -4324,7 +4324,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "从零开始的异世界生活 第四季 夺还片",
+  "name": "Re：从零开始的异世界生活 第四季 夺还篇",
   "episodes": 8,
   "date": "2026-11-09",
   "status": "2026",
@@ -4336,7 +4336,7 @@ const SEED_RECORDS = [
   "tags": []
  },
  {
-  "name": "『你们先走我断后』，于是10年后我成了传说",
+  "name": "『你们先走我断后』，于是10年后我成为了传说",
   "episodes": 12,
   "date": "2026-11-15",
   "status": "2026",

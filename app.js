@@ -1619,6 +1619,66 @@
     }
   });
 
+  // ---------- 按 Bangumi 官方名改名（renames.json） ----------
+  // 部署时若同目录存在 renames.json（条目 {oldName, newName, oldSeries, newSeries}），
+  // 主人登录后自动跑一次：片名与 oldName 完全一致的记录，片名改成 newName、系列改成
+  // newSeries。查找表在跑之前按「原始片名」一次性建好，单趟扫完已加载记录，
+  // 所以改名不会链式传递（新名恰好是另一条 oldName 时也不会被二次改名）。
+  // 改完再登录时已无记录能对上 oldName，天然幂等（第二次跑更新 0 条）。
+  // 文件不存在 / 为空就静默跳过；非主人（canEdit 为假）永远不会走到写入。
+  let renamesData = null;
+  let renamesAutoDone = false;   // 本次登录是否已自动改名过（每次重新登录重置）
+
+  async function probeRenames() {
+    if (isPlaceholder) return;
+    try {
+      const resp = await fetch('./renames.json', { cache: 'no-store' });
+      if (!resp.ok) return;
+      const data = await resp.json();
+      renamesData = Array.isArray(data) ? data : [];
+      maybeAutoRenames();
+    } catch (e) { /* 没有改名文件就跳过 */ }
+  }
+
+  // 把 renamesData 应用到已加载记录上；返回实际改名的记录数。
+  async function applyRenamesData() {
+    // 先按原始片名建好查找表，再单趟扫描——扫描中途不回头，杜绝链式改名。
+    const byOldName = new Map();
+    renamesData.forEach((e) => {
+      if (e && e.oldName && e.newName && !byOldName.has(e.oldName)) byOldName.set(e.oldName, e);
+    });
+    if (!byOldName.size) return 0;
+    const batch = db.batch();
+    let updated = 0;
+    records.forEach((r) => {
+      if (!r || !r.id) return;
+      const e = byOldName.get(r.name);
+      if (!e) return;
+      // 只写真正会变的内容：映射里有「新名与旧名相同、只改系列」的条目，
+      // 记录已处于目标状态时再写一次就不是改名、还会每次登录都弹提示。
+      // 跳过无变化的记录，第二次登录起自然写 0 条（幂等）。
+      const updates = {};
+      if (e.newName !== r.name) updates.name = e.newName;
+      if (e.newSeries && e.newSeries !== r.series) updates.series = e.newSeries;
+      if (!Object.keys(updates).length) return;
+      batch.update(db.collection('records').doc(r.id), updates);
+      updated++;
+    });
+    if (updated > 0) await batch.commit();
+    return updated;
+  }
+
+  // 主人登录后自动改名一次：renames.json 已取到、记录已加载、且本次登录还没跑过时触发。
+  function maybeAutoRenames() {
+    if (renamesAutoDone || !canEdit() || !db || !renamesData || !records.length) return;
+    renamesAutoDone = true;
+    applyRenamesData().then((updated) => {
+      if (updated > 0) {
+        showNotice('✅ 已按 Bangumi 官方名更新 ' + updated + ' 条记录。');
+      }
+    }).catch(() => { /* 自动改名失败就静默 */ });
+  }
+
   // ---------- 导出 Excel ----------
   // 按用户原始表格的格式导出当前 records：第一张「综合」放全部记录，
   // 其余每个时期一张工作表（按时期先后排序）。列为 名称 | 集数 | 看完时间 | 备注 | 评分 | 标签。
@@ -2727,6 +2787,7 @@
       accessChoice = 'signed-in';   // 登录本身即满足门禁
       enrichAutoDone = false;       // 每次登录都允许自动补全跑一次
       mediaEnrichAutoDone = false;  // 媒体补全同理
+      renamesAutoDone = false;      // 自动改名同理
     } else if (accessChoice === 'signed-in') {
       accessChoice = 'undecided';   // 刚退出登录 → 回到未选状态
     }
@@ -2750,6 +2811,7 @@
       hideNotice();
       probeEnrich();
       probeMediaEnrich();
+      probeRenames();
       // 访客记录：若本次会话开始时还没登录、现在才登录，补一条「登录」记录；
       // 若打开应用时就已是登录状态，下面这条只会记「打开」。
       if (openVisitLogged && !signinVisitLogged) {
@@ -2762,6 +2824,7 @@
         els.seedBox.classList.toggle('hidden', !(canEdit() && records.length === 0));
         renderAll();
         maybeAutoEnrich();   // 记录到位后，若 enrich 已取到则自动补全一次（仅主人）
+        maybeAutoRenames();  // 改名同理：renames 已取到则按 Bangumi 官方名改名一次（仅主人）
       }, (err) => showNotice('读取云端数据失败：' + esc(err.message)));
       wlUnsubscribe = subscribeWatchlist();
       seqUnsubscribe = subscribeSequelMarks();

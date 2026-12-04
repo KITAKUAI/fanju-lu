@@ -31,7 +31,7 @@
   "series": "AIR"
  },
  {
-  "name": "AURA 魔龙院光牙最后的战斗",
+  "name": "AURA ～魔龙院光牙最后的战斗～",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -44,10 +44,10 @@
    "治愈",
    "奇幻"
   ],
-  "series": "AURA 魔龙院光牙最后的战斗"
+  "series": "AURA ～魔龙院光牙最后的战斗～"
  },
  {
-  "name": "Angel Beats!",
+  "name": "天使的心跳！",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -60,7 +60,7 @@
    "奇幻",
    "恋爱"
   ],
-  "series": "Angel Beats!"
+  "series": "天使的心跳！"
  },
  {
   "name": "BanG Dream!",
@@ -79,7 +79,7 @@
   "series": "BanG Dream!"
  },
  {
-  "name": "Charlotte 夏洛特",
+  "name": "夏洛特",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -92,10 +92,10 @@
    "恋爱",
    "战斗"
   ],
-  "series": "Charlotte 夏洛特"
+  "series": "夏洛特"
  },
  {
-  "name": "Clannad",
+  "name": "CLANNAD",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -108,10 +108,10 @@
    "恋爱",
    "日常"
   ],
-  "series": "Clannad"
+  "series": "CLANNAD"
  },
  {
-  "name": "EVA",
+  "name": "新世纪福音战士",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -127,7 +127,7 @@
   "series": "新世纪福音战士"
  },
  {
-  "name": "Happy Sugar Life （砂糖酱的幸福生活）",
+  "name": "Happy Sugar Life",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -140,10 +140,10 @@
    "恋爱",
    "悬疑"
   ],
-  "series": "Happy Sugar Life （砂糖酱的幸福生活）"
+  "series": "Happy Sugar Life"
  },
  {
-  "name": "Hello world（你好世界）",
+  "name": "你好 世界",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -156,10 +156,10 @@
    "校园",
    "青春"
   ],
-  "series": "Hello world（你好世界）"
+  "series": "你好 世界"
  },
  {
-  "name": "Infinite Dendrogram（无限系统树）",
+  "name": "无限系统树",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -172,10 +172,10 @@
    "战斗",
    "科幻"
   ],
-  "series": "Infinite Dendrogram（无限系统树）"
+  "series": "无限系统树"
  },
  {
-  "name": "Jose与虎与鱼们",
+  "name": "乔西的虎与鱼",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -188,10 +188,10 @@
    "青春",
    "日常"
   ],
-  "series": "Jose与虎与鱼们"
+  "series": "乔西的虎与鱼"
  },
  {
-  "name": "Just because",
+  "name": "Just Because!",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -204,10 +204,10 @@
    "青春",
    "日常"
   ],
-  "series": "Just because"
+  "series": "Just Because!"
  },
  {
-  "name": "Love Live",
+  "name": "Love Live!",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -220,10 +220,10 @@
    "青春",
    "日常"
   ],
-  "series": "Love Live"
+  "series": "Love Live!"
  },
  {
-  "name": "NO GAME NO LIFE（游戏人生）",
+  "name": "游戏人生",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -236,10 +236,10 @@
    "奇幻",
    "搞笑"
   ],
-  "series": "NO GAME NO LIFE（游戏人生）"
+  "series": "游戏人生"
  },
  {
-  "name": "OVERLORD（骨王）",
+  "name": "OVERLORD",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -252,7 +252,7 @@
    "奇幻",
    "战斗"
   ],
-  "series": "OVERLORD（骨王）"
+  "series": "OVERLORD"
  },
  {
   "name": "One Room",
@@ -270,7 +270,7 @@
   "series": "One Room"
  },
  {
-  "name": "PUPA",
+  "name": "pupa",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -281,10 +281,10 @@
    "恐怖",
    "奇幻"
   ],
-  "series": "PUPA"
+  "series": "pupa"
  },
  {
-  "name": "Re:从零开始的异世界生活",
+  "name": "Re：从零开始的异世界生活",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -300,7 +300,7 @@
   "series": "从零开始的异世界生活"
  },
  {
-  "name": "School Days",
+  "name": "日在校园",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -313,10 +313,10 @@
    "恐怖",
    "致郁"
   ],
-  "series": "School Days"
+  "series": "日在校园"
  },
  {
-  "name": "another",
+  "name": "Another",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -329,10 +329,10 @@
    "校园",
    "恐怖"
   ],
-  "series": "another"
+  "series": "Another"
  },
  {
-  "name": "fate",
+  "name": "Fate/stay night",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "medium",
@@ -345,7 +345,7 @@
    "恋爱",
    "游戏"
   ],
-  "series": "Fate"
+  "series": "Fate/stay night"
  },
  {
   "name": "七人魔法使",
@@ -380,7 +380,7 @@
   "series": "不正经的魔术讲师与禁忌教典"
  },
  {
-  "name": "与变成了异世界美少女的大叔一起冒险",
+  "name": "与成为异世界美少女的大叔一起",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "medium",
@@ -393,10 +393,10 @@
    "冒险",
    "恋爱"
   ],
-  "series": "与变成了异世界美少女的大叔一起冒险"
+  "series": "与成为异世界美少女的大叔一起"
  },
  {
-  "name": "世界顶尖的暗杀者转生成为异世界贵族",
+  "name": "世界顶尖的暗杀者转生为异世界贵族",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -409,7 +409,7 @@
    "战斗",
    "奇幻"
   ],
-  "series": "世界顶尖的暗杀者转生成为异世界贵族"
+  "series": "世界顶尖的暗杀者转生为异世界贵族"
  },
  {
   "name": "东京暗鸦",
@@ -428,7 +428,7 @@
   "series": "东京暗鸦"
  },
  {
-  "name": "东京食种",
+  "name": "东京喰种",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "medium",
@@ -441,10 +441,10 @@
    "恐怖",
    "热血"
   ],
-  "series": "东京食种"
+  "series": "东京喰种"
  },
  {
-  "name": "中二病也要谈恋爱",
+  "name": "中二病也要谈恋爱！",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -457,10 +457,10 @@
    "校园",
    "日常"
   ],
-  "series": "中二病也要谈恋爱"
+  "series": "中二病也要谈恋爱！"
  },
  {
-  "name": "为美好世界献上祝福",
+  "name": "为美好的世界献上祝福！",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -473,10 +473,10 @@
    "奇幻",
    "日常"
   ],
-  "series": "为美好世界献上祝福"
+  "series": "为美好的世界献上祝福！"
  },
  {
-  "name": "乙女游戏世界对路人角色很不友好",
+  "name": "恋爱游戏世界对路人角色很不友好",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -489,10 +489,10 @@
    "奇幻",
    "战斗"
   ],
-  "series": "乙女游戏世界对路人角色很不友好"
+  "series": "恋爱游戏世界对路人角色很不友好"
  },
  {
-  "name": "乱步奇谭",
+  "name": "乱步奇谭 拉普拉斯的游戏",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -505,10 +505,10 @@
    "恐怖",
    "致郁"
   ],
-  "series": "乱步奇谭"
+  "series": "乱步奇谭 拉普拉斯的游戏"
  },
  {
-  "name": "五等分的花嫁",
+  "name": "五等分的新娘",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "medium",
@@ -521,7 +521,7 @@
    "日常",
    "搞笑"
   ],
-  "series": "五等分的花嫁"
+  "series": "五等分的新娘"
  },
  {
   "name": "亡骸游戏",
@@ -540,7 +540,7 @@
   "series": "亡骸游戏"
  },
  {
-  "name": "人渣的本性",
+  "name": "人渣的本愿",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -553,7 +553,7 @@
    "青春",
    "致郁"
   ],
-  "series": "人渣的本性"
+  "series": "人渣的本愿"
  },
  {
   "name": "从零开始的魔法书",
@@ -604,7 +604,7 @@
   "series": "伪恋"
  },
  {
-  "name": "你妈平砍连击带顺劈",
+  "name": "普通攻击是全体攻击而且能二次攻击的妈妈你喜欢吗？",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -620,7 +620,7 @@
   "series": "普通攻击是全体攻击而且能二次攻击的妈妈你喜欢吗？"
  },
  {
-  "name": "你的名字",
+  "name": "你的名字。",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -633,7 +633,7 @@
    "治愈",
    "青春"
   ],
-  "series": "你的名字"
+  "series": "你的名字。"
  },
  {
   "name": "入间同学入魔了",
@@ -652,7 +652,7 @@
   "series": "入间同学入魔了"
  },
  {
-  "name": "公主连结",
+  "name": "公主连结 Re:Dive",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -665,7 +665,7 @@
    "日常",
    "战斗"
   ],
-  "series": "公主连结"
+  "series": "公主连结 Re:Dive"
  },
  {
   "name": "关于我女友是个一本正经的碧池这件事",
@@ -684,7 +684,7 @@
   "series": "关于我女友是个一本正经的碧池这件事"
  },
  {
-  "name": "关于我转生成为史莱姆这档事",
+  "name": "关于我转生变成史莱姆这档事",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -716,7 +716,7 @@
   "series": "关于邻家的天使大人不知不觉把我惯成了废人这档子事"
  },
  {
-  "name": "其实，我乃最强？",
+  "name": "其实，我是最强的？",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "medium",
@@ -729,7 +729,7 @@
    "搞笑",
    "战斗"
   ],
-  "series": "其实，我乃最强？"
+  "series": "其实，我是最强的？"
  },
  {
   "name": "冰剑的魔术师将要统一世界",
@@ -780,7 +780,7 @@
   "series": "凉宫春日的忧郁"
  },
  {
-  "name": "出包王女14集",
+  "name": "出包王女",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "medium",
@@ -860,7 +860,7 @@
   "series": "刻刻"
  },
  {
-  "name": "剃须。然后捡到女高中生",
+  "name": "剃须。然后捡到女高中生。",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -873,10 +873,10 @@
    "治愈",
    "校园"
   ],
-  "series": "剃须。然后捡到女高中生"
+  "series": "剃须。然后捡到女高中生。"
  },
  {
-  "name": "勇者死了",
+  "name": "勇者死了！",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -889,7 +889,7 @@
    "战斗",
    "冒险"
   ],
-  "series": "勇者死了"
+  "series": "勇者死了！"
  },
  {
   "name": "十二大战",
@@ -924,7 +924,7 @@
   "series": "十字架与吸血鬼"
  },
  {
-  "name": "半田君传说",
+  "name": "半田君",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -937,10 +937,10 @@
    "校园",
    "治愈"
   ],
-  "series": "半田君传说"
+  "series": "半田君"
  },
  {
-  "name": "只有我不在的街道",
+  "name": "只有我不存在的城市",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "medium",
@@ -953,7 +953,7 @@
    "治愈",
    "奇幻"
   ],
-  "series": "只有我不在的街道"
+  "series": "只有我不存在的城市"
  },
  {
   "name": "只有我进入的隐藏地下城",
@@ -988,7 +988,7 @@
   "series": "可塑性记忆"
  },
  {
-  "name": "史上最强大魔王转生成为村民A",
+  "name": "史上最强的大魔王转生为村民A",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -1001,7 +1001,7 @@
    "战斗",
    "奇幻"
   ],
-  "series": "史上最强大魔王转生成为村民A"
+  "series": "史上最强的大魔王转生为村民A"
  },
  {
   "name": "名侦探柯南",
@@ -1020,7 +1020,7 @@
   "series": "名侦探柯南"
  },
  {
-  "name": "吹响！上低音号",
+  "name": "吹响吧！上低音号",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -1033,7 +1033,7 @@
    "青春",
    "日常"
   ],
-  "series": "吹响！上低音号"
+  "series": "吹响吧！上低音号"
  },
  {
   "name": "命运石之门",
@@ -1083,7 +1083,7 @@
   "series": "噬血狂袭"
  },
  {
-  "name": "四个人各自有着自己的秘密",
+  "name": "4个人各自有着自己的秘密",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -1096,7 +1096,7 @@
    "校园",
    "奇幻"
   ],
-  "series": "四个人各自有着自己的秘密"
+  "series": "4个人各自有着自己的秘密"
  },
  {
   "name": "四月是你的谎言",
@@ -1115,7 +1115,7 @@
   "series": "四月是你的谎言"
  },
  {
-  "name": "回复术士的重启人生",
+  "name": "回复术士的重来人生",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -1128,10 +1128,10 @@
    "恐怖",
    "恋爱"
   ],
-  "series": "回复术士的重启人生"
+  "series": "回复术士的重来人生"
  },
  {
-  "name": "因为怕痛就全点防御力了",
+  "name": "因为太怕痛就全点防御力了。",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -1144,10 +1144,10 @@
    "游戏",
    "战斗"
   ],
-  "series": "因为怕痛就全点防御力了"
+  "series": "因为太怕痛就全点防御力了。"
  },
  {
-  "name": "国家队",
+  "name": "DARLING in the FRANXX",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -1160,7 +1160,7 @@
    "战斗",
    "机甲"
   ],
-  "series": "国家队"
+  "series": "DARLING in the FRANXX"
  },
  {
   "name": "国王游戏",
@@ -1210,7 +1210,7 @@
   "series": "圣痕炼金士"
  },
  {
-  "name": "圣诞之吻",
+  "name": "圣诞之吻SS",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "medium",
@@ -1223,7 +1223,7 @@
    "日常",
    "青春"
   ],
-  "series": "圣诞之吻"
+  "series": "圣诞之吻SS"
  },
  {
   "name": "在地下城寻求邂逅是否搞错了什么",
@@ -1258,7 +1258,7 @@
   "series": "在异世界获得超强能力的我，在现实世界照样无敌～等级提升改变人生命运～"
  },
  {
-  "name": "在异世界迷宫开后宫",
+  "name": "异世界迷宫里的后宫生活",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "medium",
@@ -1271,7 +1271,7 @@
    "奇幻",
    "恋爱"
   ],
-  "series": "在异世界迷宫开后宫"
+  "series": "异世界迷宫里的后宫生活"
  },
  {
   "name": "地狱乐",
@@ -1482,7 +1482,7 @@
   "series": "天降之物"
  },
  {
-  "name": "失格纹的最强勇者",
+  "name": "失格纹的最强贤者",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -1495,7 +1495,7 @@
    "奇幻",
    "冒险"
   ],
-  "series": "失格纹的最强勇者"
+  "series": "失格纹的最强贤者"
  },
  {
   "name": "奇幻贵公子",
@@ -1514,7 +1514,7 @@
   "series": "奇幻贵公子"
  },
  {
-  "name": "如果有妹妹就好了",
+  "name": "如果有妹妹就好了。",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -1527,7 +1527,7 @@
    "搞笑",
    "治愈"
   ],
-  "series": "如果有妹妹就好了"
+  "series": "如果有妹妹就好了。"
  },
  {
   "name": "妖精的旋律",
@@ -1546,7 +1546,7 @@
   "series": "妖精的旋律"
  },
  {
-  "name": "孤独摇滚",
+  "name": "孤独摇滚！",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -1559,7 +1559,7 @@
    "搞笑",
    "校园"
   ],
-  "series": "孤独摇滚"
+  "series": "孤独摇滚！"
  },
  {
   "name": "学园孤岛",
@@ -1578,7 +1578,7 @@
   "series": "学园孤岛"
  },
  {
-  "name": "学园默示录",
+  "name": "学园默示录 HIGHSCHOOL OF THE DEAD",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -1591,10 +1591,10 @@
    "恐怖",
    "热血"
   ],
-  "series": "学园默示录"
+  "series": "学园默示录 HIGHSCHOOL OF THE DEAD"
  },
  {
-  "name": "宇崎学姐想要玩耍！",
+  "name": "宇崎学妹想要玩！",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -1607,7 +1607,7 @@
    "日常",
    "校园"
   ],
-  "series": "宇崎学姐想要玩耍！"
+  "series": "宇崎学妹想要玩！"
  },
  {
   "name": "家有女友",
@@ -1626,7 +1626,7 @@
   "series": "家有女友"
  },
  {
-  "name": "寄生兽",
+  "name": "寄生兽 生命的准则",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -1639,7 +1639,7 @@
    "战斗",
    "奇幻"
   ],
-  "series": "寄生兽"
+  "series": "寄生兽 生命的准则"
  },
  {
   "name": "寒蝉鸣泣之时",
@@ -1658,7 +1658,7 @@
   "series": "寒蝉鸣泣之时"
  },
  {
-  "name": "尸体派对",
+  "name": "尸体派对 Tortured Souls",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "medium",
@@ -1671,7 +1671,7 @@
    "致郁",
    "游戏"
   ],
-  "series": "尸体派对"
+  "series": "尸体派对 Tortured Souls"
  },
  {
   "name": "尸鬼",
@@ -1703,7 +1703,7 @@
   "series": "巨虫列岛"
  },
  {
-  "name": "带着智能手机闯荡异世界",
+  "name": "带着智能手机闯荡异世界。",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -1716,7 +1716,7 @@
    "搞笑",
    "战斗"
   ],
-  "series": "带着智能手机闯荡异世界"
+  "series": "带着智能手机闯荡异世界。"
  },
  {
   "name": "幻想万华镜",
@@ -1751,7 +1751,7 @@
   "series": "幼女战记"
  },
  {
-  "name": "异世界一击无双姐姐",
+  "name": "异世界一击无双姐姐 ～姐同伴异世界生活开启～",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -1764,7 +1764,7 @@
    "奇幻",
    "战斗"
   ],
-  "series": "异世界一击无双姐姐"
+  "series": "异世界一击无双姐姐 ～姐同伴异世界生活开启～"
  },
  {
   "name": "异世界超能魔术师",
@@ -1799,7 +1799,7 @@
   "series": "异世界魔王与召唤少女的奴隶魔术"
  },
  {
-  "name": "异世界黑心迷宫企业",
+  "name": "异世界迷宫黑心企业",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "medium",
@@ -1812,10 +1812,10 @@
    "奇幻",
    "战斗"
   ],
-  "series": "异世界黑心迷宫企业"
+  "series": "异世界迷宫黑心企业"
  },
  {
-  "name": "弑神者",
+  "name": "弒神者！～不顺从之神与弑神的魔王～",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -1827,10 +1827,10 @@
    "奇幻",
    "恋爱"
   ],
-  "series": "弑神者"
+  "series": "弒神者！～不顺从之神与弑神的魔王～"
  },
  {
-  "name": "弱势角色友崎君",
+  "name": "弱角友崎同学",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -1843,10 +1843,10 @@
    "青春",
    "日常"
   ],
-  "series": "弱势角色友崎君"
+  "series": "弱角友崎同学"
  },
  {
-  "name": "当不成勇者的我 只好认真找工作了。",
+  "name": "当不成勇者的我，只好认真找工作了。",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -1859,7 +1859,7 @@
    "奇幻",
    "恋爱"
   ],
-  "series": "当不成勇者的我 只好认真找工作了。"
+  "series": "当不成勇者的我，只好认真找工作了。"
  },
  {
   "name": "徒然喜欢你",
@@ -1878,7 +1878,7 @@
   "series": "徒然喜欢你"
  },
  {
-  "name": "心灵想要大声呼喊",
+  "name": "心灵想要大声呼喊。",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -1891,7 +1891,7 @@
    "青春",
    "治愈"
   ],
-  "series": "心灵想要大声呼喊"
+  "series": "心灵想要大声呼喊。"
  },
  {
   "name": "总之就是非常可爱",
@@ -1939,7 +1939,7 @@
    "奇幻",
    "战斗"
   ],
-  "series": "乙女游戏世界对路人角色很不友好"
+  "series": "恋爱游戏世界对路人角色很不友好"
  },
  {
   "name": "恋爱禁止的世界",
@@ -1988,7 +1988,7 @@
   "series": "恶魔人"
  },
  {
-  "name": "恶魔高校",
+  "name": "恶魔高校 D×D",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "medium",
@@ -2001,10 +2001,10 @@
    "校园",
    "热血"
   ],
-  "series": "恶魔高校"
+  "series": "恶魔高校 D×D"
  },
  {
-  "name": "惊爆游戏",
+  "name": "惊爆游戏!",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -2017,10 +2017,10 @@
    "热血",
    "冒险"
   ],
-  "series": "惊爆游戏"
+  "series": "惊爆游戏!"
  },
  {
-  "name": "想要成为影之实力者",
+  "name": "想要成为影之实力者！",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -2033,7 +2033,7 @@
    "战斗",
    "奇幻"
   ],
-  "series": "想要成为影之实力者"
+  "series": "想要成为影之实力者！"
  },
  {
   "name": "成神之日",
@@ -2052,7 +2052,7 @@
   "series": "成神之日"
  },
  {
-  "name": "我不是说了能力要平均值么！",
+  "name": "我，不是说了能力要平均值么！",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -2065,10 +2065,10 @@
    "奇幻",
    "日常"
   ],
-  "series": "我不是说了能力要平均值么！"
+  "series": "我，不是说了能力要平均值么！"
  },
  {
-  "name": "我们仍未知道那天所看见的花的名字",
+  "name": "我们仍未知道那天所看见的花的名字。",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -2081,7 +2081,7 @@
    "青春",
    "日常"
   ],
-  "series": "我们仍未知道那天所看见的花的名字"
+  "series": "我们仍未知道那天所看见的花的名字。"
  },
  {
   "name": "我女友与青梅竹马的惨烈修罗场",
@@ -2130,7 +2130,7 @@
   "series": "我想吃掉你的胰脏"
  },
  {
-  "name": "我推的孩子",
+  "name": "【我推的孩子】",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -2143,10 +2143,10 @@
    "悬疑",
    "转生"
   ],
-  "series": "我推的孩子"
+  "series": "【我推的孩子】"
  },
  {
-  "name": "我的妹妹不可能这么可爱",
+  "name": "我的妹妹哪有这么可爱！",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "medium",
@@ -2159,7 +2159,7 @@
    "校园",
    "搞笑"
   ],
-  "series": "我的妹妹不可能这么可爱"
+  "series": "我的妹妹哪有这么可爱！"
  },
  {
   "name": "我的朋友很少",
@@ -2178,7 +2178,7 @@
   "series": "我的朋友很少"
  },
  {
-  "name": "我的脑内恋碍选项",
+  "name": "我的脑内选项正在全力妨碍学园恋爱喜剧",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -2191,7 +2191,7 @@
    "恋爱",
    "日常"
   ],
-  "series": "我的脑内恋碍选项"
+  "series": "我的脑内选项正在全力妨碍学园恋爱喜剧"
  },
  {
   "name": "我的青春恋爱物语果然有问题",
@@ -2226,7 +2226,7 @@
   "series": "我立于百万生命之上"
  },
  {
-  "name": "我要成为双马尾",
+  "name": "我，要成为双马尾",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -2239,10 +2239,10 @@
    "奇幻",
    "校园"
   ],
-  "series": "我要成为双马尾"
+  "series": "我，要成为双马尾"
  },
  {
-  "name": "打了300年史莱姆 不知不觉就练到了满级",
+  "name": "打了300年的史莱姆，不知不觉就练到了满级",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -2255,7 +2255,7 @@
    "搞笑",
    "奇幻"
   ],
-  "series": "打了300年史莱姆 不知不觉就练到了满级"
+  "series": "打了300年的史莱姆，不知不觉就练到了满级"
  },
  {
   "name": "打工吧！魔王大人",
@@ -2338,7 +2338,7 @@
   "series": "斩服少女"
  },
  {
-  "name": "斩！赤瞳之红",
+  "name": "斩·赤红之瞳！",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -2351,7 +2351,7 @@
    "致郁",
    "奇幻"
   ],
-  "series": "斩！赤瞳之红"
+  "series": "斩·赤红之瞳！"
  },
  {
   "name": "新妹魔王的契约者",
@@ -2401,7 +2401,7 @@
   "series": "无神世界的神明活动"
  },
  {
-  "name": "无职转生",
+  "name": "无职转生～到了异世界就拿出真本事～",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -2417,7 +2417,7 @@
   "series": "无职转生"
  },
  {
-  "name": "无能力者娜娜",
+  "name": "无能的奈奈",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "medium",
@@ -2430,7 +2430,7 @@
    "推理",
    "战斗"
   ],
-  "series": "无能力者娜娜"
+  "series": "无能的奈奈"
  },
  {
   "name": "日常系的异能战斗",
@@ -2481,7 +2481,7 @@
   "series": "暗杀教室"
  },
  {
-  "name": "最后的大魔王",
+  "name": "最后大魔王",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -2493,7 +2493,7 @@
    "奇幻",
    "搞笑"
   ],
-  "series": "最后的大魔王"
+  "series": "最后大魔王"
  },
  {
   "name": "最强阴阳师的异世界转生记",
@@ -2544,7 +2544,7 @@
   "series": "朋友游戏"
  },
  {
-  "name": "朝花夕誓",
+  "name": "朝花夕誓——于离别之朝束起约定之花",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -2555,7 +2555,7 @@
    "治愈",
    "奇幻"
   ],
-  "series": "朝花夕誓"
+  "series": "朝花夕誓——于离别之朝束起约定之花"
  },
  {
   "name": "未来日记",
@@ -2638,7 +2638,7 @@
   "series": "来自新世界"
  },
  {
-  "name": "极黑的布伦希尔特",
+  "name": "极黑的布伦希尔德",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -2651,10 +2651,10 @@
    "恐怖",
    "奇幻"
   ],
-  "series": "极黑的布伦希尔特"
+  "series": "极黑的布伦希尔德"
  },
  {
-  "name": "柑橘味香气",
+  "name": "citrus～柑橘味香气～",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -2666,7 +2666,7 @@
    "恋爱",
    "日常"
   ],
-  "series": "柑橘味香气"
+  "series": "citrus～柑橘味香气～"
  },
  {
   "name": "格莱普尼尔",
@@ -2701,7 +2701,7 @@
   "series": "樱花庄的宠物女孩"
  },
  {
-  "name": "欢迎来到实力主义至上教室",
+  "name": "欢迎来到实力至上主义的教室",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "medium",
@@ -2714,7 +2714,7 @@
    "日常",
    "推理"
   ],
-  "series": "欢迎来到实力至上主义教室"
+  "series": "欢迎来到实力至上主义的教室"
  },
  {
   "name": "武装神姬",
@@ -2780,7 +2780,7 @@
   "series": "死囚乐园"
  },
  {
-  "name": "混沌之子",
+  "name": "混沌子",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -2793,10 +2793,10 @@
    "恐怖",
    "游戏"
   ],
-  "series": "混沌之子"
+  "series": "混沌子"
  },
  {
-  "name": "混沌之脑",
+  "name": "混沌头",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -2809,7 +2809,7 @@
    "恐怖",
    "战斗"
   ],
-  "series": "混沌之脑"
+  "series": "混沌头"
  },
  {
   "name": "漆黑的子弹",
@@ -2825,10 +2825,10 @@
    "奇幻",
    "致郁"
   ],
-  "series": "黑色子弹"
+  "series": "漆黑的子弹"
  },
  {
-  "name": "灰色三部曲",
+  "name": "灰色的果实",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "medium",
@@ -2841,7 +2841,7 @@
    "日常",
    "游戏"
   ],
-  "series": "灰色三部曲"
+  "series": "灰色的果实"
  },
  {
   "name": "灼眼的夏娜",
@@ -2892,7 +2892,7 @@
   "series": "物理魔法使马修"
  },
  {
-  "name": "物语系列",
+  "name": "化物语",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "medium",
@@ -2924,7 +2924,7 @@
   "series": "狂赌之渊"
  },
  {
-  "name": "猫娘乐园",
+  "name": "NEKOPARA",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -2936,7 +2936,7 @@
    "治愈",
    "搞笑"
   ],
-  "series": "猫娘乐园"
+  "series": "NEKOPARA"
  },
  {
   "name": "玉子市场",
@@ -2987,7 +2987,7 @@
   "series": "甘城光辉游乐园"
  },
  {
-  "name": "生而为狗，我很幸福",
+  "name": "无意间变成狗，被喜欢的女生捡回家。",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -3000,10 +3000,10 @@
    "日常",
    "校园"
   ],
-  "series": "生而为狗，我很幸福"
+  "series": "无意间变成狗，被喜欢的女生捡回家。"
  },
  {
-  "name": "电锯人",
+  "name": "链锯人",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "medium",
@@ -3016,7 +3016,7 @@
    "热血",
    "恐怖"
   ],
-  "series": "电锯人"
+  "series": "链锯人"
  },
  {
   "name": "男子高中生的日常",
@@ -3113,7 +3113,7 @@
   "series": "碧蓝之海"
  },
  {
-  "name": "碧蓝航线",
+  "name": "碧蓝航线 THE ANIMATION",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -3126,10 +3126,10 @@
    "日常",
    "奇幻"
   ],
-  "series": "碧蓝航线"
+  "series": "碧蓝航线 THE ANIMATION"
  },
  {
-  "name": "秒速五厘米",
+  "name": "秒速5厘米",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -3142,7 +3142,7 @@
    "治愈",
    "致郁"
   ],
-  "series": "秒速五厘米"
+  "series": "秒速5厘米"
  },
  {
   "name": "租借女友",
@@ -3400,7 +3400,7 @@
   "series": "英雄教室"
  },
  {
-  "name": "英雄王，为了穷尽武道而转生～然后，成为世界最强的见习骑士♀～",
+  "name": "英雄王，为了穷尽武道而转生～而后，成为世界最强的见习骑士♀～",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "medium",
@@ -3413,7 +3413,7 @@
   "coverUrl": "https://lain.bgm.tv/r/800/pic/cover/l/ec/a2/360345_ooFO2.jpg",
   "episodes": 12,
   "releaseDate": "2023-01-09",
-  "series": "英雄王，为了穷尽武道而转生～然后，成为世界最强的见习骑士♀～"
+  "series": "英雄王，为了穷尽武道而转生～而后，成为世界最强的见习骑士♀～"
  },
  {
   "name": "莉可丽丝",
@@ -3478,7 +3478,7 @@
   "series": "被神捡到的男人"
  },
  {
-  "name": "见面五秒开始战斗",
+  "name": "见面之后5秒开始战斗",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "medium",
@@ -3491,7 +3491,7 @@
    "恋爱",
    "热血"
   ],
-  "series": "见面五秒开始战斗"
+  "series": "见面之后5秒开始战斗"
  },
  {
   "name": "调教咖啡厅",
@@ -3542,7 +3542,7 @@
   "series": "贤者之孙"
  },
  {
-  "name": "超人高中生即便在异世界也能从容生活",
+  "name": "超人高校生在异世界也可以活的风生水起！",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -3555,7 +3555,7 @@
    "战斗",
    "搞笑"
   ],
-  "series": "超人高中生即便在异世界也能从容生活"
+  "series": "超人高校生在异世界也可以活的风生水起！"
  },
  {
   "name": "路人女主的养成方法",
@@ -3574,7 +3574,7 @@
   "series": "路人女主的养成方法"
  },
  {
-  "name": "转生成为了只有乙女游戏破灭flag的邪恶大小姐",
+  "name": "转生成为了只有乙女游戏破灭Flag的邪恶大小姐",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -3587,10 +3587,10 @@
    "异世界",
    "恋爱"
   ],
-  "series": "转生成为了只有乙女游戏破灭flag的邪恶大小姐"
+  "series": "转生成为了只有乙女游戏破灭Flag的邪恶大小姐"
  },
  {
-  "name": "转生成为史莱姆",
+  "name": "关于我转生变成史莱姆这档事",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -3606,7 +3606,7 @@
   "series": "关于我转生变成史莱姆这档事"
  },
  {
-  "name": "转生成为魔剑",
+  "name": "转生就是剑",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -3619,7 +3619,7 @@
    "战斗",
    "冒险"
   ],
-  "series": "转生成为魔剑"
+  "series": "转生就是剑"
  },
  {
   "name": "转生成蜘蛛又怎样！",
@@ -3638,7 +3638,7 @@
   "series": "转生成蜘蛛又怎样！"
  },
  {
-  "name": "转生王女与天才千金的魔法革命",
+  "name": "转生公主与天才千金的魔法革命",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -3651,10 +3651,10 @@
    "奇幻",
    "战斗"
   ],
-  "series": "转生王女与天才千金的魔法革命"
+  "series": "转生公主与天才千金的魔法革命"
  },
  {
-  "name": "转生贵族的异世界冒险录～不知自重的诸神的使徒～",
+  "name": "转生贵族的异世界冒险录 〜不知自重的诸神的使徒〜",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -3667,7 +3667,7 @@
    "奇幻",
    "战斗"
   ],
-  "series": "转生贵族的异世界冒险录～不知自重的诸神的使徒～"
+  "series": "转生贵族的异世界冒险录 〜不知自重的诸神的使徒〜"
  },
  {
   "name": "轻音少女",
@@ -3686,7 +3686,7 @@
   "series": "轻音少女"
  },
  {
-  "name": "辉夜大小姐想让我告白",
+  "name": "辉夜大小姐想让我告白～天才们的恋爱头脑战～",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "medium",
@@ -3699,7 +3699,7 @@
    "校园",
    "日常"
   ],
-  "series": "辉夜大小姐想让我告白"
+  "series": "辉夜大小姐想让我告白～天才们的恋爱头脑战～"
  },
  {
   "name": "达尔文游戏",
@@ -3718,7 +3718,7 @@
   "series": "达尔文游戏"
  },
  {
-  "name": "这个勇者明明超强却过分慎重",
+  "name": "慎重勇者 ～这个勇者明明超强却过分慎重～",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -3731,10 +3731,10 @@
    "战斗",
    "奇幻"
   ],
-  "series": "这个勇者明明超强却过分慎重"
+  "series": "慎重勇者 ～这个勇者明明超强却过分慎重～"
  },
  {
-  "name": "这个美术社有大问题",
+  "name": "这个美术社大有问题！",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -3747,10 +3747,10 @@
    "恋爱",
    "日常"
   ],
-  "series": "这个美术社有大问题"
+  "series": "这个美术社大有问题！"
  },
  {
-  "name": "通往夏天的隧道，离别的出口",
+  "name": "通往夏天的隧道，再见的出口",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "medium",
@@ -3763,7 +3763,7 @@
    "治愈",
    "青春"
   ],
-  "series": "通往夏天的隧道，离别的出口"
+  "series": "通往夏天的隧道，再见的出口"
  },
  {
   "name": "里亚德录大地",
@@ -3782,7 +3782,7 @@
   "series": "里亚德录大地"
  },
  {
-  "name": "重来吧，魔王大人！",
+  "name": "重来吧、魔王大人！",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -3795,7 +3795,7 @@
    "奇幻",
    "战斗"
   ],
-  "series": "重来吧，魔王大人！"
+  "series": "重来吧、魔王大人！"
  },
  {
   "name": "野良神",
@@ -3814,7 +3814,7 @@
   "series": "野良神"
  },
  {
-  "name": "铂金终局",
+  "name": "白金终局",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "medium",
@@ -3827,10 +3827,10 @@
    "战斗",
    "恋爱"
   ],
-  "series": "铂金终局"
+  "series": "白金终局"
  },
  {
-  "name": "铃芽户缔",
+  "name": "铃芽之旅",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -3843,10 +3843,10 @@
    "治愈",
    "青春"
   ],
-  "series": "铃芽户缔"
+  "series": "铃芽之旅"
  },
  {
-  "name": "铃音",
+  "name": "玲音",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "medium",
@@ -3862,7 +3862,7 @@
   "series": "玲音"
  },
  {
-  "name": "长门有希的消失",
+  "name": "长门有希酱的消失",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -3939,7 +3939,7 @@
    "青春",
    "奇幻"
   ],
-  "series": "青春猪头少年"
+  "series": "青春猪头少年不会梦到兔女郎学姐"
  },
  {
   "name": "风之圣痕",
@@ -3958,7 +3958,7 @@
   "series": "风之圣痕"
  },
  {
-  "name": "香格里拉·弗陇提亚～屎作猎人向神作发起挑战～",
+  "name": "香格里拉边境",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -3971,7 +3971,7 @@
    "奇幻",
    "冒险"
   ],
-  "series": "香格里拉·弗陇提亚"
+  "series": "香格里拉边境"
  },
  {
   "name": "骸骨骑士大人异世界冒险中",
@@ -4070,7 +4070,7 @@
   "series": "魔法禁书目录"
  },
  {
-  "name": "魔王学院的不适合者",
+  "name": "魔王学院的不适任者～史上最强的魔王始祖，转生就读子孙们的学校～",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -4083,10 +4083,10 @@
    "战斗",
    "校园"
   ],
-  "series": "魔王学院的不适格者"
+  "series": "魔王学院的不适任者"
  },
  {
-  "name": "魔装学园hxh",
+  "name": "魔装学园H×H",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -4099,7 +4099,7 @@
    "奇幻",
    "科幻"
   ],
-  "series": "魔装学园hxh"
+  "series": "魔装学园H×H"
  },
  {
   "name": "黑岩射手",
@@ -4118,7 +4118,7 @@
   "series": "黑岩射手"
  },
  {
-  "name": "黑色子弹",
+  "name": "漆黑的子弹",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "medium",
@@ -4131,7 +4131,7 @@
    "奇幻",
    "致郁"
   ],
-  "series": "黑色子弹"
+  "series": "漆黑的子弹"
  },
  {
   "name": "龙与虎",
@@ -4166,7 +4166,7 @@
   "series": "龙与雀斑公主"
  },
  {
-  "name": "龙之界点",
+  "name": "龙之界点！",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -4179,10 +4179,10 @@
    "恋爱",
    "日常"
   ],
-  "series": "龙之界点"
+  "series": "龙之界点！"
  },
  {
-  "name": "龙王的工作",
+  "name": "龙王的工作！",
   "status": "2019~2023",
   "source": "bangumi",
   "confidence": "high",
@@ -4195,7 +4195,7 @@
    "恋爱",
    "运动"
   ],
-  "series": "龙王的工作"
+  "series": "龙王的工作！"
  },
  {
   "name": "盾之勇者成名录 第二季",
@@ -4228,7 +4228,7 @@
   "series": "哥布林杀手"
  },
  {
-  "name": "亡骸游戏 Part2",
+  "name": "亡骸游戏 第2部分",
   "status": "2024",
   "source": "bangumi",
   "confidence": "high",
@@ -4243,7 +4243,7 @@
   "series": "亡骸游戏"
  },
  {
-  "name": "咒术回战 第二季",
+  "name": "咒术回战 怀玉･玉折 / 涩谷事变",
   "status": "2024",
   "source": "bangumi",
   "confidence": "high",
@@ -4258,7 +4258,7 @@
   "series": "咒术回战"
  },
  {
-  "name": "关于我转生成为史莱姆这档事 彩叶草之梦",
+  "name": "关于我转生变成史莱姆这档事 柯里乌斯之梦",
   "status": "2024",
   "source": "bangumi",
   "confidence": "high",
@@ -4318,7 +4318,7 @@
   "series": "无赖勇者的鬼畜美学"
  },
  {
-  "name": "刀剑神域 GunGaleOnline",
+  "name": "刀剑神域外传 Gun Gale Online",
   "status": "2024",
   "source": "bangumi",
   "confidence": "high",
@@ -4362,7 +4362,7 @@
   "series": "心理测量者"
  },
  {
-  "name": "欢迎来到实力主义至上教室 第三季",
+  "name": "欢迎来到实力至上主义的教室 第三季",
   "status": "2024",
   "source": "bangumi",
   "confidence": "medium",
@@ -4374,10 +4374,10 @@
    "日常",
    "战斗"
   ],
-  "series": "欢迎来到实力至上主义教室"
+  "series": "欢迎来到实力至上主义的教室"
  },
  {
-  "name": "香格里拉·弗陇提亚～屎作猎人向神作发起挑战～",
+  "name": "香格里拉边境",
   "status": "2024",
   "source": "bangumi",
   "confidence": "high",
@@ -4389,7 +4389,7 @@
    "奇幻",
    "冒险"
   ],
-  "series": "香格里拉·弗陇提亚"
+  "series": "香格里拉边境"
  },
  {
   "name": "我独自升级",
@@ -4407,7 +4407,7 @@
   "series": "我独自升级"
  },
  {
-  "name": "物理魔法使马修 第二季",
+  "name": "物理魔法使马修 神觉者候补选拔试验篇",
   "status": "2024",
   "source": "bangumi",
   "confidence": "high",
@@ -4437,7 +4437,7 @@
   "series": "梦想成为魔法少女"
  },
  {
-  "name": "16bit的感动",
+  "name": "16bit的感动 ANOTHER LAYER",
   "status": "2024",
   "source": "bangumi",
   "confidence": "high",
@@ -4449,7 +4449,7 @@
    "日常",
    "科幻"
   ],
-  "series": "16bit的感动"
+  "series": "16bit的感动 ANOTHER LAYER"
  },
  {
   "name": "地狱少女 宵伽",
@@ -4497,7 +4497,7 @@
   "series": "事与愿违的不死冒险者"
  },
  {
-  "name": "黑之契约者 第一季",
+  "name": "DARKER THAN BLACK -黑之契约者-",
   "status": "2024",
   "source": "bangumi",
   "confidence": "high",
@@ -4512,7 +4512,7 @@
   "series": "黑之契约者"
  },
  {
-  "name": "黑之契约者 第二季",
+  "name": "DARKER THAN BLACK -流星的双子-",
   "status": "2024",
   "source": "bangumi",
   "confidence": "high",
@@ -4527,7 +4527,7 @@
   "series": "黑之契约者"
  },
  {
-  "name": "鬼灭之刃 柱水片",
+  "name": "鬼灭之刃 柱训练篇",
   "status": "2024",
   "source": "bangumi",
   "confidence": "medium",
@@ -4542,7 +4542,7 @@
   "series": "鬼灭之刃"
  },
  {
-  "name": "无职转生 第二季 part.2",
+  "name": "无职转生 第二季 ～到了异世界就拿出真本事～ 第2部分",
   "status": "2024",
   "source": "bangumi",
   "confidence": "high",
@@ -4569,7 +4569,7 @@
    "奇幻",
    "日常"
   ],
-  "series": "为美好世界献上祝福"
+  "series": "为美好的世界献上祝福！"
  },
  {
   "name": "魔法科高校的劣等生 第三季",
@@ -4602,7 +4602,7 @@
   "series": "月光下的异世界之旅"
  },
  {
-  "name": "剧场版吹响!上低音号角~欢迎来到北宇治高中吹奏乐部~",
+  "name": "剧场版 吹响吧！上低音号～欢迎来到北宇治高中吹奏乐部～",
   "status": "2024",
   "source": "bangumi",
   "confidence": "high",
@@ -4614,10 +4614,10 @@
    "青春",
    "日常"
   ],
-  "series": "吹响！上低音号"
+  "series": "吹响吧！上低音号"
  },
  {
-  "name": "吹响吧！转校生的上低音号~第三季",
+  "name": "吹响吧！上低音号 第三季",
   "status": "2024",
   "source": "bangumi",
   "confidence": "high",
@@ -4629,10 +4629,10 @@
    "青春",
    "日常"
   ],
-  "series": "吹响！上低音号"
+  "series": "吹响吧！上低音号"
  },
  {
-  "name": "魔王学院的不适任者~史上最强的魔王始祖,转生就读子孙们的学校~第二季第2部分",
+  "name": "魔王学院的不适任者～史上最强的魔王始祖，转生就读子孙们的学校～ 第二季 第2部分",
   "status": "2024",
   "source": "bangumi",
   "confidence": "high",
@@ -4644,7 +4644,7 @@
    "奇幻",
    "战斗"
   ],
-  "series": "魔王学院的不适格者"
+  "series": "魔王学院的不适任者"
  },
  {
   "name": "约会大作战 第五季",
@@ -4718,7 +4718,7 @@
    "青春",
    "奇幻"
   ],
-  "series": "青春猪头少年"
+  "series": "青春猪头少年不会梦到兔女郎学姐"
  },
  {
   "name": "青春猪头少年不会梦到红书包女孩",
@@ -4733,7 +4733,7 @@
    "奇幻",
    "青春"
   ],
-  "series": "青春猪头少年"
+  "series": "青春猪头少年不会梦到兔女郎学姐"
  },
  {
   "name": "寒蝉鸣泣之时 业",
@@ -4781,7 +4781,7 @@
   "series": "杖与剑的魔剑谭"
  },
  {
-  "name": "我推的孩子",
+  "name": "【我推的孩子】",
   "status": "2024",
   "source": "bangumi",
   "confidence": "high",
@@ -4793,10 +4793,10 @@
    "悬疑",
    "转生"
   ],
-  "series": "我推的孩子"
+  "series": "【我推的孩子】"
  },
  {
-  "name": "从零开始的异世界生活 第三季 袭击篇",
+  "name": "Re：从零开始的异世界生活 第三季 袭击篇",
   "status": "2024",
   "source": "bangumi",
   "confidence": "high",
@@ -4856,7 +4856,7 @@
   "series": "依靠被嫌弃的【状态异常技能】而成为最强的我最终蹂躏一切"
  },
  {
-  "name": "战斗员，派遣中！",
+  "name": "派遣战斗员！",
   "status": "2024",
   "source": "bangumi",
   "confidence": "high",
@@ -4868,7 +4868,7 @@
    "战斗",
    "奇幻"
   ],
-  "series": "战斗员，派遣中！"
+  "series": "派遣战斗员！"
  },
  {
   "name": "胆大党",
@@ -4901,7 +4901,7 @@
   "series": "电波女与青春男"
  },
  {
-  "name": "名侦探柯南：百万美元的五棱形",
+  "name": "名侦探柯南 百万美元的五棱星",
   "status": "2025",
   "source": "bangumi",
   "confidence": "high",
@@ -4931,7 +4931,7 @@
   "series": "夏日重现"
  },
  {
-  "name": "最狂辅助职业【话术士】世界最强战团听我号令",
+  "name": "依靠最弱辅助职能【话术士】的我统领世界最强氏族",
   "status": "2025",
   "source": "bangumi",
   "confidence": "high",
@@ -4942,7 +4942,7 @@
    "奇幻",
    "冒险"
   ],
-  "series": "最狂辅助职业【话术士】世界最强战团听我号令"
+  "series": "依靠最弱辅助职能【话术士】的我统领世界最强氏族"
  },
  {
   "name": "叹气的亡灵想隐退",
@@ -4975,7 +4975,7 @@
   "series": "刀剑神域"
  },
  {
-  "name": "重来吧，魔王大人！",
+  "name": "重来吧、魔王大人！",
   "status": "2025",
   "source": "bangumi",
   "confidence": "high",
@@ -4987,10 +4987,10 @@
    "奇幻",
    "战斗"
   ],
-  "series": "重来吧，魔王大人！"
+  "series": "重来吧、魔王大人！"
  },
  {
-  "name": "重来吧，魔王大人！R",
+  "name": "重来吧、魔王大人！R",
   "status": "2025",
   "source": "bangumi",
   "confidence": "high",
@@ -5002,7 +5002,7 @@
    "搞笑",
    "战斗"
   ],
-  "series": "重来吧，魔王大人！"
+  "series": "重来吧、魔王大人！"
  },
  {
   "name": "从Lv2开始开挂的原勇者候补悠闲的异世界生活",
@@ -5020,7 +5020,7 @@
   "series": "从Lv2开始开挂的原勇者候补悠闲的异世界生活"
  },
  {
-  "name": "EVA剧场版 死与新生",
+  "name": "新世纪福音战士剧场版 死与新生",
   "status": "2025",
   "source": "bangumi",
   "confidence": "high",
@@ -5048,7 +5048,7 @@
   "series": "2.5次元的诱惑"
  },
  {
-  "name": "GIRLS BAND CRY",
+  "name": "少女乐队的呐喊",
   "status": "2025",
   "source": "bangumi",
   "confidence": "high",
@@ -5060,7 +5060,7 @@
    "搞笑",
    "日常"
   ],
-  "series": "GIRLS BAND CRY"
+  "series": "少女乐队的呐喊"
  },
  {
   "name": "狩龙人拉格纳",
@@ -5078,7 +5078,7 @@
   "series": "狩龙人拉格纳"
  },
  {
-  "name": "EVA新世纪福音战士剧场版Air/真心为你",
+  "name": "新世纪福音战士剧场版 Air/真心为你",
   "status": "2025",
   "source": "bangumi",
   "confidence": "high",
@@ -5136,7 +5136,7 @@
   "series": "异修罗"
  },
  {
-  "name": "剧场总集篇孤独摇滚! Re:",
+  "name": "剧场总集篇孤独摇滚！ Re:Re:",
   "status": "2025",
   "source": "bangumi",
   "confidence": "high",
@@ -5148,10 +5148,10 @@
    "搞笑",
    "校园"
   ],
-  "series": "孤独摇滚"
+  "series": "孤独摇滚！"
  },
  {
-  "name": "从零开始的异世界生活 第三季反击篇",
+  "name": "Re：从零开始的异世界生活 第三季 反击篇",
   "status": "2025",
   "source": "bangumi",
   "confidence": "high",
@@ -5180,7 +5180,7 @@
   "series": "巴比伦"
  },
  {
-  "name": "我独自升级 第二季 起于暗影",
+  "name": "我独自升级 第二季 -起于暗影-",
   "status": "2025",
   "source": "bangumi",
   "confidence": "high",
@@ -5195,7 +5195,7 @@
   "series": "我独自升级"
  },
  {
-  "name": "香格里拉·弗陇提亚~屎作猎人向神作发起挑战~ 第二季",
+  "name": "香格里拉边境 第二季",
   "status": "2025",
   "source": "bangumi",
   "confidence": "high",
@@ -5207,10 +5207,10 @@
    "奇幻",
    "冒险"
   ],
-  "series": "香格里拉·弗陇提亚"
+  "series": "香格里拉边境"
  },
  {
-  "name": "无能力者奈奈",
+  "name": "无能的奈奈",
   "status": "2025",
   "source": "bangumi",
   "confidence": "medium",
@@ -5222,10 +5222,10 @@
    "推理",
    "战斗"
   ],
-  "series": "无能力者娜娜"
+  "series": "无能的奈奈"
  },
  {
-  "name": "触碰你",
+  "name": "触碰。",
   "status": "2025",
   "source": "bangumi",
   "confidence": "medium",
@@ -5236,7 +5236,7 @@
    "日常",
    "青春"
   ],
-  "series": "触碰你"
+  "series": "触碰。"
  },
  {
   "name": "空之境界",
@@ -5254,7 +5254,7 @@
   "series": "空之境界"
  },
  {
-  "name": "快藏起来！玛琪娜同学！！",
+  "name": "快藏起来！玛琪娜同学!!",
   "status": "2025",
   "source": "bangumi",
   "confidence": "high",
@@ -5266,7 +5266,7 @@
    "日常",
    "校园"
   ],
-  "series": "快藏起来！玛琪娜同学！！"
+  "series": "快藏起来！玛琪娜同学!!"
  },
  {
   "name": "我和班上最讨厌的女生结婚了。",
@@ -5329,7 +5329,7 @@
   "series": "胆大党"
  },
  {
-  "name": "鬼灭之刃 无限城第一集",
+  "name": "剧场版 鬼灭之刃 无限城篇 第一章 猗窝座再袭",
   "status": "2025",
   "source": "bangumi",
   "confidence": "high",
@@ -5371,7 +5371,7 @@
    "奇幻",
    "青春"
   ],
-  "series": "青春猪头少年"
+  "series": "青春猪头少年不会梦到兔女郎学姐"
  },
  {
   "name": "租借女友 第四季",
@@ -5432,7 +5432,7 @@
   "series": "盾之勇者成名录"
  },
  {
-  "name": "叹气的亡灵想隐退 part2",
+  "name": "叹气的亡灵想隐退 第2部分",
   "status": "2026",
   "source": "bangumi",
   "confidence": "high",
@@ -5447,7 +5447,7 @@
   "series": "叹气的亡灵想隐退"
  },
  {
-  "name": "我推的孩子 第三季",
+  "name": "【我推的孩子】 第三季",
   "status": "2026",
   "source": "bangumi",
   "confidence": "high",
@@ -5459,10 +5459,10 @@
    "悬疑",
    "奇幻"
   ],
-  "series": "我推的孩子"
+  "series": "【我推的孩子】"
  },
  {
-  "name": "葬送的芙莉莲 第三季",
+  "name": "葬送的芙莉莲 第二季",
   "status": "2026",
   "source": "bangumi",
   "confidence": "high",
@@ -5477,7 +5477,7 @@
   "series": "葬送的芙莉莲"
  },
  {
-  "name": "差点在迷宫深处被信赖的伙伴杀掉",
+  "name": "差点在迷宫深处被信任的伙伴杀掉，但靠着天赐技能「无限扭蛋」获得等级9999的伙伴，我要向前队友和世界展开复仇&「给他们好看！」",
   "status": "2026",
   "source": "bangumi",
   "confidence": "high",
@@ -5488,10 +5488,10 @@
    "战斗",
    "魔法"
   ],
-  "series": "差点在迷宫深处被信赖的伙伴杀掉"
+  "series": "差点在迷宫深处被信任的伙伴杀掉，但靠着天赐技能「无限扭蛋」获得等级9999的伙伴，我要向前队友和世界展开复仇&「给他们好看！」"
  },
  {
-  "name": "午夜心旋律",
+  "name": "午夜的倾心旋律",
   "status": "2026",
   "source": "bangumi",
   "confidence": "medium",
@@ -5503,10 +5503,10 @@
    "搞笑",
    "日常"
   ],
-  "series": "午夜心旋律"
+  "series": "午夜的倾心旋律"
  },
  {
-  "name": "欢迎来到实力至上主义教室 第四季",
+  "name": "欢迎来到实力至上主义的教室 第四季",
   "status": "2026",
   "source": "bangumi",
   "confidence": "high",
@@ -5518,10 +5518,10 @@
    "搞笑",
    "恋爱"
   ],
-  "series": "欢迎来到实力至上主义教室"
+  "series": "欢迎来到实力至上主义的教室"
  },
  {
-  "name": "从零开始的异世界生活 第四季",
+  "name": "Re：从零开始的异世界生活 第四季 丧失篇",
   "status": "2026",
   "source": "bangumi",
   "confidence": "high",
@@ -5551,7 +5551,7 @@
   "series": "地狱乐"
  },
  {
-  "name": "身为暗杀者的我明显比勇者还强",
+  "name": "明明只是暗杀者，我的面板数值却比勇者还要强",
   "status": "2026",
   "source": "bangumi",
   "confidence": "high",
@@ -5563,10 +5563,10 @@
    "奇幻",
    "恋爱"
   ],
-  "series": "身为暗杀者的我明显比勇者还强"
+  "series": "明明只是暗杀者，我的面板数值却比勇者还要强"
  },
  {
-  "name": "凭你也想讨伐魔王",
+  "name": "「凭你也想讨伐魔王？」被勇者小队逐出队伍，只好在王都自在过活",
   "status": "2026",
   "source": "bangumi",
   "confidence": "high",
@@ -5578,10 +5578,10 @@
    "奇幻",
    "致郁"
   ],
-  "series": "凭你也想讨伐魔王"
+  "series": "「凭你也想讨伐魔王？」被勇者小队逐出队伍，只好在王都自在过活"
  },
  {
-  "name": "咒术回战 第三季",
+  "name": "咒术回战 死灭回游 前篇",
   "status": "2026",
   "source": "bangumi",
   "confidence": "high",
@@ -5624,7 +5624,7 @@
   "series": "欺诈游戏"
  },
  {
-  "name": "从零开始的异世界生活 第四季 夺还片",
+  "name": "Re：从零开始的异世界生活 第四季 夺还篇",
   "status": "2026",
   "source": "bangumi",
   "confidence": "high",
@@ -5639,7 +5639,7 @@
   "series": "从零开始的异世界生活"
  },
  {
-  "name": "『你们先走我断后』，于是10年后我成了传说",
+  "name": "『你们先走我断后』，于是10年后我成为了传说",
   "status": "2026",
   "source": "bangumi",
   "confidence": "high",
@@ -5650,7 +5650,7 @@
    "奇幻",
    "冒险"
   ],
-  "series": "『你们先走我断后』，于是10年后我成了传说"
+  "series": "『你们先走我断后』，于是10年后我成为了传说"
  },
  {
   "name": "租借女友 第五季",
