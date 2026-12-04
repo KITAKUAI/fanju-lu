@@ -83,6 +83,42 @@
       .replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
       .toLowerCase();
   }
+  // 完整标题比较键：不剥季度后缀（新一季是新作品，不是重看），
+  // 只做空白 / 标点剥离、全角数字转半角、英文转小写——用来判断「同一部又看了一遍」。
+  function fullKeyOf(name) {
+    return String(name || '')
+      .replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
+      .replace(/[\s　·・…—–―‐-‒~〜～「」『』【】（）()〔〕［］\[\]｛｝{}《》〈〉＜＞<>:：;；,，、。.!！?？'"'""''/／\\＼|｜_＿+＋*＊&＆#＃@＠%％^＾=＝\-－]/g, '')
+      .toLowerCase();
+  }
+  // 基底宽松键：先剥季度等后缀得到基底标题，再按完整标题键归一（连标点也剥掉）。
+  // 新番导视判「已看过」用它：导视名与日志名只差标点 / 季度写法时也能对上。
+  function baseLooseKeyOf(name) {
+    return fullKeyOf(baseTitleOf(name));
+  }
+  // ---------- 观看次数（watchNo） ----------
+  // 一条记录是第几遍看：watchNo 缺失时由 rewatch 推导（二刷过 = 2，没刷过 = 1）。
+  function watchNoOf(r) {
+    const n = r ? Number(r.watchNo) : NaN;
+    if (!isNaN(n) && n >= 1) return Math.floor(n);
+    return r && r.rewatch ? 2 : 1;
+  }
+  // 徽标文案：2→二刷、3→三刷、…、9→九刷、10 起用数字（如 12刷）
+  const CN_WATCH = ['', '', '二', '三', '四', '五', '六', '七', '八', '九'];
+  function watchBadgeText(n) {
+    return n >= 10 ? n + '刷' : (CN_WATCH[n] || n) + '刷';
+  }
+  // 同名（完整标题键相同）记录已有的最大观看次数 +1；没有同名记录返回 1。
+  // 一键导入与手动新增共用：又看了一遍同一部就自动递增。
+  function nextWatchNoFor(name) {
+    const key = fullKeyOf(name);
+    if (!key) return 1;
+    let max = 0;
+    records.forEach((r) => {
+      if (fullKeyOf(r.name) === key) max = Math.max(max, watchNoOf(r));
+    });
+    return max ? max + 1 : 1;
+  }
   // 自动归组：新标题的基底若与某条已有记录的基底相同、或正好等于某个已有系列名，
   // 就返回那个系列名；找不到返回 null。pool 是候选记录数组（番剧传 records，
   // 媒体传同 kind 的条目，系列不跨类型混）。excludeId 排除正在编辑的那条自己。
@@ -149,7 +185,7 @@
       return da < db ? -1 : da > db ? 1 : 0;
     })[0];
   }
-  // 系列折叠砖（图鉴系列视图与媒体各类型内共用）：封面 + 「全 X 部」徽标 + 系列名。
+  // 系列折叠砖（全部目录系列视图与媒体各类型内共用）：封面 + 「全 X 部」徽标 + 系列名。
   // dataAttr 是点击时读的属性名，调用方按它绑定打开详情的回调。
   function seriesTileHTML(name, members, dateField, dataAttr) {
     const cover = seriesCoverMember(members, dateField);
@@ -189,14 +225,14 @@
     period: 'all',            // all | 某个时期（如 2019~2023 / 2027） | rewatch
     sort: 'date-asc',         // 默认：看完时间从旧到新
     tag: null,                // 当前按标签筛选（null = 不按标签筛）
-    catalogueView: 'list',    // 图鉴展示方式：list 列表 | wall 海报墙 | series 系列
+    catalogueView: 'list',    // 全部目录展示方式：list 列表 | wall 海报墙 | series 系列
     mediaKind: 'game',        // 媒体视图当前类型：game | novel | manga
     mediaQuery: '',           // 媒体视图的搜索词
     mediaSeriesName: null,    // 媒体视图里打开的系列名（null = 看全部）
     seasonId: null,           // 新番导视当前选中的季度 id（数据到位后默认最新一季）
     seriesName: null          // 系列详情视图当前打开的系列名
   };
-  // 图鉴展示方式记在 localStorage 里，下次打开保持上次的选择
+  // 全部目录展示方式记在 localStorage 里，下次打开保持上次的选择
   const CATALOGUE_VIEW_KEY = 'fanju-catalogue-view';
   try {
     const savedView = window.localStorage && window.localStorage.getItem(CATALOGUE_VIEW_KEY);
@@ -253,8 +289,8 @@
   let guestChosen = false;
 
   // ---------- 登录方式门禁 ----------
-  // 云端模式下，进图鉴/统计前必须先在主页选定登录方式：
-  //   undecided = 还没选（图鉴/统计锁定）/ guest = 选了游客登录 / signed-in = 已 Google 登录
+  // 云端模式下，进全部目录/统计前必须先在主页选定登录方式：
+  //   undecided = 还没选（全部目录/统计锁定）/ guest = 选了游客登录 / signed-in = 已 Google 登录
   // 游客选择记在 localStorage 里，同一设备下次打开不用重选；退出登录或点「重新选择登录方式」回到 undecided。
   // 本地预览模式没有登录概念，门禁恒开。
   const ACCESS_CHOICE_KEY = 'fanju-access-choice';
@@ -342,7 +378,7 @@
     cards: $('cards'), emptyTip: $('empty-tip'),
     dialog: $('record-dialog'), form: $('record-form'), dialogTitle: $('dialog-title'),
     fName: $('f-name'), fEpisodes: $('f-episodes'), fDate: $('f-date'),
-    fStatus: $('f-status'), fRewatch: $('f-rewatch'), fFavorite: $('f-favorite'),
+    fStatus: $('f-status'), fRewatch: $('f-rewatch'), fWatchNo: $('f-watchno'), fFavorite: $('f-favorite'),
     fUnfinished: $('f-unfinished'), fSeries: $('f-series'), seriesSuggestions: $('series-suggestions'),
     fRating: $('f-rating'), fTags: $('f-tags'), tagPresets: $('tag-presets'),
     fNote: $('f-note'), fCover: $('f-cover'), fRelease: $('f-release'),
@@ -374,7 +410,7 @@
     const exportOk = isPlaceholder || isOwner();
     els.btnExport.classList.toggle('hidden', !exportOk);
     els.btnExportHome.classList.toggle('hidden', !exportOk);
-    // 门禁未开时，图鉴/统计/收藏/想看等标签呈锁定样式（点击会回到主页并提示先选登录方式）
+    // 门禁未开时，全部目录/统计/收藏/想看等标签呈锁定样式（点击会回到主页并提示先选登录方式）
     const locked = !gateOpen();
     els.tabCatalogue.classList.toggle('locked', locked);
     els.tabStats.classList.toggle('locked', locked);
@@ -479,14 +515,14 @@
     setView('media');
   }
   function setView(view) {
-    // 门禁：还没选登录方式时，图鉴/统计/收藏/想看等进不去——留在主页并提示先选
+    // 门禁：还没选登录方式时，全部目录/统计/收藏/想看等进不去——留在主页并提示先选
     if ((view === 'catalogue' || view === 'stats' || view === 'favorites' || view === 'watchlist' ||
          view === 'unfinished' || view === 'sequels' || view === 'seasons' || view === 'series' ||
          view === 'media' || view === 'visits') && !gateOpen()) {
       state.view = 'home';
       applyView();
       applyAccessUI();
-      showNotice('👆 先选择登录方式：主人点「用 Google 登录」，只看不动可以点「游客登录」，然后就能进图鉴和统计了。');
+      showNotice('👆 先选择登录方式：主人点「用 Google 登录」，只看不动可以点「游客登录」，然后就能进全部目录和统计了。');
       return;
     }
     // 访客记录只有主人能进（其他人标签根本看不到，这里再拦一道）
@@ -524,7 +560,7 @@
   els.btnGoStats.addEventListener('click', () => setView('stats'));
   els.btnAddHome.addEventListener('click', () => openDialog(null));
   // 主页「游客登录」：明确以游客身份只读浏览——留在主页，亮出只读标记，
-  // 图鉴/统计解锁（数据由访客公开读取提供）。不触发任何登录流程。
+  // 全部目录/统计解锁（数据由访客公开读取提供）。不触发任何登录流程。
   // 选择会记到 localStorage，同一设备下次打开直接就是游客模式。
   els.btnGuestHome.addEventListener('click', () => {
     guestChosen = true;
@@ -534,7 +570,7 @@
     applyAccessUI();
     setView('home');
   });
-  // 「重新选择登录方式」：清掉当前选择回到未选状态（图鉴/统计重新锁定）。
+  // 「重新选择登录方式」：清掉当前选择回到未选状态（全部目录/统计重新锁定）。
   // 已登录时顺带退出登录；游客时只清本地选择。
   function rechooseAccess() {
     accessChoice = 'undecided';
@@ -569,10 +605,10 @@
     }
   }
 
-  // ---------- 图鉴 ----------
+  // ---------- 全部目录 ----------
   function filteredRecords() {
     let list = records.slice();
-    if (state.period === 'rewatch') list = list.filter((r) => r.rewatch);
+    if (state.period === 'rewatch') list = list.filter((r) => watchNoOf(r) >= 2 || r.rewatch);
     else if (state.period !== 'all') list = list.filter((r) => r.status === state.period);
     if (state.tag) list = list.filter((r) => (r.tags || []).indexOf(state.tag) !== -1);
     if (state.query) {
@@ -582,7 +618,7 @@
     return applySort(list);
   }
 
-  // 数据里出现过的全部标签及计数（按数量降序、同数按名称排序），图鉴筛选行与统计排行共用
+  // 数据里出现过的全部标签及计数（按数量降序、同数按名称排序），全部目录筛选行与统计排行共用
   function allTagCounts() {
     const counts = {};
     records.forEach((r) => (r.tags || []).forEach((t) => { counts[t] = (counts[t] || 0) + 1; }));
@@ -591,7 +627,7 @@
       .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag, 'zh'));
   }
 
-  // 按当前排序设置对列表排序（图鉴与收藏页共用）
+  // 按当前排序设置对列表排序（全部目录与收藏页共用）
   function applySort(list) {
     const byDate = (a, b) => {
       if (!a.date && !b.date) return 0;
@@ -640,14 +676,14 @@
     }[c]));
   }
 
-  // 单张卡片（图鉴与收藏页共用）。收藏星标：主人看到可点的 ☆/★ 开关；
+  // 单张卡片（全部目录与收藏页共用）。收藏星标：主人看到可点的 ☆/★ 开关；
   // 非主人不能切换，只在已收藏的卡片上看到一个静态 ★ 指示。
   function cardHTML(r) {
     const meta = [];
     meta.push('<span class="tag">' + esc(r.status) + '</span>');
     if (r.episodes != null) meta.push('<span class="tag">' + r.episodes + ' 集</span>');
     if (r.date) meta.push('<span class="tag date">' + esc(r.date) + '</span>');
-    if (r.rewatch) meta.push('<span class="tag rewatch">二刷</span>');
+    if (watchNoOf(r) >= 2) meta.push('<span class="tag rewatch">' + watchBadgeText(watchNoOf(r)) + '</span>');
     if (r.unfinished) meta.push('<span class="tag unfinished">没看完</span>');
     let favHTML = '';
     if (canEdit()) {
@@ -685,7 +721,7 @@
     container.querySelectorAll('[data-fav]').forEach((btn) => {
       btn.addEventListener('click', () => toggleFavorite(btn.getAttribute('data-fav')));
     });
-    // 点卡片上的标签 → 回到图鉴并按这个标签筛选
+    // 点卡片上的标签 → 回到全部目录并按这个标签筛选
     container.querySelectorAll('[data-tag]').forEach((chip) => {
       chip.addEventListener('click', () => {
         state.tag = chip.getAttribute('data-tag');
@@ -817,7 +853,7 @@
     els.favEmpty.classList.toggle('hidden', list.length > 0);
     if (!list.length) {
       els.favEmpty.textContent = canEdit()
-        ? '还没有收藏。在图鉴里点卡片上的 ☆，就能把喜欢的番收藏到这里。'
+        ? '还没有收藏。在全部目录里点卡片上的 ☆，就能把喜欢的番收藏到这里。'
         : '暂无收藏。';
     }
     els.favCards.innerHTML = list.map(cardHTML).join('');
@@ -968,7 +1004,7 @@
     if (r.releaseDate) meta.push('首播 ' + esc(r.releaseDate));
     if (r.date) meta.push('上次看完 ' + esc(r.date) + '（' + relWatched(r.date) + '）');
     if (r.rating != null) meta.push('★ 我的评分 ' + Number(r.rating).toFixed(1));
-    if (r.rewatch) meta.push('二刷过');
+    if (watchNoOf(r) >= 2) meta.push(watchBadgeText(watchNoOf(r)) + '过');
     const tagsHtml = (r.tags && r.tags.length) ?
       '<div class="card-tags random-tags">' + r.tags.map((t) =>
         '<span class="tag-chip">' + esc(t) + '</span>').join('') + '</div>' : '';
@@ -1067,7 +1103,7 @@
       records: list.length,
       titles: titles.size,
       episodes: totalEpisodes,
-      rewatches: list.filter((r) => r.rewatch).length,
+      rewatches: list.filter((r) => watchNoOf(r) >= 2 || r.rewatch).length,
       favorites: list.filter((r) => r.favorite).length,
       perPeriod, monthly, longest,
       decades, topYears, epsBuckets, epsKnown, perPeriodAvg,
@@ -1079,23 +1115,110 @@
     };
   }
 
+  // ---------- 统计页动画 ----------
+  function reducedMotion() {
+    try {
+      return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (e) { return false; }
+  }
+
+  // 数字滚动：从 0 数到目标值（约 0.65 秒，缓出）；减少动态偏好或环境不支持时直接落值。
+  function countUp(el, target, decimals) {
+    if (!el) return;
+    const fmt = (v) => decimals ? v.toFixed(decimals) : String(Math.round(v));
+    if (target == null || isNaN(target) || reducedMotion() ||
+        typeof requestAnimationFrame !== 'function' || typeof performance === 'undefined') {
+      el.textContent = (target == null || isNaN(target)) ? '–' : fmt(target);
+      return;
+    }
+    const dur = 650;
+    const t0 = performance.now();
+    const step = (t) => {
+      const p = Math.min(1, (t - t0) / dur);
+      const e = 1 - Math.pow(1 - p, 3);
+      el.textContent = fmt(target * e);
+      if (p < 1) requestAnimationFrame(step);
+      else el.textContent = fmt(target);
+    };
+    requestAnimationFrame(step);
+  }
+
+  // 进场动画：条形 / 月柱 / 圆环段先归零，下一帧再落到目标值（CSS transition 负责滑动）。
+  // 双 rAF 之外再挂一个定时兜底，保证任何环境下最终数值都正确。
+  function animateStatsIn() {
+    const view = els.viewStats;
+    if (!view) return;
+    const bars = view.querySelectorAll('.period-bar[data-w]');
+    const cols = view.querySelectorAll('.month-bar[data-h]');
+    const segs = view.querySelectorAll('.donut-seg[data-dash]');
+    const finals = () => {
+      bars.forEach((b) => { b.style.width = b.getAttribute('data-w') + '%'; });
+      cols.forEach((b) => { b.style.height = b.getAttribute('data-h') + 'px'; });
+      segs.forEach((sg) => { sg.style.strokeDasharray = sg.getAttribute('data-dash'); });
+    };
+    if (reducedMotion()) { finals(); return; }
+    bars.forEach((b) => { b.style.width = '0%'; });
+    cols.forEach((b) => { b.style.height = '0px'; });
+    segs.forEach((sg) => { sg.style.strokeDasharray = '0 ' + sg.getAttribute('data-circ'); });
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(() => requestAnimationFrame(finals));
+    }
+    setTimeout(finals, 420);
+  }
+
   function renderStats() {
     const s = computeStats(records);
-    $('stat-records').textContent = s.records;
-    $('stat-titles').textContent = s.titles;
-    $('stat-episodes').textContent = s.episodes;
-    $('stat-rewatch').textContent = s.rewatches;
-    $('stat-favorites').textContent = s.favorites;
-    $('stat-rating-avg').textContent = s.ratingAvg != null ? s.ratingAvg.toFixed(1) : '–';
-    $('stat-rating-count').textContent = s.ratingCount;
+    countUp($('stat-records'), s.records, 0);
+    countUp($('stat-titles'), s.titles, 0);
+    countUp($('stat-episodes'), s.episodes, 0);
+    countUp($('stat-rewatch'), s.rewatches, 0);
+    countUp($('stat-favorites'), s.favorites, 0);
+    countUp($('stat-rating-avg'), s.ratingAvg, 1);
+    countUp($('stat-rating-count'), s.ratingCount, 0);
 
     const periodKeys = sortPeriods(Object.keys(s.perPeriod));
     const maxP = Math.max(1, ...periodKeys.map((p) => s.perPeriod[p]));
     $('period-stats').innerHTML = periodKeys.map((p) =>
       '<div class="period-row"><span class="period-name">' + p + '</span>' +
-      '<div class="period-bar-wrap"><div class="period-bar" style="width:' + (s.perPeriod[p] / maxP * 100) + '%"></div></div>' +
+      '<div class="period-bar-wrap"><div class="period-bar" data-w="' + (s.perPeriod[p] / maxP * 100) +
+      '" style="width:' + (s.perPeriod[p] / maxP * 100) + '%"></div></div>' +
       '<span class="period-num">' + s.perPeriod[p] + ' 部</span></div>'
     ).join('');
+
+    // 各时期圆环图（与条形同一份数据）：每段一个时期，中心是总记录数，旁边是图例
+    const donutEl = $('period-donut');
+    const totalP = periodKeys.reduce((sum, p) => sum + s.perPeriod[p], 0);
+    if (donutEl) {
+      if (!totalP) {
+        donutEl.innerHTML = '<p class="stats-note">暂无数据</p>';
+      } else {
+        const C = 2 * Math.PI * 54;
+        const colors = ['#f0762a', '#e8452c', '#f5a623', '#7ec8e3', '#b39ddb', '#81c784', '#f48fb1', '#90a4ae'];
+        let acc = 0;
+        const segsSvg = periodKeys.map((p, i) => {
+          const frac = s.perPeriod[p] / totalP;
+          const start = acc;
+          acc += frac;
+          const dash = (frac * C).toFixed(1) + ' ' + C.toFixed(1);
+          return '<circle class="donut-seg" cx="70" cy="70" r="54" fill="none" stroke="' +
+            colors[i % colors.length] + '" stroke-width="17" stroke-dasharray="' + dash + '" ' +
+            'data-dash="' + dash + '" data-circ="' + C.toFixed(1) + '" ' +
+            'stroke-dashoffset="' + (-start * C).toFixed(1) + '" transform="rotate(-90 70 70)"></circle>';
+        }).join('');
+        const legend = periodKeys.map((p, i) =>
+          '<div class="donut-legend-row"><span class="donut-dot" style="background:' +
+          colors[i % colors.length] + '"></span><span class="donut-legend-name">' + esc(p) +
+          '</span><span class="donut-legend-num">' + s.perPeriod[p] + ' 部</span></div>'
+        ).join('');
+        donutEl.innerHTML =
+          '<svg class="donut-svg" viewBox="0 0 140 140" role="img" aria-label="各时期数量圆环图">' +
+          '<circle cx="70" cy="70" r="54" fill="none" stroke="var(--track)" stroke-width="17"></circle>' +
+          segsSvg +
+          '<text class="donut-center-num" x="70" y="74" text-anchor="middle">' + totalP + '</text>' +
+          '<text class="donut-center-label" x="70" y="95" text-anchor="middle">条记录</text></svg>' +
+          '<div class="donut-legend">' + legend + '</div>';
+      }
+    }
 
     // 2024-01 ~ 2026-12 全部月份（含 0 的月份）
     const months = [];
@@ -1107,21 +1230,28 @@
     $('monthly-chart').innerHTML = months.map((m, i) => {
       const c = s.monthly[m] || 0;
       const label = i % 6 === 0 ? m.slice(2) : '';
+      const h = Math.max(4, c / maxM * 78);
       return '<div class="month-col" title="' + m + '：' + c + ' 部">' +
         (c ? '<span class="month-count">' + c + '</span>' : '') +
-        '<div class="month-bar" style="height:' + Math.max(4, c / maxM * 78) + 'px"></div>' +
+        '<div class="month-bar" data-h="' + h + '" style="height:' + h + 'px"></div>' +
         '<span class="month-label">' + label + '</span></div>';
     }).join('');
 
-    $('longest-list').innerHTML = s.longest.map((r) =>
-      '<li>' + esc(r.name) + '<span class="eps">' + r.episodes + ' 集</span>' +
-      (r.date ? '<span class="when">' + esc(r.date) + ' 看完</span>' : '') + '</li>'
+    // Top 10 列表行：名次徽章（前三名奖牌色）+ 内容
+    const rankLi = (inner, i) =>
+      '<li><span class="rank-chip' + (i < 3 ? ' top' + (i + 1) : '') + '">' + (i + 1) + '</span>' +
+      '<span class="rank-main">' + inner + '</span></li>';
+
+    $('longest-list').innerHTML = s.longest.map((r, i) => rankLi(
+      esc(r.name) + '<span class="eps">' + r.episodes + ' 集</span>' +
+      (r.date ? '<span class="when">' + esc(r.date) + ' 看完</span>' : ''), i)
     ).join('');
 
     // ---- 新增统计区 ----
     const barRows = (rows, max) => rows.map((row) =>
       '<div class="period-row"><span class="period-name">' + esc(row.name) + '</span>' +
-      '<div class="period-bar-wrap"><div class="period-bar" style="width:' + (row.value / max * 100) + '%"></div></div>' +
+      '<div class="period-bar-wrap"><div class="period-bar" data-w="' + (row.value / max * 100) +
+      '" style="width:' + (row.value / max * 100) + '%"></div></div>' +
       '<span class="period-num">' + esc(row.num) + '</span></div>'
     ).join('');
 
@@ -1140,9 +1270,9 @@
 
     // 首播最早 / 最新 Top 10
     const releaseItem = (r) =>
-      '<li>' + esc(r.name) + '<span class="when">首播 ' + esc(r.releaseDate) + '</span></li>';
-    $('earliest-list').innerHTML = s.earliest.map(releaseItem).join('');
-    $('latest-list').innerHTML = s.latest.map(releaseItem).join('');
+      esc(r.name) + '<span class="when">首播 ' + esc(r.releaseDate) + '</span>';
+    $('earliest-list').innerHTML = s.earliest.map((r, i) => rankLi(releaseItem(r), i)).join('');
+    $('latest-list').innerHTML = s.latest.map((r, i) => rankLi(releaseItem(r), i)).join('');
 
     // 集数区间分布
     const bucketKeys = ['1–6', '7–13', '14–26', '27+'];
@@ -1165,9 +1295,9 @@
       s.topYears.map((t) => ({ name: t.year + ' 年', value: t.count, num: t.count + ' 部' })), maxY);
 
     // 我的评分 Top 10
-    $('rating-list').innerHTML = s.ratingTop.map((r) =>
-      '<li>' + esc(r.name) + '<span class="eps">★ ' + Number(r.rating).toFixed(1) + '</span>' +
-      (r.date ? '<span class="when">' + esc(r.date) + ' 看完</span>' : '') + '</li>'
+    $('rating-list').innerHTML = s.ratingTop.map((r, i) => rankLi(
+      esc(r.name) + '<span class="eps">★ ' + Number(r.rating).toFixed(1) + '</span>' +
+      (r.date ? '<span class="when">' + esc(r.date) + ' 看完</span>' : ''), i)
     ).join('');
     $('rating-empty').classList.toggle('hidden', s.ratingCount > 0);
 
@@ -1178,9 +1308,9 @@
     $('tag-stats-empty').classList.toggle('hidden', s.tagCounts.length > 0);
 
     // 最长情系列 Top 10（一个系列算一部作品，按系列里的条数排）
-    $('series-top-list').innerHTML = s.seriesTop.map((x) =>
-      '<li>' + esc(x.name) + '<span class="eps">' + x.count + ' 部</span>' +
-      '<span class="when">共 ' + x.episodes + ' 集</span></li>'
+    $('series-top-list').innerHTML = s.seriesTop.map((x, i) => rankLi(
+      esc(x.name) + '<span class="eps">' + x.count + ' 部</span>' +
+      '<span class="when">共 ' + x.episodes + ' 集</span>', i)
     ).join('');
     $('series-top-empty').classList.toggle('hidden', s.seriesTop.length > 0);
 
@@ -1192,6 +1322,9 @@
     if (curPoster && (curPoster === 'all' || posterPeriods.indexOf(curPoster) !== -1)) {
       els.posterPeriod.value = curPoster;
     }
+
+    // 全部内容就位后播一次进场动画（条形 / 月柱 / 圆环滑动到位）
+    animateStatsIn();
   }
 
   // ---------- 新增 / 编辑 / 删除 ----------
@@ -1245,6 +1378,35 @@
   }
   els.fName.addEventListener('change', autoFillSeriesField);
 
+  // 观看次数自动预填（仅新增时）：片名的完整标题键与已有记录相同（同一部又看了一遍）
+  // 就预填「已有最大次数 +1」；新季度标题不同，不算重看，仍是 1。
+  // 用户手动改过这个框之后就不再覆盖（记下自动填过的值，框里还是它才继续自动填）。
+  let watchNoAutoValue = null;
+  function autoFillWatchNoField() {
+    if (editingId) return;
+    const cur = els.fWatchNo.value.trim();
+    if (cur !== '' && String(watchNoAutoValue) !== cur) return;
+    const next = nextWatchNoFor(els.fName.value);
+    watchNoAutoValue = next;
+    els.fWatchNo.value = next;
+    els.fRewatch.checked = next >= 2;
+  }
+  els.fName.addEventListener('change', autoFillWatchNoField);
+  // 「这是二刷」勾选框与观看次数互相联动：保存时以观看次数为准（rewatch = watchNo ≥ 2）
+  els.fRewatch.addEventListener('change', () => {
+    const v = parseInt(els.fWatchNo.value, 10);
+    if (els.fRewatch.checked) {
+      if (isNaN(v) || v < 2) els.fWatchNo.value = 2;
+    } else if (!isNaN(v) && v >= 2) {
+      els.fWatchNo.value = 1;
+    }
+    watchNoAutoValue = null;   // 手动联动过就不再自动覆盖
+  });
+  els.fWatchNo.addEventListener('input', () => {
+    const v = parseInt(els.fWatchNo.value, 10);
+    if (!isNaN(v)) els.fRewatch.checked = v >= 2;
+  });
+
   // 第二个参数 prefillName：从想看清单点「看完了」进来时预填片名
   function openDialog(id, prefillName) {
     if (!canEdit()) { showNotice('🔒 只读浏览模式下不能新增或修改记录（只有主人账号可以编辑）。'); return; }
@@ -1260,11 +1422,13 @@
     }
     els.fStatus.value = wantStatus;
     els.fRewatch.checked = r ? !!r.rewatch : false;
+    els.fWatchNo.value = r ? watchNoOf(r) : 1;
+    watchNoAutoValue = r ? null : 1;
     els.fFavorite.checked = r ? !!r.favorite : false;
     els.fUnfinished.checked = r ? !!r.unfinished : false;
     els.fSeries.value = r ? (r.series || '') : '';
     refreshSeriesSuggestions();
-    if (!r && prefillName) autoFillSeriesField();
+    if (!r && prefillName) { autoFillSeriesField(); autoFillWatchNoField(); }
     els.fRating.value = r && r.rating != null ? r.rating : '';
     els.fTags.value = r && r.tags ? r.tags.join('，') : '';
     renderTagPresets();
@@ -1285,12 +1449,17 @@
     let rating = els.fRating.value === '' ? null : parseFloat(els.fRating.value);
     if (rating != null && (isNaN(rating) || rating < 1 || rating > 10)) rating = null;
     if (rating != null) rating = Math.round(rating * 10) / 10;
+    // 观看次数：框里无效时按二刷勾选兜底；rewatch 始终与 watchNo ≥ 2 同步保存
+    let watchNo = parseInt(els.fWatchNo.value, 10);
+    if (isNaN(watchNo) || watchNo < 1) watchNo = els.fRewatch.checked ? 2 : 1;
+    if (watchNo > 99) watchNo = 99;
     return {
       name: els.fName.value.trim(),
       episodes: isNaN(eps) ? null : eps,
       date: els.fDate.value || null,
       status: els.fStatus.value,
-      rewatch: els.fRewatch.checked,
+      rewatch: watchNo >= 2,
+      watchNo: watchNo,
       favorite: els.fFavorite.checked,
       unfinished: els.fUnfinished.checked,
       series: els.fSeries.value.trim(),
@@ -1353,6 +1522,7 @@
       SEED_RECORDS.forEach((r) => {
         batch.set(db.collection('records').doc(), {
           name: r.name, episodes: r.episodes, date: r.date, status: r.status, rewatch: r.rewatch,
+          watchNo: r.watchNo != null ? r.watchNo : (r.rewatch ? 2 : 1),
           favorite: !!r.favorite, unfinished: !!r.unfinished, series: r.series || '',
           rating: r.rating != null ? r.rating : null,
           tags: Array.isArray(r.tags) ? r.tags : [],
@@ -1462,8 +1632,10 @@
     });
     const rows = [['名称', '集数', '看完时间', '备注', '评分', '标签']];
     sorted.forEach((r) => {
+      // 与用户原始表格的约定一致：重看的记录在名称格里、片名下面单独一行写「二刷 / 三刷…」
+      const wn = watchNoOf(r);
       rows.push([
-        r.name,
+        wn >= 2 ? r.name + '\n' + watchBadgeText(wn) : r.name,
         r.episodes != null ? r.episodes : '',
         r.date || '',
         r.note || '',
@@ -1612,7 +1784,7 @@
   // ---------- 续集待看（sequels.json + sequel_marks 集合） ----------
   // sequels.json 是随部署打包的静态清单（200 条）；处理状态（看过 / 删除）写进
   // sequel_marks 集合：文档 id 是「已看名|续集名」的稳定哈希。有标记的条目对所有人隐藏，
-  // 只有主人能点「✓ 看过了」（= 导入图鉴 + 写 watched 标记）与「删除」（= 只写 dismissed 标记）。
+  // 只有主人能点「✓ 看过了」（= 导入全部目录 + 写 watched 标记）与「删除」（= 只写 dismissed 标记）。
   function sequelMarkId(watchedName, sequelName) {
     const s = String(watchedName) + '|' + String(sequelName);
     let h1 = 0x811c9dc5, h2 = 0x01000193;
@@ -1694,7 +1866,7 @@
     });
   }
 
-  // 「✓ 看过了」：按今天导入图鉴（看完日期 = 今天，时期由今天推导——
+  // 「✓ 看过了」：按今天导入全部目录（看完日期 = 今天，时期由今天推导——
   // 2027 年导入的 2026 年番也进 2027 时期），再写 watched 标记把条目藏起来。
   // 系列：优先用已看那条记录的系列；它没填系列时用它的基底标题当系列名。
   async function sequelWatched(mid) {
@@ -1707,13 +1879,16 @@
     let series = '';
     if (watched && String(watched.series || '').trim()) series = String(watched.series).trim();
     else series = baseTitleOf(e.watchedName);
+    // 观看次数：续集名一般与已有记录都不同名 → 1；万一同名已存在（重复导入）就递增
+    const seqWatchNo = nextWatchNoFor(e.sequelName);
     try {
       await db.collection('records').add({
         name: e.sequelName,
         episodes: e.episodes != null ? e.episodes : null,
         date: today,
         status: periodFromDate(today),
-        rewatch: false,
+        rewatch: seqWatchNo >= 2,
+        watchNo: seqWatchNo,
         favorite: false,
         unfinished: false,
         series: series,
@@ -1724,13 +1899,13 @@
         releaseDate: e.releaseDate || null
       });
       await db.collection('sequel_marks').doc(mid).set({ action: 'watched', ts: visitTimestamp() });
-      showNotice('✅ 已把《' + e.sequelName + '》记入图鉴（看完日期 ' + today + '）。');
+      showNotice('✅ 已把《' + e.sequelName + '》记入全部目录（看完日期 ' + today + '）。');
     } catch (err) {
       alert('导入失败：' + err.message);
     }
   }
 
-  // 「删除」：只写 dismissed 标记把条目藏起来，不动图鉴。
+  // 「删除」：只写 dismissed 标记把条目藏起来，不动全部目录。
   async function sequelDismiss(mid) {
     if (!canEdit()) { showNotice('🔒 只读浏览模式下不能删除条目（只有主人账号可以编辑）。'); return; }
     if (!db || !seqEntryByMark[mid]) return;
@@ -1779,7 +1954,18 @@
       seasonsData[seasonsData.length - 1] || null;
   }
 
-  function seasonCardHTML(it, watchedNames) {
+  // 导视判「已看过」：精确同名之外，再用基底宽松键比对——条目基底与任一记录的
+  // 片名基底、或任一记录的系列名基底相同就算看过。导视名（Bangumi）与日志名常只差
+  // 标点 / 空格 / 季度写法，只对精确名会漏判，漏判的条目还留着导入按钮，一点就重复记一份。
+  function seasonItemWatched(it) {
+    if (records.some((r) => r.name === it.name)) return true;
+    const key = baseLooseKeyOf(it.name);
+    if (!key) return false;
+    return records.some((r) => baseLooseKeyOf(r.name) === key ||
+      (!!r.series && baseLooseKeyOf(r.series) === key));
+  }
+
+  function seasonCardHTML(it, watched) {
     const meta = [];
     if (it.episodes != null) meta.push('<span class="tag">' + it.episodes + ' 集</span>');
     if (it.releaseDate) meta.push('<span class="tag date">首播 ' + esc(it.releaseDate) + '</span>');
@@ -1787,7 +1973,7 @@
       '<div class="card-cover"><img src="' + esc(it.coverUrl) + '" alt="" loading="lazy" ' +
       'onerror="this.parentNode.style.display=\'none\'"></div>' : '';
     let foot = '';
-    if (watchedNames.has(it.name)) {
+    if (watched) {
       foot = '<div class="seq-actions"><span class="tag watched-badge">✓ 已看过</span></div>';
     } else if (canEdit()) {
       foot = '<div class="seq-actions">' +
@@ -1807,8 +1993,7 @@
     const items = season ? season.items.slice().sort(byReleaseThenName((x) => x.name)) : [];
     els.seasonCountText.textContent = season ? season.label + ' · 共 ' + items.length + ' 部' : '';
     els.seasonEmpty.classList.toggle('hidden', items.length > 0);
-    const watchedNames = new Set(records.map((r) => r.name));
-    els.seasonCards.innerHTML = items.map((it) => seasonCardHTML(it, watchedNames)).join('');
+    els.seasonCards.innerHTML = items.map((it) => seasonCardHTML(it, seasonItemWatched(it))).join('');
     els.seasonCards.querySelectorAll('[data-season-done]').forEach((btn) => {
       btn.addEventListener('click', () => seasonWatched(btn.getAttribute('data-season-done')));
     });
@@ -1829,13 +2014,16 @@
     const it = season ? season.items.find((x) => x.name === name) : null;
     if (!it) return;
     const today = todayStr();
+    // 观看次数：与已有记录同名（完整标题相同）才递增，否则 1
+    const seasonWatchNo = nextWatchNoFor(it.name);
     try {
       await db.collection('records').add({
         name: it.name,
         episodes: it.episodes != null ? it.episodes : null,
         date: today,
         status: periodFromDate(today),
-        rewatch: false,
+        rewatch: seasonWatchNo >= 2,
+        watchNo: seasonWatchNo,
         favorite: false,
         unfinished: false,
         series: suggestSeriesFor(it.name, records, null) || '',
@@ -1845,7 +2033,7 @@
         coverUrl: it.coverUrl || null,
         releaseDate: it.releaseDate || null
       });
-      showNotice('✅ 已把《' + it.name + '》记入图鉴（看完日期 ' + today + '）。');
+      showNotice('✅ 已把《' + it.name + '》记入全部目录（看完日期 ' + today + '）。');
     } catch (err) {
       alert('导入失败：' + err.message);
     }
@@ -2468,6 +2656,14 @@
     else r.rating = Number(r.rating);
     if (!Array.isArray(r.tags)) r.tags = [];
     if (typeof r.series !== 'string') r.series = '';
+    // 观看次数：老记录没有 watchNo 时由 rewatch 推导；有值时反过来同步 rewatch，
+    // 保证筛选 / 统计 / 徽标三处看到的口径一致。
+    if (r.watchNo == null || isNaN(Number(r.watchNo))) {
+      r.watchNo = r.rewatch ? 2 : 1;
+    } else {
+      r.watchNo = Math.max(1, Math.floor(Number(r.watchNo)));
+    }
+    r.rewatch = r.watchNo >= 2;
     return r;
   }
 
@@ -2517,7 +2713,7 @@
   els.btnLoginHome.addEventListener('click', doLogin);
   els.btnLoginHome2.addEventListener('click', doLogin);
   els.btnLogout.addEventListener('click', () => {
-    // 退出登录 = 回到「未选登录方式」：清掉游客选择，图鉴/统计重新锁定
+    // 退出登录 = 回到「未选登录方式」：清掉游客选择，全部目录/统计重新锁定
     accessChoice = 'undecided';
     guestChosen = false;
     persistAccessChoice();
@@ -2571,7 +2767,7 @@
       seqUnsubscribe = subscribeSequelMarks();
       mediaUnsubscribe = subscribeMediaItems();
     } else {
-      // 访客只读模式：未登录时也尝试公开读取 records，供他人只读浏览图鉴与统计。
+      // 访客只读模式：未登录时也尝试公开读取 records，供他人只读浏览全部目录与统计。
       // 若规则尚未放开公开读，监听会报错 → 回退到原来的登录提示页，不让页面崩。
       accessMode = 'pending';
       records = [];

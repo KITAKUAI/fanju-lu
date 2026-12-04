@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>番剧录</title>
-<meta name="description" content="我的个人追番图鉴与统计">
-<meta name="theme-color" content="#d63a2a">
+<meta name="description" content="我的个人追番全部目录与统计">
+<meta name="theme-color" content="#fff8f1">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -24,7 +24,7 @@
 
 <header class="app-header">
   <div class="header-inner">
-    <div class="brand" id="brand-home" title="回到主页"><span class="brand-icon">番</span><h1>番剧录</h1></div>
+    <div class="brand" id="brand-home" title="回到主页"><img class="brand-icon-img" src="icon-192.png" alt=""><h1>番剧录</h1><span class="brand-spark">✦</span></div>
     <div class="auth-area">
       <button id="btn-theme" class="btn btn-ghost btn-theme" title="切换深色 / 浅色模式">🌙</button>
       <span id="readonly-badge" class="readonly-badge hidden">只读浏览</span>
@@ -34,18 +34,18 @@
     </div>
   </div>
   <nav class="tabs">
-    <button id="tab-home" class="tab active">🏠 主页</button>
-    <button id="tab-catalogue" class="tab">📚 图鉴</button>
-    <button id="tab-favorites" class="tab">⭐ 收藏<span id="fav-tab-count"></span></button>
-    <button id="tab-watchlist" class="tab">🎬 想看</button>
-    <button id="tab-unfinished" class="tab">⏸ 没看完<span id="unf-tab-count"></span></button>
-    <button id="tab-sequels" class="tab">🔁 续集待看<span id="seq-tab-count"></span></button>
-    <button id="tab-seasons" class="tab">🌱 新番导视</button>
-    <button id="tab-games" class="tab">🎮 GalGame</button>
-    <button id="tab-novels" class="tab">📖 小说</button>
-    <button id="tab-manga" class="tab">📓 漫画</button>
-    <button id="tab-stats" class="tab">📊 统计</button>
-    <button id="tab-visits" class="tab hidden">🕵 访客记录</button>
+    <button id="tab-home" class="tab active"><img class="tab-icon" src="nav-home.png" alt=""><span class="tab-label">主页</span></button>
+    <button id="tab-catalogue" class="tab"><img class="tab-icon" src="nav-catalogue.png" alt=""><span class="tab-label">全部目录</span></button>
+    <button id="tab-favorites" class="tab"><img class="tab-icon" src="nav-fav.png" alt=""><span class="tab-label">收藏<span id="fav-tab-count"></span></span></button>
+    <button id="tab-watchlist" class="tab"><img class="tab-icon" src="nav-watchlist.png" alt=""><span class="tab-label">想看</span></button>
+    <button id="tab-unfinished" class="tab"><img class="tab-icon" src="nav-unfinished.png" alt=""><span class="tab-label">没看完<span id="unf-tab-count"></span></span></button>
+    <button id="tab-sequels" class="tab"><img class="tab-icon" src="nav-sequels.png" alt=""><span class="tab-label">续集待看<span id="seq-tab-count"></span></span></button>
+    <button id="tab-seasons" class="tab"><img class="tab-icon" src="nav-guide.png" alt=""><span class="tab-label">新番导视</span></button>
+    <button id="tab-games" class="tab"><img class="tab-icon" src="nav-game.png" alt=""><span class="tab-label">GalGame</span></button>
+    <button id="tab-novels" class="tab"><img class="tab-icon" src="nav-novel.png" alt=""><span class="tab-label">小说</span></button>
+    <button id="tab-manga" class="tab"><img class="tab-icon" src="nav-manga.png" alt=""><span class="tab-label">漫画</span></button>
+    <button id="tab-stats" class="tab"><img class="tab-icon" src="nav-stats.png" alt=""><span class="tab-label">统计</span></button>
+    <button id="tab-visits" class="tab hidden"><img class="tab-icon" src="nav-visits.png" alt=""><span class="tab-label">访客记录</span></button>
   </nav>
 </header>
 
@@ -56,7 +56,7 @@
   <section id="view-login" class="login-view hidden">
     <div class="login-card">
       <h2>登录后可以编辑番剧录</h2>
-      <p>数据保存在云端，手机、平板、电脑打开都是同一份。未登录时也可以只读浏览图鉴和统计。</p>
+      <p>数据保存在云端，手机、平板、电脑打开都是同一份。未登录时也可以只读浏览全部目录和统计。</p>
       <button id="btn-login-2" class="btn btn-primary btn-large">用 Google 登录</button>
     </div>
   </section>
@@ -73,7 +73,7 @@
         <div class="home-chip"><span class="home-chip-num" id="home-stat-rewatch">–</span><span class="home-chip-label">二刷</span></div>
       </div>
       <div class="home-actions">
-        <button id="btn-go-catalogue" class="btn btn-primary btn-large">📚 进入图鉴</button>
+        <button id="btn-go-catalogue" class="btn btn-primary btn-large">📚 进入全部目录</button>
         <button id="btn-go-stats" class="btn btn-ghost btn-large">📊 查看统计</button>
         <button id="btn-add-home" class="btn btn-ghost btn-large hidden">＋ 记一部</button>
         <button id="btn-export-home" class="btn btn-ghost btn-large">导出 Excel</button>
@@ -82,7 +82,7 @@
       <div id="home-auth-panel" class="home-auth hidden">
         <div id="home-auth-signedout">
           <p class="home-auth-title">选择登录方式</p>
-          <p class="home-auth-sub">主人用 Google 登录后可以记新番、改记录；游客登录只能只读浏览图鉴和统计。</p>
+          <p class="home-auth-sub">主人用 Google 登录后可以记新番、改记录；游客登录只能只读浏览全部目录和统计。</p>
           <div class="home-auth-actions">
             <button id="btn-login-home" class="btn btn-primary btn-large">用 Google 登录</button>
             <button id="btn-guest-home" class="btn btn-ghost btn-large">游客登录</button>
@@ -90,7 +90,7 @@
         </div>
         <div id="home-auth-guest" class="hidden">
           <p class="home-auth-title">👤 游客模式 <span class="readonly-badge">只读浏览</span></p>
-          <p class="home-auth-sub">你正在以游客身份浏览，只能看图鉴和统计，不能新增或修改记录。</p>
+          <p class="home-auth-sub">你正在以游客身份浏览，只能看全部目录和统计，不能新增或修改记录。</p>
           <div class="home-auth-actions">
             <button id="btn-login-home-2" class="btn btn-primary">用 Google 登录</button>
             <button id="btn-rechoose-guest" class="btn btn-ghost">重新选择登录方式</button>
@@ -116,7 +116,7 @@
     </div>
   </section>
 
-  <!-- 图鉴 -->
+  <!-- 全部目录 -->
   <section id="view-catalogue" class="hidden">
     <div class="toolbar">
       <input id="search" type="search" placeholder="搜索片名…" autocomplete="off">
@@ -132,7 +132,7 @@
       <button id="btn-add" class="btn btn-primary">＋ 记一部</button>
       <button id="btn-enrich" class="btn btn-ghost hidden">应用补全数据</button>
       <button id="btn-export" class="btn btn-ghost">导出 Excel</button>
-      <span class="view-toggle" role="group" aria-label="图鉴视图切换">
+      <span class="view-toggle" role="group" aria-label="全部目录视图切换">
         <button id="btn-view-list" class="btn btn-toggle active">☰ 列表</button>
         <button id="btn-view-wall" class="btn btn-toggle">▦ 海报墙</button>
         <button id="btn-view-series" class="btn btn-toggle">🗂 系列</button>
@@ -191,10 +191,10 @@
     <p id="season-empty" class="empty-tip hidden">这一季还没有数据。</p>
   </section>
 
-  <!-- 系列详情（从图鉴「系列」视图点封面进来） -->
+  <!-- 系列详情（从全部目录「系列」视图点封面进来） -->
   <section id="view-series" class="hidden">
     <div class="series-head">
-      <button id="btn-series-back" class="btn btn-ghost">← 返回图鉴</button>
+      <button id="btn-series-back" class="btn btn-ghost">← 返回全部目录</button>
       <h3 id="series-title" class="series-title"></h3>
       <span id="series-count-text" class="result-count"></span>
     </div>
@@ -226,58 +226,85 @@
   <!-- 统计 -->
   <section id="view-stats" class="hidden">
     <div class="stat-grid">
-      <div class="stat-card"><div id="stat-records" class="stat-num">–</div><div class="stat-label">总记录</div></div>
-      <div class="stat-card"><div id="stat-titles" class="stat-num">–</div><div class="stat-label">不同作品</div></div>
-      <div class="stat-card"><div id="stat-episodes" class="stat-num">–</div><div class="stat-label">总集数</div></div>
-      <div class="stat-card"><div id="stat-rewatch" class="stat-num">–</div><div class="stat-label">二刷</div></div>
-      <div class="stat-card"><div id="stat-favorites" class="stat-num">–</div><div class="stat-label">收藏数量</div></div>
-      <div class="stat-card"><div id="stat-rating-avg" class="stat-num">–</div><div class="stat-label">平均评分</div></div>
-      <div class="stat-card"><div id="stat-rating-count" class="stat-num">–</div><div class="stat-label">已评分</div></div>
+      <div class="stat-card"><div class="stat-ico">🎞️</div><div id="stat-records" class="stat-num">–</div><div class="stat-label">总记录</div></div>
+      <div class="stat-card"><div class="stat-ico">💎</div><div id="stat-titles" class="stat-num">–</div><div class="stat-label">不同作品</div></div>
+      <div class="stat-card"><div class="stat-ico">📺</div><div id="stat-episodes" class="stat-num">–</div><div class="stat-label">总集数</div></div>
+      <div class="stat-card"><div class="stat-ico">🔁</div><div id="stat-rewatch" class="stat-num">–</div><div class="stat-label">二刷</div></div>
+      <div class="stat-card"><div class="stat-ico">⭐</div><div id="stat-favorites" class="stat-num">–</div><div class="stat-label">收藏数量</div></div>
+      <div class="stat-card"><div class="stat-ico">🌟</div><div id="stat-rating-avg" class="stat-num">–</div><div class="stat-label">平均评分</div></div>
+      <div class="stat-card"><div class="stat-ico">📝</div><div id="stat-rating-count" class="stat-num">–</div><div class="stat-label">已评分</div></div>
     </div>
 
-    <h3 class="section-title">各时期数量</h3>
-    <div id="period-stats"></div>
+    <div class="stat-section tint-1">
+      <h3 class="section-title"><span class="sec-ico">🗓️</span>各时期数量</h3>
+      <div class="period-flex">
+        <div id="period-donut" class="donut-wrap"></div>
+        <div id="period-stats" class="period-bars"></div>
+      </div>
+    </div>
 
-    <h3 class="section-title">月度节奏（2024 – 2026）</h3>
-    <div id="monthly-chart" class="monthly-chart"></div>
+    <div class="stat-section tint-2">
+      <h3 class="section-title"><span class="sec-ico">📈</span>月度节奏（2024 – 2026）</h3>
+      <div id="monthly-chart" class="monthly-chart"></div>
+    </div>
 
-    <h3 class="section-title">最长篇 Top 10</h3>
-    <ol id="longest-list" class="longest-list"></ol>
+    <div class="stat-section tint-3">
+      <h3 class="section-title"><span class="sec-ico">🎬</span>最长篇 Top 10</h3>
+      <ol id="longest-list" class="longest-list"></ol>
+    </div>
 
-    <h3 class="section-title">首播年代分布</h3>
-    <div id="decade-stats"></div>
-    <p id="decade-note" class="stats-note hidden"></p>
+    <div class="stat-section tint-4">
+      <h3 class="section-title"><span class="sec-ico">🕰️</span>首播年代分布</h3>
+      <div id="decade-stats"></div>
+      <p id="decade-note" class="stats-note hidden"></p>
+    </div>
 
-    <h3 class="section-title">首播最早 Top 10</h3>
-    <ol id="earliest-list" class="longest-list"></ol>
+    <div class="stat-section tint-5">
+      <h3 class="section-title"><span class="sec-ico">🌱</span>首播最早 Top 10</h3>
+      <ol id="earliest-list" class="longest-list"></ol>
+    </div>
 
-    <h3 class="section-title">首播最新 Top 10</h3>
-    <ol id="latest-list" class="longest-list"></ol>
+    <div class="stat-section tint-6">
+      <h3 class="section-title"><span class="sec-ico">✨</span>首播最新 Top 10</h3>
+      <ol id="latest-list" class="longest-list"></ol>
+    </div>
 
-    <h3 class="section-title">集数区间分布</h3>
-    <div id="eps-bucket-stats"></div>
+    <div class="stat-section tint-1">
+      <h3 class="section-title"><span class="sec-ico">📦</span>集数区间分布</h3>
+      <div id="eps-bucket-stats"></div>
+    </div>
 
-    <h3 class="section-title">各时期平均集数</h3>
-    <div id="period-avg-stats"></div>
+    <div class="stat-section tint-2">
+      <h3 class="section-title"><span class="sec-ico">🍰</span>各时期平均集数</h3>
+      <div id="period-avg-stats"></div>
+    </div>
 
-    <h3 class="section-title">最爱首播年份 Top 5</h3>
-    <div id="top-years-stats"></div>
+    <div class="stat-section tint-3">
+      <h3 class="section-title"><span class="sec-ico">💖</span>最爱首播年份 Top 5</h3>
+      <div id="top-years-stats"></div>
+    </div>
 
-    <h3 class="section-title">我的评分 Top 10</h3>
-    <ol id="rating-list" class="longest-list"></ol>
-    <p id="rating-empty" class="stats-note hidden">还没有给任何番打过分。在编辑弹窗里填「我的评分」就会出现在这里。</p>
+    <div class="stat-section tint-4">
+      <h3 class="section-title"><span class="sec-ico">⭐</span>我的评分 Top 10</h3>
+      <ol id="rating-list" class="longest-list"></ol>
+      <p id="rating-empty" class="stats-note hidden">还没有给任何番打过分。在编辑弹窗里填「我的评分」就会出现在这里。</p>
+    </div>
 
-    <h3 class="section-title">标签排行</h3>
-    <div id="tag-stats"></div>
-    <p id="tag-stats-empty" class="stats-note hidden">还没有标签。在编辑弹窗里给番打上标签，这里就会有排行。</p>
+    <div class="stat-section tint-5">
+      <h3 class="section-title"><span class="sec-ico">🏷️</span>标签排行</h3>
+      <div id="tag-stats"></div>
+      <p id="tag-stats-empty" class="stats-note hidden">还没有标签。在编辑弹窗里给番打上标签，这里就会有排行。</p>
+    </div>
 
-    <h3 class="section-title">最长情系列 Top 10</h3>
-    <ol id="series-top-list" class="longest-list"></ol>
-    <p id="series-top-empty" class="stats-note hidden">还没有多部作品的系列。在编辑弹窗里给同系列的番填上同一个系列名，这里就会有排行。</p>
+    <div class="stat-section tint-6">
+      <h3 class="section-title"><span class="sec-ico">💞</span>最长情系列 Top 10</h3>
+      <ol id="series-top-list" class="longest-list"></ol>
+      <p id="series-top-empty" class="stats-note hidden">还没有多部作品的系列。在编辑弹窗里给同系列的番填上同一个系列名，这里就会有排行。</p>
+    </div>
 
     <!-- 年度报告海报（仅主人可见） -->
-    <div id="poster-controls" class="poster-controls hidden">
-      <h3 class="section-title">年度报告海报</h3>
+    <div id="poster-controls" class="poster-controls stat-section tint-1 hidden">
+      <h3 class="section-title"><span class="sec-ico">🖼️</span>年度报告海报</h3>
       <div class="poster-bar">
         <select id="poster-period"></select>
         <button id="btn-poster" class="btn btn-primary">生成年度报告</button>
@@ -313,6 +340,7 @@
       <select id="f-status"><!-- 选项由 app.js 按「2019~2023 + 2024 起至今年+2 + 数据中出现的时期」动态生成 --></select>
     </label>
     <label class="checkbox"><input id="f-rewatch" type="checkbox"> 这是二刷</label>
+    <label>观看次数<input id="f-watchno" type="number" min="1" max="99" step="1" placeholder="第几遍看，一般是 1"></label>
     <label class="checkbox"><input id="f-favorite" type="checkbox"> 收藏 ★</label>
     <label class="checkbox"><input id="f-unfinished" type="checkbox"> 没看完（只看了一部分）</label>
     <label>系列<input id="f-series" type="text" maxlength="60" list="series-suggestions" placeholder="可留空，如：物语系列"><datalist id="series-suggestions"></datalist></label>

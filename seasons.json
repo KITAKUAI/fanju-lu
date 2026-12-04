@@ -1355,6 +1355,28 @@
      "episodes": null
     }
    ]
+  },
+  {
+   "id": "2027-spring",
+   "label": "2027年春季（4月）",
+   "items": [
+    {
+     "name": "狐狸女孩Q",
+     "releaseDate": "2027-04-04",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/54/02/672301_4ajF2.jpg",
+     "episodes": null
+    }
+   ]
+  },
+  {
+   "id": "2027-summer",
+   "label": "2027年夏季（7月）",
+   "items": []
+  },
+  {
+   "id": "2027-fall",
+   "label": "2027年秋季（10月）",
+   "items": []
   }
  ]
 }
