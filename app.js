@@ -256,7 +256,7 @@
   }
 
   // ---------- 想看清单 ----------
-  let watchlist = [];            // [{id, name, note, createdAt}]
+  let watchlist = [];            // [{id, name, note, coverUrl, releaseDate, summary, createdAt}]
   let wlUnsubscribe = null;      // 登录用户侧的想看清单监听
   let wlGuestUnsubscribe = null; // 访客侧的想看清单监听
   let wlAvailable = true;        // 集合/规则还没上线时置 false，界面优雅降级为空清单
@@ -347,7 +347,9 @@
     mReleaseLabel: $('m-release-label'), mFinishedLabel: $('m-finished-label'),
     mFavorite: $('m-favorite'), mRating: $('m-rating'), mSeries: $('m-series'),
     mediaSeriesSuggestions: $('media-series-suggestions'),
-    mNote: $('m-note'), mCover: $('m-cover'),
+    mNote: $('m-note'), mSummary: $('m-summary'), mCover: $('m-cover'),
+    detailOverlay: $('detail-overlay'), detailBackdrop: $('detail-backdrop'),
+    detailClose: $('detail-close'), detailBody: $('detail-body'),
     btnMediaDelete: $('btn-media-delete'), btnMediaCancel: $('btn-media-cancel'),
     btnViewList: $('btn-view-list'), btnViewWall: $('btn-view-wall'), btnViewSeries: $('btn-view-series'),
     tagFilters: $('tag-filters'), wall: $('wall'),
@@ -381,7 +383,7 @@
     fStatus: $('f-status'), fRewatch: $('f-rewatch'), fWatchNo: $('f-watchno'), fFavorite: $('f-favorite'),
     fUnfinished: $('f-unfinished'), fSeries: $('f-series'), seriesSuggestions: $('series-suggestions'),
     fRating: $('f-rating'), fTags: $('f-tags'), tagPresets: $('tag-presets'),
-    fNote: $('f-note'), fCover: $('f-cover'), fRelease: $('f-release'),
+    fNote: $('f-note'), fSummary: $('f-summary'), fCover: $('f-cover'), fRelease: $('f-release'),
     btnDelete: $('btn-delete'), btnCancel: $('btn-cancel')
   };
 
@@ -514,6 +516,78 @@
     state.mediaSeriesName = null;
     setView('media');
   }
+  // ---------- 历史导航（浏览器前进 / 后退，含鼠标侧键） ----------
+  // 每次视图切换都把一份「视图快照」推进浏览器历史：{view, mediaKind, mediaSeriesName, seriesName}。
+  // 按后退 / 前进（浏览器按钮、鼠标侧键、手势都走同一条路）时 popstate 把快照还原成
+  // 对应视图，还原过程不再推新条目。首次导航用 replaceState 占位；重复选中当前视图
+  // （快照与上一条相同）不重复推。弹窗开着时按后退：先关弹窗并把当前视图重新推一条，
+  // 这一次后退只消费在关弹窗上，不离开当前视图（也不进深链接，URL 始终不变）。
+  let navRestoring = false;   // popstate 还原中：setView 不要推条目
+  let navStarted = false;     // 是否已用 replaceState 占过位
+  let lastNavJSON = '';       // 上一条历史条目的快照（去重用）
+  function navSnapshot() {
+    return {
+      view: state.view,
+      mediaKind: state.mediaKind,
+      mediaSeriesName: state.mediaSeriesName || null,
+      seriesName: state.seriesName || null
+    };
+  }
+  function pushNav() {
+    if (navRestoring) return;
+    if (typeof history === 'undefined' || !history.pushState) return;
+    const snap = navSnapshot();
+    const json = JSON.stringify(snap);
+    if (json === lastNavJSON) return;
+    lastNavJSON = json;
+    try {
+      if (!navStarted) { history.replaceState(snap, ''); navStarted = true; }
+      else history.pushState(snap, '');
+    } catch (e) { /* 历史 API 不可用就退化成无历史的视图切换 */ }
+  }
+  // 不去重地推一条当前快照（关弹窗消费后退时用：指针已退回，必须真推才能留在原地）
+  function forcePushNav() {
+    if (typeof history === 'undefined' || !history.pushState) return;
+    const snap = navSnapshot();
+    lastNavJSON = JSON.stringify(snap);
+    navStarted = true;
+    try { history.pushState(snap, ''); } catch (e) { /* 同上 */ }
+  }
+  function restoreNav(snap) {
+    if (!snap || typeof snap.view !== 'string') return;
+    navRestoring = true;
+    try {
+      if (snap.mediaKind && MEDIA_KINDS[snap.mediaKind]) state.mediaKind = snap.mediaKind;
+      state.mediaSeriesName = snap.mediaSeriesName || null;
+      state.seriesName = snap.seriesName || null;
+      setView(snap.view);
+    } finally {
+      navRestoring = false;
+    }
+    // setView 可能因门禁 / 权限把视图改道（如回主页）：以改道后的实际快照为准记账
+    lastNavJSON = JSON.stringify(navSnapshot());
+  }
+  window.addEventListener('popstate', (ev) => {
+    // 详情面板用 ✕ / 背景关闭时自己调了 history.back() 消费它打开时推的条目：
+    // 这次 popstate 只把记账对齐到当前视图，不做任何还原。
+    if (detailPopSuppressed) {
+      detailPopSuppressed = false;
+      lastNavJSON = JSON.stringify(navSnapshot());
+      return;
+    }
+    const dlgOpen = (els.dialog && els.dialog.open) || (els.mediaDialog && els.mediaDialog.open);
+    if (dlgOpen) {
+      // 后退先关弹窗：关掉后把当前视图再推一条，这次后退就只用来关弹窗
+      if (els.dialog && els.dialog.open) els.dialog.close();
+      if (els.mediaDialog && els.mediaDialog.open) els.mediaDialog.close();
+      forcePushNav();
+      return;
+    }
+    // 详情面板开着时，后退只关面板：视图不变，人还留在当前视图。
+    if (detailCtx) { closeDetailFromHistory(); return; }
+    restoreNav(ev.state);
+  });
+
   function setView(view) {
     // 门禁：还没选登录方式时，全部目录/统计/收藏/想看等进不去——留在主页并提示先选
     if ((view === 'catalogue' || view === 'stats' || view === 'favorites' || view === 'watchlist' ||
@@ -522,6 +596,7 @@
       state.view = 'home';
       applyView();
       applyAccessUI();
+      pushNav();
       showNotice('👆 先选择登录方式：主人点「用 Google 登录」，只看不动可以点「游客登录」，然后就能进全部目录和统计了。');
       return;
     }
@@ -530,11 +605,13 @@
       state.view = 'home';
       applyView();
       applyAccessUI();
+      pushNav();
       showNotice('🕵 访客记录只有主人能看。');
       return;
     }
     state.view = view;
     applyView();
+    pushNav();
   }
   // 点页眉的品牌名（番剧录）从任何视图回到主页
   els.brand.addEventListener('click', () => setView('home'));
@@ -676,6 +753,40 @@
     }[c]));
   }
 
+  // 简介折叠块（记录卡片与导视卡片共用）：默认只露两行，点「简介 ▾」在卡片内展开全文，
+  // 不弹窗。简介为空就不渲染任何东西。
+  function summaryHTML(summary) {
+    const text = String(summary || '').trim();
+    if (!text) return '';
+    return '<div class="card-summary"><button type="button" class="summary-toggle" ' +
+      'data-summary-toggle>简介 ▾</button>' +
+      '<p class="summary-text">' + esc(text) + '</p></div>';
+  }
+  // 给容器内的简介开关绑展开 / 收起（各渲染函数在生成卡片后调用）
+  function bindSummaryToggles(container) {
+    if (!container) return;
+    container.querySelectorAll('[data-summary-toggle]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const wrap = btn.closest('.card-summary');
+        if (!wrap) return;
+        const open = wrap.classList.toggle('open');
+        btn.textContent = open ? '简介 ▴' : '简介 ▾';
+      });
+    });
+  }
+
+  // 点卡片打开详情面板（详情实现在下面「详情面板」一节）：点到卡片里的按钮 /
+  // 链接 / 输入控件时不触发——那些控件各有各的行为（编辑、收藏、标签筛选、简介开关等）。
+  function bindCardDetailClicks(container, attr, opener) {
+    if (!container) return;
+    container.querySelectorAll('[' + attr + ']').forEach((el) => {
+      el.addEventListener('click', (e) => {
+        if (e.target.closest('button, a, input, select, textarea, label')) return;
+        opener(el.getAttribute(attr));
+      });
+    });
+  }
+
   // 单张卡片（全部目录与收藏页共用）。收藏星标：主人看到可点的 ☆/★ 开关；
   // 非主人不能切换，只在已收藏的卡片上看到一个静态 ★ 指示。
   function cardHTML(r) {
@@ -710,11 +821,15 @@
     const tags = (r.tags && r.tags.length) ?
       '<div class="card-tags">' + r.tags.map((t) =>
         '<button class="tag-chip" data-tag="' + esc(t) + '">' + esc(t) + '</button>').join('') + '</div>' : '';
-    return '<article class="card">' + cover + '<div class="card-title">' + esc(r.name) + '</div>' +
-      '<div class="card-meta">' + meta.join('') + '</div>' + rating + tags + note + release + series + actions + '</article>';
+    return '<article class="card" data-detail-record="' + esc(r.id) + '">' + cover +
+      '<div class="card-title">' + esc(r.name) + '</div>' +
+      '<div class="card-meta">' + meta.join('') + '</div>' + rating + tags + note + release + series +
+      summaryHTML(r.summary) + actions + '</article>';
   }
 
   function bindCards(container) {
+    bindSummaryToggles(container);
+    bindCardDetailClicks(container, 'data-detail-record', openRecordDetail);
     container.querySelectorAll('[data-edit]').forEach((btn) => {
       btn.addEventListener('click', () => openDialog(btn.getAttribute('data-edit')));
     });
@@ -742,7 +857,7 @@
       (r.coverUrl ?
         '<img src="' + esc(r.coverUrl) + '" alt="" loading="lazy" ' +
         'onerror="this.style.display=\'none\'">' : '');
-    return '<div class="tile' + (canEdit() ? ' clickable' : '') + '" data-tile="' + esc(r.id) + '">' +
+    return '<div class="tile clickable" data-tile="' + esc(r.id) + '">' +
       body + overlay + '</div>';
   }
 
@@ -786,11 +901,9 @@
     } else if (wallMode) {
       els.cards.innerHTML = '';
       els.wall.innerHTML = list.map(tileHTML).join('');
-      // 主人点砖进编辑弹窗；非主人点了没反应（只读浏览）
+      // 点砖打开详情面板（所有人可看；主人可在详情里继续编辑 / 收藏 / 删除）
       els.wall.querySelectorAll('[data-tile]').forEach((tile) => {
-        tile.addEventListener('click', () => {
-          if (canEdit()) openDialog(tile.getAttribute('data-tile'));
-        });
+        tile.addEventListener('click', () => openRecordDetail(tile.getAttribute('data-tile')));
       });
     } else {
       els.wall.innerHTML = '';
@@ -839,6 +952,281 @@
     const t = btn.getAttribute('data-ftag');
     state.tag = state.tag === t ? null : t;   // 再点一次同一个标签 = 取消筛选
     renderCatalogue();
+  });
+
+  // ---------- 详情面板 ----------
+  // 点任意一张卡片（全部目录 / 系列详情 / 收藏 / 没看完 / 想看清单 / 续集待看 /
+  // 新番导视 / 媒体）打开一个全屏 sheet（不是新页面）：大封面、片名、系列、
+  // 集数 / 首播日期 / 看完时间（具体日期 + 「约 X 年 X 个月前」的相对说法）/ 时期 /
+  // 我的评分 / 观看次数 / 收藏状态、标签、完整简介（不截断）、备注，外加该上下文
+  // 原有的操作：记录是编辑 / 收藏 / 删除，想看是看完了 / 删除，续集与导视是
+  // ✓看过了导入 / 想看开关，媒体是编辑 / 收藏。导视里已看过的条目，详情直接
+  // 展示匹配到的那条记录的数据（含它的看完时间），而不是导视条目自己的裸数据。
+  // 历史集成（与弹窗的后退行为同一套路）：打开时推一条带 detail 标记的历史条目，
+  // 按后退（浏览器按钮 / 鼠标侧键）只关面板不离页；点 ✕ 或背景关闭时用
+  // history.back() 把这条条目消费掉，触发的 popstate 只做记账（见 popstate 处理）。
+  // 访客与非主人看到的是只读详情：没有任何修改按钮，与卡片上的权限一致。
+  let detailCtx = null;            // {type:'record'|'watchlist'|'sequel'|'season'|'media', ...}
+  let detailPushed = false;        // 本次打开是否推了历史条目
+  let detailPopSuppressed = false; // ✕ 关闭触发的那次 popstate 只做记账，不还原视图
+
+  function detailRow(label, value) {
+    if (value == null || String(value) === '') return '';
+    return '<div class="detail-row"><span class="detail-label">' + esc(label) +
+      '</span><span class="detail-value">' + esc(value) + '</span></div>';
+  }
+  function detailCoverHTML(url, name) {
+    return '<div class="detail-cover"><div class="tile-placeholder">' + esc(name) + '</div>' +
+      (url ? '<img src="' + esc(url) + '" alt="" loading="lazy" ' +
+        'onerror="this.style.display=\'none\'">' : '') + '</div>';
+  }
+  function detailTagsBlock(tags) {
+    if (!tags || !tags.length) return '';
+    return '<div class="card-tags detail-tags">' + tags.map((t) =>
+      '<span class="tag-chip static">' + esc(t) + '</span>').join('') + '</div>';
+  }
+  function detailTextBlock(title, text) {
+    const t = String(text || '').trim();
+    if (!t) return '';
+    return '<div class="detail-block"><h4>' + esc(title) + '</h4>' +
+      '<p class="detail-text">' + esc(t) + '</p></div>';
+  }
+  function detailShell(o) {
+    return detailCoverHTML(o.coverUrl, o.name) +
+      '<h3 class="detail-title">' + esc(o.name) + '</h3>' +
+      (o.badges ? '<div class="detail-badges">' + o.badges + '</div>' : '') +
+      '<div class="detail-rows">' + o.rows + '</div>' +
+      detailTagsBlock(o.tags) +
+      detailTextBlock('简介', o.summary) +
+      detailTextBlock('备注', o.note) +
+      (o.actions ? '<div class="detail-actions">' + o.actions + '</div>' : '');
+  }
+
+  function recordDetailHTML(r) {
+    const wn = watchNoOf(r);
+    let badges = '';
+    if (wn >= 2) badges += '<span class="tag rewatch">' + watchBadgeText(wn) + '</span>';
+    if (r.unfinished) badges += '<span class="tag unfinished">没看完</span>';
+    if (r.favorite) badges += '<span class="tag fav-badge">★ 已收藏</span>';
+    let rows = '';
+    rows += detailRow('系列', (r.series && String(r.series).trim()) ? r.series : '');
+    rows += detailRow('集数', r.episodes != null ? r.episodes + ' 集' : '');
+    rows += detailRow('首播日期', r.releaseDate || '');
+    // 看完时间：有具体日期就给日期 + 相对说法；没记日期时这一行说明未记，
+    // 具体归属看紧跟其后的「时期」行。
+    rows += detailRow('看完时间', r.date ? r.date + '（' + relWatched(r.date) + '）' : '未记日期');
+    rows += detailRow('时期', r.status || '');
+    rows += detailRow('我的评分', r.rating != null ? '★ ' + Number(r.rating).toFixed(1) : '');
+    rows += detailRow('观看次数', wn >= 2 ? '第 ' + wn + ' 遍（' + watchBadgeText(wn) + '）' : '第 1 遍');
+    rows += detailRow('收藏', r.favorite ? '★ 已收藏' : '未收藏');
+    const actions = canEdit() ?
+      '<button class="btn btn-primary" data-detail-act="edit">编辑 ✎</button>' +
+      '<button class="btn btn-ghost" data-detail-act="fav">' + (r.favorite ? '★ 取消收藏' : '☆ 收藏') + '</button>' +
+      '<button class="btn btn-danger" data-detail-act="del">删除</button>' : '';
+    return detailShell({
+      coverUrl: r.coverUrl, name: r.name, badges: badges, rows: rows,
+      tags: r.tags, summary: r.summary, note: r.note, actions: actions
+    });
+  }
+
+  function watchlistDetailHTML(w) {
+    let rows = '';
+    rows += detailRow('首播日期', w.releaseDate || '');
+    rows += detailRow('加入时间', w.createdAt ? fmtVisitTime(w.createdAt) : '');
+    const actions = canEdit() ?
+      '<button class="btn btn-primary" data-detail-act="done">看完了</button>' +
+      '<button class="btn btn-danger" data-detail-act="del">删除</button>' : '';
+    return detailShell({
+      coverUrl: w.coverUrl, name: w.name, badges: '', rows: rows,
+      tags: null, summary: w.summary, note: w.note, actions: actions
+    });
+  }
+
+  function sequelDetailHTML(e) {
+    const badges = e.status === 'scheduled'
+      ? '<span class="tag scheduled">待播</span>' : '<span class="tag aired">已播出</span>';
+    let rows = '';
+    rows += detailRow('原作（已看）', e.watchedName || '');
+    rows += detailRow('集数', e.episodes != null ? e.episodes + ' 集' : '');
+    rows += detailRow('首播日期', e.releaseDate || '');
+    const inWl = !!findWatchlistMatch(e.sequelName);
+    const actions = canEdit() ?
+      '<button class="btn btn-ghost" data-detail-act="wl">' + (inWl ? '✓ 已在想看' : '＋ 想看') + '</button>' +
+      '<button class="btn btn-primary" data-detail-act="done">✓ 看过了</button>' : '';
+    return detailShell({
+      coverUrl: e.coverUrl, name: e.sequelName, badges: badges, rows: rows,
+      tags: null, summary: e.summary, note: '', actions: actions
+    });
+  }
+
+  function seasonDetailHTML(it) {
+    let rows = '';
+    rows += detailRow('集数', it.episodes != null ? it.episodes + ' 集' : '');
+    rows += detailRow('首播日期', it.releaseDate || '');
+    const inWl = !!findWatchlistMatch(it.name);
+    const actions = canEdit() ?
+      '<button class="btn btn-ghost" data-detail-act="wl">' + (inWl ? '✓ 已在想看' : '＋ 想看') + '</button>' +
+      '<button class="btn btn-primary" data-detail-act="done">✓ 看过了</button>' : '';
+    return detailShell({
+      coverUrl: it.coverUrl, name: it.name, badges: '', rows: rows,
+      tags: it.tags, summary: it.summary, note: '', actions: actions
+    });
+  }
+
+  function mediaDetailHTML(m) {
+    const kind = MEDIA_KINDS[m.kind] || MEDIA_KINDS.game;
+    const badges = m.favorite ? '<span class="tag fav-badge">★ 已收藏</span>' : '';
+    let rows = '';
+    rows += detailRow('类型', kind.label);
+    rows += detailRow('系列', (m.series && String(m.series).trim()) ? m.series : '');
+    rows += detailRow(kind.releaseLabel, m.releaseDate || '');
+    rows += detailRow(kind.finishedLabel, m.finishedDate || '');
+    if (kind.countLabel) {
+      rows += detailRow(kind.countLabel, m.count != null ? m.count + ' ' + kind.countUnit : '');
+    }
+    rows += detailRow('我的评分', m.rating != null ? '★ ' + Number(m.rating).toFixed(1) : '');
+    rows += detailRow('收藏', m.favorite ? '★ 已收藏' : '未收藏');
+    const actions = canEdit() ?
+      '<button class="btn btn-primary" data-detail-act="edit">编辑 ✎</button>' +
+      '<button class="btn btn-ghost" data-detail-act="fav">' + (m.favorite ? '★ 取消收藏' : '☆ 收藏') + '</button>' : '';
+    return detailShell({
+      coverUrl: m.coverUrl, name: m.name, badges: badges, rows: rows,
+      tags: null, summary: m.summary, note: m.note, actions: actions
+    });
+  }
+
+  function renderDetail() {
+    if (!detailCtx) return;
+    let html = null;
+    if (detailCtx.type === 'record') {
+      const r = records.find((x) => x.id === detailCtx.id);
+      if (!r) { closeDetail(); return; }   // 记录已被删掉：详情跟着关
+      html = recordDetailHTML(r);
+    } else if (detailCtx.type === 'watchlist') {
+      const w = watchlist.find((x) => x.id === detailCtx.id);
+      if (!w) { closeDetail(); return; }
+      html = watchlistDetailHTML(w);
+    } else if (detailCtx.type === 'sequel') {
+      html = sequelDetailHTML(detailCtx.entry);
+    } else if (detailCtx.type === 'season') {
+      html = seasonDetailHTML(detailCtx.item);
+    } else if (detailCtx.type === 'media') {
+      const m = mediaItems.find((x) => x.id === detailCtx.id);
+      if (!m) { closeDetail(); return; }
+      html = mediaDetailHTML(m);
+    }
+    if (html == null) return;
+    els.detailBody.innerHTML = html;
+    els.detailBody.querySelectorAll('[data-detail-act]').forEach((btn) => {
+      btn.addEventListener('click', () => detailAction(btn.getAttribute('data-detail-act')));
+    });
+  }
+
+  async function detailAction(act) {
+    if (!detailCtx) return;
+    const ctx = detailCtx;
+    if (ctx.type === 'record') {
+      const r = records.find((x) => x.id === ctx.id);
+      if (!r) { closeDetail(); return; }
+      if (act === 'edit') { openDialog(r.id); return; }
+      if (act === 'fav') { await toggleFavorite(r.id); renderDetail(); return; }
+      if (act === 'del') {
+        if (!canEdit()) { showNotice('🔒 只读浏览模式下不能删除记录（只有主人账号可以编辑）。'); return; }
+        if (!db) return;
+        if (!confirm('删除《' + r.name + '》这条记录？')) return;
+        try {
+          await db.collection('records').doc(r.id).delete();
+          closeDetail();
+        } catch (err) { alert('删除失败：' + err.message); }
+        return;
+      }
+    }
+    if (ctx.type === 'watchlist') {
+      const w = watchlist.find((x) => x.id === ctx.id);
+      if (!w) { closeDetail(); return; }
+      if (act === 'done') { closeDetail(); watchlistDone(w.id); return; }
+      if (act === 'del') {
+        if (!canEdit()) { showNotice('🔒 只读浏览模式下不能删除想看条目（只有主人账号可以编辑）。'); return; }
+        if (!db) return;
+        if (!confirm('把《' + w.name + '》从想看清单删除？')) return;
+        try {
+          await db.collection('watchlist').doc(w.id).delete();
+          closeDetail();
+        } catch (err) { alert('删除失败：' + err.message); }
+        return;
+      }
+    }
+    if (ctx.type === 'sequel') {
+      if (act === 'wl') { await toggleWatchlistByName(ctx.entry.sequelName, ctx.entry); renderDetail(); return; }
+      if (act === 'done') { await sequelWatched(ctx.mid); closeDetail(); return; }
+    }
+    if (ctx.type === 'season') {
+      if (act === 'wl') { await toggleWatchlistByName(ctx.item.name, ctx.item); renderDetail(); return; }
+      if (act === 'done') { await seasonWatched(ctx.item.name); closeDetail(); return; }
+    }
+    if (ctx.type === 'media') {
+      const m = mediaItems.find((x) => x.id === ctx.id);
+      if (!m) { closeDetail(); return; }
+      if (act === 'edit') { openMediaDialog(m.id); return; }
+      if (act === 'fav') { await toggleMediaFavorite(m.id); renderDetail(); return; }
+    }
+  }
+
+  function openDetail(ctx) {
+    detailCtx = ctx;
+    renderDetail();
+    if (!detailCtx) return;   // 渲染时发现对象已不存在，renderDetail 已自行关闭
+    els.detailOverlay.classList.remove('hidden');
+    if (typeof history !== 'undefined' && history.pushState) {
+      try {
+        history.pushState(Object.assign(navSnapshot(), { detail: 1 }), '');
+        detailPushed = true;
+      } catch (e) { detailPushed = false; }
+    }
+  }
+  function openRecordDetail(id) {
+    if (records.some((r) => r.id === id)) openDetail({ type: 'record', id: id });
+  }
+  function openWatchlistDetail(id) {
+    if (watchlist.some((w) => w.id === id)) openDetail({ type: 'watchlist', id: id });
+  }
+  function openMediaDetail(id) {
+    if (mediaItems.some((m) => m.id === id)) openDetail({ type: 'media', id: id });
+  }
+  function openSequelDetail(mid) {
+    const e = seqEntryByMark[mid];
+    if (e) openDetail({ type: 'sequel', mid: mid, entry: e });
+  }
+  function openSeasonDetail(name) {
+    const s = currentSeason();
+    const it = s ? s.items.find((x) => x.name === name) : null;
+    if (!it) return;
+    // 已看过的条目：详情展示匹配到的那条记录（含它的看完时间），不是导视的裸数据
+    const matched = findSeasonMatchRecord(it);
+    if (matched) { openDetail({ type: 'record', id: matched.id }); return; }
+    openDetail({ type: 'season', item: it });
+  }
+  function closeDetail() {
+    if (!detailCtx) { els.detailOverlay.classList.add('hidden'); return; }
+    detailCtx = null;
+    els.detailOverlay.classList.add('hidden');
+    if (detailPushed) {
+      detailPushed = false;
+      detailPopSuppressed = true;
+      try { history.back(); } catch (e) { detailPopSuppressed = false; }
+    }
+  }
+  // 后退关面板（popstate 里调用）：历史指针已经退回，只需隐藏面板并把记账对齐当前视图
+  function closeDetailFromHistory() {
+    detailCtx = null;
+    detailPushed = false;
+    els.detailOverlay.classList.add('hidden');
+    lastNavJSON = JSON.stringify(navSnapshot());
+  }
+  els.detailClose.addEventListener('click', closeDetail);
+  els.detailBackdrop.addEventListener('click', closeDetail);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && detailCtx && !els.dialog.open && !els.mediaDialog.open) closeDetail();
   });
 
   // ---------- 收藏 ----------
@@ -1433,6 +1821,7 @@
     els.fTags.value = r && r.tags ? r.tags.join('，') : '';
     renderTagPresets();
     els.fNote.value = r ? (r.note || '') : '';
+    els.fSummary.value = r ? (r.summary || '') : '';
     els.fCover.value = r ? (r.coverUrl || '') : '';
     els.fRelease.value = r && r.releaseDate ? r.releaseDate : '';
     els.btnDelete.classList.toggle('hidden', !r);
@@ -1443,6 +1832,10 @@
   // 弹窗以任何方式关掉（Esc 等）而没保存成功时，清掉「看完了」待移除标记，
   // 避免下一次无关的新增把想看条目误删（保存成功路径里会先一步把标记消费掉）。
   els.dialog.addEventListener('close', () => { pendingWatchlistId = null; });
+  // 从详情里点「编辑」打开的弹窗关掉后，把详情内容刷新成最新数据（删掉则自动关）
+  els.dialog.addEventListener('close', () => {
+    if (detailCtx && detailCtx.type === 'record') renderDetail();
+  });
 
   function formData() {
     const eps = els.fEpisodes.value === '' ? null : parseInt(els.fEpisodes.value, 10);
@@ -1466,6 +1859,7 @@
       rating: rating,
       tags: parseTags(els.fTags.value),
       note: els.fNote.value.trim(),
+      summary: els.fSummary.value.trim(),
       coverUrl: els.fCover.value.trim() || null,
       releaseDate: els.fRelease.value || null
     };
@@ -1486,11 +1880,14 @@
       } else {
         await db.collection('records').add(data);
         // 从想看清单「看完了」进来的：新记录保存成功后，把那条想看条目自动移除
+        let fromWlId = null;
         if (pendingWatchlistId) {
-          const wlId = pendingWatchlistId;
+          fromWlId = pendingWatchlistId;
           pendingWatchlistId = null;
-          try { await db.collection('watchlist').doc(wlId).delete(); } catch (e) { /* 移除失败不影响保存结果 */ }
+          try { await db.collection('watchlist').doc(fromWlId).delete(); } catch (e) { /* 移除失败不影响保存结果 */ }
         }
+        // 全局同步：手动新增的番若在想看清单里有匹配条目，一并移除（那条已在上面处理则跳过）
+        await syncWatchlistOnRecordCreate(data.name, fromWlId);
       }
       els.dialog.close();
     } catch (err) {
@@ -1526,7 +1923,8 @@
           favorite: !!r.favorite, unfinished: !!r.unfinished, series: r.series || '',
           rating: r.rating != null ? r.rating : null,
           tags: Array.isArray(r.tags) ? r.tags : [],
-          note: r.note || '', coverUrl: r.coverUrl || null, releaseDate: r.releaseDate || null
+          note: r.note || '', summary: r.summary || '',
+          coverUrl: r.coverUrl || null, releaseDate: r.releaseDate || null
         });
       });
       await batch.commit();
@@ -1582,6 +1980,8 @@
       if (Array.isArray(e.tags) && e.tags.length && !(Array.isArray(r.tags) && r.tags.length)) {
         updates.tags = e.tags.slice();
       }
+      // 简介同样只填空：记录简介为空、补全条目带了简介时才填
+      if (e.summary && !(r.summary && String(r.summary).trim())) updates.summary = e.summary;
       if (Object.keys(updates).length) {
         batch.update(db.collection('records').doc(r.id), updates);
         updated++;
@@ -1732,7 +2132,8 @@
   els.btnExportHome.addEventListener('click', doExport);
 
   // ---------- 想看清单（watchlist 集合） ----------
-  // 结构：{name, note, createdAt}。所有人可读（规则 allow read），
+  // 结构：{name, note, coverUrl, releaseDate, summary, createdAt}——封面 / 首播 /
+  // 简介只在从导视或续集条目加入时带上，手动输入的条目没有。所有人可读（规则 allow read），
   // 只有主人能新增 / 删除 / 点「看完了」。集合或规则还没上线时，
   // 监听会报错 → 标记不可用并显示空清单，绝不弄坏其他功能。
   function sortWatchlist() {
@@ -1745,6 +2146,66 @@
       return 0;
     };
     watchlist.sort((a, b) => tsVal(b) - tsVal(a));   // 新加的在前
+  }
+
+  // 想看匹配（导视 / 续集的「想看」开关状态、以及记录新增后的自动同步共用一套规则）：
+  // 完整标题归一后相同 → 命中；或者想看条目的标题本身是「裸标题」（没有季度 / 部分后缀，
+  // 归一基底与归一全名相同）且它的基底与目标标题的基底相同 → 也算命中
+  // （想看里记了总称《某番》，后来把《某番 第二季》记成看过，就算这份想看达成了）。
+  // 完整命中优先于基底命中；excludeId 跳过指定条目（「看完了」流程自己处理的那条）。
+  function findWatchlistMatch(name, excludeId) {
+    const full = fullKeyOf(name);
+    if (!full) return null;
+    const base = baseLooseKeyOf(name);
+    let baseHit = null;
+    for (let i = 0; i < watchlist.length; i++) {
+      const w = watchlist[i];
+      if (!w || w.id === excludeId) continue;
+      if (fullKeyOf(w.name) === full) return w;
+      if (!baseHit && baseLooseKeyOf(w.name) === fullKeyOf(w.name) &&
+          baseLooseKeyOf(w.name) === base) {
+        baseHit = w;
+      }
+    }
+    return baseHit;
+  }
+
+  // 想看开关（导视与续集待看共用）：不在清单里 → 加入（带上封面 / 首播日期）；
+  // 已在清单里 → 点一下移出。仅主人可用；写完顺手刷新导视与续集两页的开关状态。
+  async function toggleWatchlistByName(name, extra) {
+    if (!canEdit()) { showNotice('🔒 只读浏览模式下不能修改想看清单（只有主人账号可以编辑）。'); return; }
+    if (!db || !name) return;
+    const hit = findWatchlistMatch(name);
+    try {
+      if (hit) {
+        await db.collection('watchlist').doc(hit.id).delete();
+        showNotice('已把《' + name + '》移出想看清单。');
+      } else {
+        await db.collection('watchlist').add({
+          name: name,
+          note: '',
+          coverUrl: (extra && extra.coverUrl) || null,
+          releaseDate: (extra && extra.releaseDate) || null,
+          summary: (extra && extra.summary) || '',
+          createdAt: visitTimestamp()
+        });
+        showNotice('✅ 已把《' + name + '》加入想看清单。');
+      }
+    } catch (err) {
+      alert('操作想看清单失败：' + err.message);
+    }
+    renderSequels();
+    renderSeasons();
+  }
+
+  // 记录新增后的想看同步：无论从哪个入口记了一部（手动新增 / 续集导入 / 导视导入 /
+  // 想看页「看完了」），想看清单里有匹配条目就静默移除——看完的番不该还躺在想看里。
+  // 仅主人会走到写入；同步失败不影响记录本身的保存结果。
+  async function syncWatchlistOnRecordCreate(name, excludeId) {
+    if (!canEdit() || !db) return;
+    const hit = findWatchlistMatch(name, excludeId);
+    if (!hit) return;
+    try { await db.collection('watchlist').doc(hit.id).delete(); } catch (e) { /* 同步失败就留着那条想看 */ }
   }
 
   function renderWatchlist() {
@@ -1763,8 +2224,10 @@
         '<button class="btn btn-primary" data-wl-done="' + esc(w.id) + '">看完了</button>' +
         '<button class="btn btn-danger" data-wl-del="' + esc(w.id) + '">删除</button></span>' :
         (dateText ? '<span class="wl-side"><span class="wl-date">' + esc(dateText) + ' 加入</span></span>' : '');
-      return '<div class="wl-row"><div class="wl-main"><div class="wl-name">' + esc(w.name) + '</div>' +
-        (w.note ? '<div class="wl-note">' + esc(w.note) + '</div>' : '') + '</div>' + actions + '</div>';
+      return '<div class="wl-row" data-wl-open="' + esc(w.id) + '"><div class="wl-main">' +
+        '<div class="wl-name">' + esc(w.name) + '</div>' +
+        (w.note ? '<div class="wl-note">' + esc(w.note) + '</div>' : '') +
+        summaryHTML(w.summary) + '</div>' + actions + '</div>';
     }).join('');
     els.wlList.querySelectorAll('[data-wl-del]').forEach((btn) => {
       btn.addEventListener('click', () => deleteWatchlistItem(btn.getAttribute('data-wl-del')));
@@ -1772,6 +2235,8 @@
     els.wlList.querySelectorAll('[data-wl-done]').forEach((btn) => {
       btn.addEventListener('click', () => watchlistDone(btn.getAttribute('data-wl-done')));
     });
+    bindSummaryToggles(els.wlList);
+    bindCardDetailClicks(els.wlList, 'data-wl-open', openWatchlistDetail);
   }
 
   async function addWatchlistItem() {
@@ -1828,6 +2293,9 @@
         watchlist = snap.docs.map((d) => Object.assign({ id: d.id }, d.data()));
         sortWatchlist();
         renderWatchlist();
+        renderSequels();   // 续集卡上的「想看」开关状态跟着清单走
+        renderSeasons();   // 导视卡同理
+        if (detailCtx) renderDetail();   // 详情开着时跟着刷新（条目被删则自动关）
       }, () => {
         wlAvailable = false;
         watchlist = [];
@@ -1884,10 +2352,13 @@
       'onerror="this.parentNode.style.display=\'none\'"></div>' : '';
     const actions = canEdit() ?
       '<div class="seq-actions">' +
+      '<button class="btn btn-ghost" data-seq-wl="' + mid + '">' +
+      (findWatchlistMatch(e.sequelName) ? '✓ 已在想看' : '＋ 想看') + '</button>' +
       '<button class="btn btn-primary" data-seq-done="' + mid + '">✓ 看过了</button>' +
       '<button class="btn btn-danger" data-seq-dismiss="' + mid + '">删除</button></div>' : '';
-    return '<article class="card">' + cover + '<div class="card-title">' + esc(e.sequelName) + '</div>' +
-      '<div class="card-meta">' + meta.join('') + '</div>' + actions + '</article>';
+    return '<article class="card" data-seq-open="' + mid + '">' + cover +
+      '<div class="card-title">' + esc(e.sequelName) + '</div>' +
+      '<div class="card-meta">' + meta.join('') + '</div>' + summaryHTML(e.summary) + actions + '</article>';
   }
 
   function renderSequels() {
@@ -1921,9 +2392,17 @@
     els.seqGroups.querySelectorAll('[data-seq-done]').forEach((btn) => {
       btn.addEventListener('click', () => sequelWatched(btn.getAttribute('data-seq-done')));
     });
+    els.seqGroups.querySelectorAll('[data-seq-wl]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const entry = seqEntryByMark[btn.getAttribute('data-seq-wl')];
+        if (entry) toggleWatchlistByName(entry.sequelName, entry);
+      });
+    });
     els.seqGroups.querySelectorAll('[data-seq-dismiss]').forEach((btn) => {
       btn.addEventListener('click', () => sequelDismiss(btn.getAttribute('data-seq-dismiss')));
     });
+    bindSummaryToggles(els.seqGroups);
+    bindCardDetailClicks(els.seqGroups, 'data-seq-open', openSequelDetail);
   }
 
   // 「✓ 看过了」：按今天导入全部目录（看完日期 = 今天，时期由今天推导——
@@ -1955,10 +2434,13 @@
         rating: null,
         tags: [],
         note: '',
+        summary: e.summary || '',
         coverUrl: e.coverUrl || null,
         releaseDate: e.releaseDate || null
       });
       await db.collection('sequel_marks').doc(mid).set({ action: 'watched', ts: visitTimestamp() });
+      // 想看同步：这部续集若在想看清单里，记成看过后自动移除
+      await syncWatchlistOnRecordCreate(e.sequelName);
       showNotice('✅ 已把《' + e.sequelName + '》记入全部目录（看完日期 ' + today + '）。');
     } catch (err) {
       alert('导入失败：' + err.message);
@@ -2014,15 +2496,20 @@
       seasonsData[seasonsData.length - 1] || null;
   }
 
-  // 导视判「已看过」：精确同名之外，再用基底宽松键比对——条目基底与任一记录的
-  // 片名基底、或任一记录的系列名基底相同就算看过。导视名（Bangumi）与日志名常只差
-  // 标点 / 空格 / 季度写法，只对精确名会漏判，漏判的条目还留着导入按钮，一点就重复记一份。
-  function seasonItemWatched(it) {
-    if (records.some((r) => r.name === it.name)) return true;
+  // 导视条目匹配到的记录：精确同名优先；否则用基底宽松键比对——条目基底与任一
+  // 记录的片名基底、或任一记录的系列名基底相同就算匹配到。导视名（Bangumi）与
+  // 日志名常只差标点 / 空格 / 季度写法，只对精确名会漏判，漏判的条目还留着导入
+  // 按钮，一点就重复记一份。「已看过」徽标与详情面板共用这一个匹配函数。
+  function findSeasonMatchRecord(it) {
+    const exact = records.find((r) => r.name === it.name);
+    if (exact) return exact;
     const key = baseLooseKeyOf(it.name);
-    if (!key) return false;
-    return records.some((r) => baseLooseKeyOf(r.name) === key ||
-      (!!r.series && baseLooseKeyOf(r.series) === key));
+    if (!key) return null;
+    return records.find((r) => baseLooseKeyOf(r.name) === key ||
+      (!!r.series && baseLooseKeyOf(r.series) === key)) || null;
+  }
+  function seasonItemWatched(it) {
+    return !!findSeasonMatchRecord(it);
   }
 
   function seasonCardHTML(it, watched) {
@@ -2032,15 +2519,25 @@
     const cover = it.coverUrl ?
       '<div class="card-cover"><img src="' + esc(it.coverUrl) + '" alt="" loading="lazy" ' +
       'onerror="this.parentNode.style.display=\'none\'"></div>' : '';
+    // 导视标签：与记录卡同一套 .tag-chip 样式，纯展示（点了不筛选，用 span 不用 button）
+    const tags = (it.tags && it.tags.length) ?
+      '<div class="card-tags">' + it.tags.map((t) =>
+        '<span class="tag-chip static">' + esc(t) + '</span>').join('') + '</div>' : '';
     let foot = '';
     if (watched) {
       foot = '<div class="seq-actions"><span class="tag watched-badge">✓ 已看过</span></div>';
     } else if (canEdit()) {
+      // 未看过才给动作：✓ 看过了导入；＋ 想看是开关——已在想看清单里时显示
+      // 「✓ 已在想看」，再点一下移出清单。已看过的条目不给想看开关（看过了就不用想看）。
+      const inWl = !!findWatchlistMatch(it.name);
       foot = '<div class="seq-actions">' +
+        '<button class="btn btn-ghost" data-season-wl="' + esc(it.name) + '">' +
+        (inWl ? '✓ 已在想看' : '＋ 想看') + '</button>' +
         '<button class="btn btn-primary" data-season-done="' + esc(it.name) + '">✓ 看过了</button></div>';
     }
-    return '<article class="card">' + cover + '<div class="card-title">' + esc(it.name) + '</div>' +
-      '<div class="card-meta">' + meta.join('') + '</div>' + foot + '</article>';
+    return '<article class="card" data-season-open="' + esc(it.name) + '">' + cover +
+      '<div class="card-title">' + esc(it.name) + '</div>' +
+      '<div class="card-meta">' + meta.join('') + '</div>' + tags + summaryHTML(it.summary) + foot + '</article>';
   }
 
   function renderSeasons() {
@@ -2057,6 +2554,15 @@
     els.seasonCards.querySelectorAll('[data-season-done]').forEach((btn) => {
       btn.addEventListener('click', () => seasonWatched(btn.getAttribute('data-season-done')));
     });
+    els.seasonCards.querySelectorAll('[data-season-wl]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const s = currentSeason();
+        const item = s ? s.items.find((x) => x.name === btn.getAttribute('data-season-wl')) : null;
+        if (item) toggleWatchlistByName(item.name, item);
+      });
+    });
+    bindSummaryToggles(els.seasonCards);
+    bindCardDetailClicks(els.seasonCards, 'data-season-open', openSeasonDetail);
   }
   els.seasonPills.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-season]');
@@ -2090,9 +2596,12 @@
         rating: null,
         tags: [],
         note: '',
+        summary: it.summary || '',
         coverUrl: it.coverUrl || null,
         releaseDate: it.releaseDate || null
       });
+      // 想看同步：从导视记成看过的番，若在想看清单里就自动移除
+      await syncWatchlistOnRecordCreate(it.name);
       showNotice('✅ 已把《' + it.name + '》记入全部目录（看完日期 ' + today + '）。');
     } catch (err) {
       alert('导入失败：' + err.message);
@@ -2108,6 +2617,7 @@
     else m.rating = Number(m.rating);
     m.favorite = !!m.favorite;
     if (typeof m.series !== 'string') m.series = '';
+    if (typeof m.summary !== 'string') m.summary = '';
     if (m.count != null) {
       m.count = Number(m.count);
       if (isNaN(m.count)) m.count = null;
@@ -2158,11 +2668,15 @@
       '<div class="card-rating">★ ' + Number(m.rating).toFixed(1) + '</div>' : '';
     const series = (m.series && String(m.series).trim()) ?
       '<div class="card-release">🗂 系列：' + esc(m.series) + '</div>' : '';
-    return '<article class="card">' + cover + '<div class="card-title">' + esc(m.name) + '</div>' +
-      '<div class="card-meta">' + meta.join('') + '</div>' + rating + note + release + series + actions + '</article>';
+    return '<article class="card" data-media-open="' + esc(m.id) + '">' + cover +
+      '<div class="card-title">' + esc(m.name) + '</div>' +
+      '<div class="card-meta">' + meta.join('') + '</div>' + rating + note + release + series +
+      summaryHTML(m.summary) + actions + '</article>';
   }
 
   function bindMediaCards(container) {
+    bindSummaryToggles(container);
+    bindCardDetailClicks(container, 'data-media-open', openMediaDetail);
     container.querySelectorAll('[data-medit]').forEach((btn) => {
       btn.addEventListener('click', () => openMediaDialog(btn.getAttribute('data-medit')));
     });
@@ -2173,6 +2687,7 @@
       tile.addEventListener('click', () => {
         state.mediaSeriesName = tile.getAttribute('data-media-series-open');
         renderMedia();
+        pushNav();   // 媒体系列详情也算一次导航，后退能回到列表
       });
     });
   }
@@ -2216,7 +2731,7 @@
   }
   els.mediaSearch.addEventListener('input', () => { state.mediaQuery = els.mediaSearch.value; renderMedia(); });
   els.btnMediaAdd.addEventListener('click', () => openMediaDialog(null));
-  els.btnMediaSeriesBack.addEventListener('click', () => { state.mediaSeriesName = null; renderMedia(); });
+  els.btnMediaSeriesBack.addEventListener('click', () => { state.mediaSeriesName = null; renderMedia(); pushNav(); });
 
   async function toggleMediaFavorite(id) {
     if (!canEdit()) { showNotice('🔒 只读浏览模式下不能收藏（只有主人账号可以编辑）。'); return; }
@@ -2269,11 +2784,16 @@
     els.mSeries.value = m ? (m.series || '') : '';
     refreshMediaSeriesSuggestions(kindKey);
     els.mNote.value = m ? (m.note || '') : '';
+    els.mSummary.value = m ? (m.summary || '') : '';
     els.mCover.value = m ? (m.coverUrl || '') : '';
     els.btnMediaDelete.classList.toggle('hidden', !m);
     els.mediaDialog.showModal();
   }
   els.btnMediaCancel.addEventListener('click', () => els.mediaDialog.close());
+  // 从媒体详情里点「编辑」打开的弹窗关掉后，刷新详情内容（删掉则自动关）
+  els.mediaDialog.addEventListener('close', () => {
+    if (detailCtx && detailCtx.type === 'media') renderDetail();
+  });
 
   function mediaFormData() {
     const existing = editingMediaId ? mediaItems.find((x) => x.id === editingMediaId) : null;
@@ -2296,6 +2816,7 @@
       count: count,
       rating: rating,
       note: els.mNote.value.trim(),
+      summary: els.mSummary.value.trim(),
       favorite: els.mFavorite.checked,
       series: els.mSeries.value.trim()
     };
@@ -2344,6 +2865,7 @@
         mediaAvailable = true;
         mediaItems = snap.docs.map((d) => normalizeMediaItem(Object.assign({ id: d.id }, d.data())));
         renderMedia();
+        if (detailCtx) renderDetail();   // 详情开着时跟着刷新（条目被删则自动关）
         maybeAutoMediaEnrich();   // 条目到位后，若媒体补全数据已取到则自动补全一次（仅主人）
       }, () => {
         mediaAvailable = false;
@@ -2360,7 +2882,7 @@
 
   // ---------- 媒体补全数据（media-enrich.json） ----------
   // 与番剧 enrich 同一套语义：按 (kind, name) 匹配，只填条目里还空着的
-  // 封面 / 发布日期 / 计数。主人登录后自动跑一次；文件不存在就什么都不做。
+  // 封面 / 发布日期 / 计数 / 简介。主人登录后自动跑一次；文件不存在就什么都不做。
   async function probeMediaEnrich() {
     if (isPlaceholder) return;
     try {
@@ -2383,6 +2905,8 @@
       if (e.coverUrl && !m.coverUrl) updates.coverUrl = e.coverUrl;
       if (e.releaseDate && !m.releaseDate) updates.releaseDate = e.releaseDate;
       if (e.count != null && m.count == null) updates.count = e.count;
+      // 简介同样只填空：条目简介为空、补全条目带了简介时才填
+      if (e.summary && !(m.summary && String(m.summary).trim())) updates.summary = e.summary;
       if (Object.keys(updates).length) {
         batch.update(db.collection('media_items').doc(m.id), updates);
         updated++;
@@ -2397,7 +2921,7 @@
     mediaEnrichAutoDone = true;
     applyMediaEnrichData().then((updated) => {
       if (updated > 0) {
-        showNotice('✅ 已自动补全 ' + updated + ' 条媒体条目（只填补了原本为空的封面 / 日期 / 卷数·话数）。');
+        showNotice('✅ 已自动补全 ' + updated + ' 条媒体条目（只填补了原本为空的封面 / 日期 / 卷数·话数 / 简介）。');
       }
     }).catch(() => { /* 自动补全失败就静默 */ });
   }
@@ -2716,6 +3240,7 @@
     else r.rating = Number(r.rating);
     if (!Array.isArray(r.tags)) r.tags = [];
     if (typeof r.series !== 'string') r.series = '';
+    if (typeof r.summary !== 'string') r.summary = '';
     // 观看次数：老记录没有 watchNo 时由 rewatch 推导；有值时反过来同步 rewatch，
     // 保证筛选 / 统计 / 徽标三处看到的口径一致。
     if (r.watchNo == null || isNaN(Number(r.watchNo))) {
@@ -2742,6 +3267,7 @@
     updateUnfTab();
     if (state.view === 'stats') renderStats();
     if (state.view === 'series') renderSeriesDetail();
+    if (detailCtx) renderDetail();   // 记录快照刷新时，打开着的详情跟着更新
   }
 
   // 静态数据（续集清单 / 新番导视）与登录状态无关，两种模式都取一次

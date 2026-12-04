@@ -328,6 +328,15 @@
 
 <footer class="app-footer">番剧录 · 个人小应用</footer>
 
+<!-- 详情面板：点任意卡片打开的全屏 sheet（不是新页面），内容由 app.js 渲染 -->
+<div id="detail-overlay" class="detail-overlay hidden">
+  <div id="detail-backdrop" class="detail-backdrop"></div>
+  <div class="detail-sheet" role="dialog" aria-modal="true" aria-label="详情">
+    <button id="detail-close" class="detail-close" type="button" aria-label="关闭详情">✕</button>
+    <div id="detail-body" class="detail-body"></div>
+  </div>
+</div>
+
 <!-- 新增 / 编辑 -->
 <dialog id="record-dialog">
   <form id="record-form" method="dialog">
@@ -348,6 +357,7 @@
     <label>标签<input id="f-tags" type="text" maxlength="200" placeholder="用逗号分隔，如：异世界，治愈"></label>
     <div id="tag-presets" class="tag-presets"></div>
     <label>备注<input id="f-note" type="text" maxlength="200" placeholder="可留空"></label>
+    <label>简介<textarea id="f-summary" rows="4" maxlength="2000" placeholder="可留空，作品简介"></textarea></label>
     <label>封面链接<input id="f-cover" type="text" placeholder="可留空，填图片网址"></label>
     <div class="dialog-actions">
       <button type="button" id="btn-delete" class="btn btn-danger hidden">删除</button>
@@ -370,6 +380,7 @@
     <label>我的评分<input id="m-rating" type="number" min="1" max="10" step="0.1" placeholder="1 ~ 10，可留空，如 9.0"></label>
     <label>系列<input id="m-series" type="text" maxlength="60" list="media-series-suggestions" placeholder="可留空"><datalist id="media-series-suggestions"></datalist></label>
     <label>备注<input id="m-note" type="text" maxlength="200" placeholder="可留空"></label>
+    <label>简介<textarea id="m-summary" rows="4" maxlength="2000" placeholder="可留空，作品简介"></textarea></label>
     <label>封面链接<input id="m-cover" type="text" placeholder="可留空，填图片网址"></label>
     <div class="dialog-actions">
       <button type="button" id="btn-media-delete" class="btn btn-danger hidden">删除</button>
