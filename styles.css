@@ -267,9 +267,20 @@ main { flex: 1; width: 100%; max-width: 1024px; margin: 0 auto; padding: 16px; }
 .random-hint { color: var(--muted); font-size: 13px; margin: 10px 0 0; }
 
 /* ---------- 全部目录筛选折叠 ---------- */
-.filters-bar { display: flex; justify-content: flex-end; margin-top: 10px; }
+.filters-bar { display: flex; justify-content: flex-end; margin-top: 10px; gap: 8px; }
 .filters-toggle { padding: 6px 14px; font-size: 13px; }
 #filters-body .chips:first-child { margin-top: 8px; }
+
+/* ---------- 简洁列表（只留片名 + 日期） ---------- */
+#btn-compact.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.cards.compact-list { display: flex; flex-direction: column; gap: 6px; }
+.compact-row {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+  background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+  padding: 10px 14px; box-shadow: var(--shadow); cursor: pointer;
+}
+.compact-name { font-weight: 600; }
+.compact-date { color: var(--muted); font-size: 13px; white-space: nowrap; }
 
 /* ---------- 主页统计行：手机上 2×2 网格 ---------- */
 @media (max-width: 640px) {
