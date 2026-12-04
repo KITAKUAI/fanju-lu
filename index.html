@@ -26,6 +26,7 @@
   <div class="header-inner">
     <div class="brand" id="brand-home" title="回到主页"><img class="brand-icon-img" src="icon-192.png" alt=""><h1>番剧录</h1><span class="brand-spark">✦</span></div>
     <div class="auth-area">
+      <button id="btn-nav-toggle" class="btn btn-ghost btn-nav-toggle hidden" title="展开 / 收起顶部导航" aria-expanded="true">☰ 收起</button>
       <button id="btn-theme" class="btn btn-ghost btn-theme" title="切换深色 / 浅色模式">🌙</button>
       <span id="readonly-badge" class="readonly-badge hidden">只读浏览</span>
       <span id="user-info" class="user-info hidden"></span>
@@ -33,7 +34,7 @@
       <button id="btn-logout" class="btn btn-ghost hidden">退出</button>
     </div>
   </div>
-  <nav class="tabs">
+  <nav class="tabs" id="tabs-nav">
     <button id="tab-home" class="tab active"><img class="tab-icon" src="nav-home.png" alt=""><span class="tab-label">主页</span></button>
     <button id="tab-catalogue" class="tab"><img class="tab-icon" src="nav-catalogue.png" alt=""><span class="tab-label">全部目录</span></button>
     <button id="tab-favorites" class="tab"><img class="tab-icon" src="nav-fav.png" alt=""><span class="tab-label">收藏<span id="fav-tab-count"></span></span></button>
@@ -66,12 +67,6 @@
     <div class="home-hero">
       <h2 class="home-title">番剧录</h2>
       <p class="home-sub">看完的每一部，都记在这里了。今日も頑張ろうね！</p>
-      <div class="home-stats" id="home-stats">
-        <div class="home-chip"><span class="home-chip-num" id="home-stat-records">–</span><span class="home-chip-label">总记录</span></div>
-        <div class="home-chip"><span class="home-chip-num" id="home-stat-titles">–</span><span class="home-chip-label">不同作品</span></div>
-        <div class="home-chip"><span class="home-chip-num" id="home-stat-episodes">–</span><span class="home-chip-label">总集数</span></div>
-        <div class="home-chip"><span class="home-chip-num" id="home-stat-rewatch">–</span><span class="home-chip-label">二刷</span></div>
-      </div>
       <div class="home-actions">
         <button id="btn-go-catalogue" class="btn btn-primary btn-large">📚 进入全部目录</button>
         <button id="btn-go-stats" class="btn btn-ghost btn-large">📊 查看统计</button>

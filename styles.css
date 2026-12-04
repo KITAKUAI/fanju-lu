@@ -273,6 +273,7 @@ main { flex: 1; width: 100%; max-width: 1024px; margin: 0 auto; padding: 16px; }
 
 /* ---------- 简洁列表（只留片名 + 日期） ---------- */
 #btn-compact.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-nav-toggle { padding: 6px 12px; font-size: 13px; white-space: nowrap; }
 .cards.compact-list { display: flex; flex-direction: column; gap: 6px; }
 .compact-row {
   display: flex; justify-content: space-between; align-items: baseline; gap: 12px;

@@ -365,7 +365,8 @@
     btnViewList: $('btn-view-list'), btnViewWall: $('btn-view-wall'), btnViewSeries: $('btn-view-series'),
     tagFilters: $('tag-filters'), wall: $('wall'),
     homeAnniversaries: $('home-anniversaries'),
-    homeStats: $('home-stats'), randomHint: $('random-hint'),
+    tabsNav: $('tabs-nav'), btnNavToggle: $('btn-nav-toggle'),
+    randomHint: $('random-hint'),
     btnRandom: $('btn-random'), randomResult: $('random-result'),
     btnFiltersToggle: $('btn-filters-toggle'), filtersBody: $('filters-body'),
     btnCompact: $('btn-compact'),
@@ -518,6 +519,7 @@
     els.viewMedia.classList.toggle('hidden', !browse || view !== 'media');
     // 访客记录视图双保险：不是主人本人就绝不显示（标签隐藏之外，视图本身再验一次）
     els.viewVisits.classList.toggle('hidden', !(browse && view === 'visits' && isOwner()));
+    applyNavVisibility();
     if (browse && view === 'home') renderHome();
     if (browse && view === 'stats') renderStats();
     if (browse && view === 'favorites') renderFavorites();
@@ -1353,6 +1355,41 @@
     renderCatalogue();
   });
 
+  // ---------- 顶部导航：主页不显示，进了分区才出现；可随时收起 / 展开 ----------
+  // 用户定的规矩：登录后先落在主页，主页只有正中的跳转按钮，没有顶部导航；
+  // 点跳转进了任何分区，顶部导航才出现。导航出现后，页眉的「☰」开关可以
+  // 随时把它收起 / 展开，选择记在 localStorage 里。主页（及未选登录方式的
+  // 登录卡）上开关本身也不显示。
+  const NAV_COLLAPSED_KEY = 'fanju-nav-collapsed';
+  let navCollapsed = false;
+  try {
+    if (window.localStorage && window.localStorage.getItem(NAV_COLLAPSED_KEY) === '1') {
+      navCollapsed = true;
+    }
+  } catch (e) { /* localStorage 不可用时默认展开 */ }
+  function applyNavVisibility() {
+    if (!els.tabsNav) return;
+    const onHome = !canBrowse() || state.view === 'home';
+    const show = !onHome && !navCollapsed;
+    els.tabsNav.classList.toggle('hidden', !show);
+    if (els.btnNavToggle) {
+      els.btnNavToggle.classList.toggle('hidden', onHome);
+      els.btnNavToggle.textContent = navCollapsed ? '☰ 展开' : '☰ 收起';
+      els.btnNavToggle.setAttribute('aria-expanded', show ? 'true' : 'false');
+    }
+  }
+  if (els.btnNavToggle) {
+    els.btnNavToggle.addEventListener('click', () => {
+      navCollapsed = !navCollapsed;
+      try {
+        if (window.localStorage) {
+          window.localStorage.setItem(NAV_COLLAPSED_KEY, navCollapsed ? '1' : '0');
+        }
+      } catch (e) { /* 存不下就只在本次会话内生效 */ }
+      applyNavVisibility();
+    });
+  }
+
   // ---------- 全部目录筛选折叠 ----------
   // 时期 chips + 标签筛选行可以整段折叠 / 展开（小屏上少占地方）。状态记在
   // localStorage 里：有记下的选择就用它；第一次打开时宽屏默认展开、
@@ -1388,16 +1425,11 @@
   // ---------- 主页 ----------
   // 主页统计 chips 与统计页同源（computeStats）；记录还没加载时显示 0，不报错。
   function renderHome() {
-    const s = computeStats(records);
-    $('home-stat-records').textContent = s.records;
-    $('home-stat-titles').textContent = s.titles;
-    $('home-stat-episodes').textContent = s.episodes;
-    $('home-stat-rewatch').textContent = s.rewatches;
-    // 未以 Google 账号登录时（游客模式 / 还没选登录方式）：主页顶部统计行
-    // 整行隐藏，随机重温也不可用（按钮禁用 + 提示，顺带清掉可能残留的抽选结果）。
+    // 主页不放统计数字（用户要求，主页只留正中的跳转与随机重温）。
+    // 未以 Google 账号登录时（游客模式 / 还没选登录方式）：随机重温不可用
+    // （按钮禁用 + 提示，顺带清掉可能残留的抽选结果）。
     // 登录了任何 Google 账号（主人或普通账号）都不受此限制。
     const signed = isSignedIn();
-    if (els.homeStats) els.homeStats.classList.toggle('hidden', !signed);
     els.btnRandom.disabled = !signed;
     if (els.randomHint) els.randomHint.classList.toggle('hidden', signed);
     if (!signed) els.randomResult.innerHTML = '';
