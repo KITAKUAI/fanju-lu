@@ -231,6 +231,7 @@
     mediaQuery: '',           // 媒体视图的搜索词
     mediaSeriesName: null,    // 媒体视图里打开的系列名（null = 看全部）
     seasonId: null,           // 新番导视当前选中的季度 id（数据到位后默认最新一季）
+    guideTag: null,           // 新番导视当前按标签筛选（null = 不按标签筛）
     seriesName: null          // 系列详情视图当前打开的系列名
   };
   // 全部目录展示方式记在 localStorage 里，下次打开保持上次的选择
@@ -342,6 +343,7 @@
     unfCountText: $('unf-count-text'), unfCards: $('unf-cards'), unfEmpty: $('unf-empty'),
     seqCountText: $('seq-count-text'), seqGroups: $('seq-groups'), seqEmpty: $('seq-empty'),
     seasonPills: $('season-pills'), seasonCountText: $('season-count-text'),
+    seasonTagFilters: $('season-tag-filters'),
     seasonCards: $('season-cards'), seasonEmpty: $('season-empty'),
     btnSeriesBack: $('btn-series-back'), seriesTitle: $('series-title'),
     seriesCountText: $('series-count-text'), seriesCards: $('series-cards'),
@@ -2226,6 +2228,71 @@
     }).catch(() => { /* 自动改名失败就静默 */ });
   }
 
+  // ---------- 批量补录（imports.json） ----------
+  // 部署时若同目录存在 imports.json（条目 {name, watchedName, episodes, releaseDate,
+  // coverUrl, summary, series, tags, status, date}），主人登录后自动跑一次：
+  // 清单里还没有同名记录的条目，逐条建为正式记录（时期 / 看完日期按条目自带
+  // 值——本批是「2019~2023 + 不填日期」的早期续作补录），并给对应的续集条目
+  // 写 watched 标记，让它们从「续集待看」里消失；顺带走一遍想看同步。
+  // 已有同名记录就跳过，天然幂等；非主人永远不会走到写入。
+  let importsData = null;
+  let importsAutoDone = false;   // 本次登录是否已自动补录过（每次重新登录重置）
+
+  async function probeImports() {
+    if (isPlaceholder) return;
+    try {
+      const resp = await fetch('./imports.json', { cache: 'no-store' });
+      if (!resp.ok) return;
+      const data = await resp.json();
+      importsData = Array.isArray(data) ? data : [];
+      maybeAutoImports();
+    } catch (e) { /* 没有补录文件就跳过 */ }
+  }
+
+  // 把 importsData 应用到云端；返回实际新建的记录数。
+  async function applyImportsData() {
+    const existing = new Set(records.map((r) => r.name));
+    const todo = (importsData || []).filter((e) => e && e.name && !existing.has(e.name));
+    let added = 0;
+    for (const e of todo) {
+      await db.collection('records').add({
+        name: e.name,
+        episodes: e.episodes != null ? e.episodes : null,
+        date: e.date || '',
+        status: e.status || '2019~2023',
+        rewatch: false,
+        watchNo: 1,
+        favorite: false,
+        unfinished: false,
+        series: e.series || '',
+        rating: null,
+        tags: Array.isArray(e.tags) ? e.tags : [],
+        note: '',
+        summary: e.summary || '',
+        coverUrl: e.coverUrl || null,
+        releaseDate: e.releaseDate || null
+      });
+      added++;
+      if (e.watchedName) {
+        await db.collection('sequel_marks').doc(sequelMarkId(e.watchedName, e.name))
+          .set({ action: 'watched', ts: visitTimestamp() });
+      }
+      await syncWatchlistOnRecordCreate(e.name);
+    }
+    return added;
+  }
+
+  // 主人登录后自动补录一次：imports.json 已取到、记录已加载、且本次登录还没跑过时触发。
+  function maybeAutoImports() {
+    if (importsAutoDone || !canEdit() || !db || !importsData || !records.length) return;
+    importsAutoDone = true;
+    applyImportsData().then((added) => {
+      if (added > 0) {
+        showNotice('✅ 已补录 ' + added + ' 部早期续作，归入各自系列（时期 2019~2023，未填看完日期）。');
+      }
+    }).catch(() => { /* 自动补录失败就静默，下次登录再试 */ });
+  }
+
   // ---------- 导出 Excel ----------
   // 按用户原始表格的格式导出当前 records：第一张「综合」放全部记录，
   // 其余每个时期一张工作表（按时期先后排序）。列为 名称 | 集数 | 看完时间 | 备注 | 评分 | 标签。
@@ -2687,6 +2754,26 @@
       '<div class="card-meta">' + meta.join('') + '</div>' + tags + summaryHTML(it.summary) + foot + '</article>';
   }
 
+  // 导视标签筛选行：当前季条目里出现过的标签（带计数），点一下按它筛选、
+  // 再点一下取消，与全部目录的标签筛选同一套交互。选中的标签在这一季
+  // 不存在时自动取消，免得筛出一个空列表还找不着原因。
+  function renderSeasonTagFilters(items) {
+    if (!els.seasonTagFilters) return;
+    const counts = {};
+    (items || []).forEach((it) => (it.tags || []).forEach((t) => {
+      counts[t] = (counts[t] || 0) + 1;
+    }));
+    if (state.guideTag && !counts[state.guideTag]) state.guideTag = null;
+    const tags = Object.keys(counts)
+      .map((t) => ({ tag: t, count: counts[t] }))
+      .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag, 'zh'));
+    els.seasonTagFilters.classList.toggle('hidden', !tags.length);
+    els.seasonTagFilters.innerHTML = tags.map((t) =>
+      '<button class="chip' + (state.guideTag === t.tag ? ' active' : '') + '" data-gtag="' + esc(t.tag) + '">' +
+      esc(t.tag) + '<span class="cnt">' + t.count + '</span></button>'
+    ).join('');
+  }
+
   function renderSeasons() {
     if (!els.seasonPills) return;
     els.seasonPills.innerHTML = seasonsData.map((s) =>
@@ -2694,8 +2781,18 @@
       '" data-season="' + esc(s.id) + '">' + esc(s.label) + '</button>'
     ).join('');
     const season = currentSeason();
-    const items = season ? season.items.slice().sort(byReleaseThenName((x) => x.name)) : [];
-    els.seasonCountText.textContent = season ? season.label + ' · 共 ' + items.length + ' 部' : '';
+    const allItems = season ? season.items.slice().sort(byReleaseThenName((x) => x.name)) : [];
+    renderSeasonTagFilters(allItems);
+    const items = state.guideTag
+      ? allItems.filter((it) => (it.tags || []).indexOf(state.guideTag) !== -1)
+      : allItems;
+    els.seasonCountText.textContent = season
+      ? season.label + ' · 共 ' + items.length + ' 部' +
+        (state.guideTag ? '（标签：' + state.guideTag + '）' : '')
+      : '';
+    els.seasonEmpty.textContent = state.guideTag
+      ? '这一季没有带「' + state.guideTag + '」标签的番。'
+      : '这一季还没有数据。';
     els.seasonEmpty.classList.toggle('hidden', items.length > 0);
     els.seasonCards.innerHTML = items.map((it) => seasonCardHTML(it, seasonItemWatched(it))).join('');
     els.seasonCards.querySelectorAll('[data-season-done]').forEach((btn) => {
@@ -2715,8 +2812,18 @@
     const btn = e.target.closest('[data-season]');
     if (!btn) return;
     state.seasonId = btn.getAttribute('data-season');
+    state.guideTag = null;   // 换一季时标签筛选不跟着带过去
     renderSeasons();
   });
+  if (els.seasonTagFilters) {
+    els.seasonTagFilters.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-gtag]');
+      if (!btn) return;
+      const t = btn.getAttribute('data-gtag');
+      state.guideTag = state.guideTag === t ? null : t;   // 再点一次同一个标签 = 取消筛选
+      renderSeasons();
+    });
+  }
 
   // 导视里的「✓ 看过了」：与续集导入同一套规则——看完日期 = 今天，
   // 时期由今天推导（跨年导入不进旧年份）；系列按基底自动匹配（见 suggestSeriesFor）。
@@ -3462,6 +3569,7 @@
       enrichAutoDone = false;       // 每次登录都允许自动补全跑一次
       mediaEnrichAutoDone = false;  // 媒体补全同理
       renamesAutoDone = false;      // 自动改名同理
+      importsAutoDone = false;      // 自动补录同理
     } else if (accessChoice === 'signed-in') {
       accessChoice = 'undecided';   // 刚退出登录 → 回到未选状态
     }
@@ -3486,6 +3594,7 @@
       probeEnrich();
       probeMediaEnrich();
       probeRenames();
+      probeImports();
       // 访客记录：若本次会话开始时还没登录、现在才登录，补一条「登录」记录；
       // 若打开应用时就已是登录状态，下面这条只会记「打开」。
       if (openVisitLogged && !signinVisitLogged) {
@@ -3499,6 +3608,7 @@
         renderAll();
         maybeAutoEnrich();   // 记录到位后，若 enrich 已取到则自动补全一次（仅主人）
         maybeAutoRenames();  // 改名同理：renames 已取到则按 Bangumi 官方名改名一次（仅主人）
+        maybeAutoImports();  // 补录同理：imports 已取到则把清单里缺的记录建好（仅主人）
       }, (err) => showNotice('读取云端数据失败：' + esc(err.message)));
       wlUnsubscribe = subscribeWatchlist();
       seqUnsubscribe = subscribeSequelMarks();
