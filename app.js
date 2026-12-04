@@ -1345,7 +1345,12 @@
     updateUnfTab();
   }
 
-  els.search.addEventListener('input', () => { state.query = els.search.value; renderCatalogue(); });
+  // 搜索输入防抖：停敲约 150ms 后才重绘列表，长列表打字不卡
+  let searchTimer = null;
+  els.search.addEventListener('input', () => {
+    if (searchTimer) clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => { state.query = els.search.value; renderCatalogue(); }, 150);
+  });
   els.sort.addEventListener('change', () => { state.sort = els.sort.value; renderCatalogue(); });
   els.periodFilters.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-period]');
@@ -1551,10 +1556,20 @@
     const totalEpisodes = list.reduce((s, r) => s + (r.episodes || 0), 0);
     const perPeriod = {};   // 数据里出现的每个时期都统计
     list.forEach((r) => { perPeriod[r.status] = (perPeriod[r.status] || 0) + 1; });
-    const monthly = {};   // 'YYYY-MM' -> count，仅 2024-2026 有日期的记录
+    // 月度计数：只认完整日期（YYYY-MM-DD）的记录；年份区间按数据动态算——
+    // 从有日期记录的最小年份（没有就用今年）到当前年份，
+    // 免得跨年后新看的番在月度图上「失明」（原先写死 2024-2026）。
+    const monthly = {};   // 'YYYY-MM' -> count
+    const nowYear = new Date().getFullYear();
+    let monthlyFrom = nowYear;
     list.forEach((r) => {
-      if (r.date && r.date >= '2024-01') monthly[r.date.slice(0, 7)] = (monthly[r.date.slice(0, 7)] || 0) + 1;
+      if (r.date && /^\d{4}-\d{2}-\d{2}/.test(r.date)) {
+        monthly[r.date.slice(0, 7)] = (monthly[r.date.slice(0, 7)] || 0) + 1;
+        const y = parseInt(r.date.slice(0, 4), 10);
+        if (y < monthlyFrom) monthlyFrom = y;
+      }
     });
+    const monthlyTo = nowYear;
     const longest = list.filter((r) => r.episodes != null)
       .slice().sort((a, b) => b.episodes - a.episodes).slice(0, 10);
     // ---- 首播（releaseDate）相关统计 ----
@@ -1627,7 +1642,7 @@
       episodes: totalEpisodes,
       rewatches: list.filter((r) => watchNoOf(r) >= 2 || r.rewatch).length,
       favorites: list.filter((r) => r.favorite).length,
-      perPeriod, monthly, longest,
+      perPeriod, monthly, monthlyFrom, monthlyTo, longest,
       decades, topYears, epsBuckets, epsKnown, perPeriodAvg,
       earliest: byRelease.slice(0, 10),
       latest: byRelease.slice().reverse().slice(0, 10),
@@ -1701,7 +1716,7 @@
     const periodKeys = sortPeriods(Object.keys(s.perPeriod));
     const maxP = Math.max(1, ...periodKeys.map((p) => s.perPeriod[p]));
     $('period-stats').innerHTML = periodKeys.map((p) =>
-      '<div class="period-row"><span class="period-name">' + p + '</span>' +
+      '<div class="period-row"><span class="period-name">' + esc(p) + '</span>' +
       '<div class="period-bar-wrap"><div class="period-bar" data-w="' + (s.perPeriod[p] / maxP * 100) +
       '" style="width:' + (s.perPeriod[p] / maxP * 100) + '%"></div></div>' +
       '<span class="period-num">' + s.perPeriod[p] + ' 部</span></div>'
@@ -1742,9 +1757,9 @@
       }
     }
 
-    // 2024-01 ~ 2026-12 全部月份（含 0 的月份）
+    // 月度区间内的全部月份（含 0 的月份），区间由 computeStats 按数据动态算
     const months = [];
-    for (let y = 2024; y <= 2026; y++) {
+    for (let y = s.monthlyFrom; y <= s.monthlyTo; y++) {
       for (let m = 1; m <= 12; m++) months.push(y + '-' + String(m).padStart(2, '0'));
     }
     const maxM = Math.max(1, ...months.map((m) => s.monthly[m] || 0));
@@ -2365,13 +2380,32 @@
 
   // 导出只对主人开放（按钮对其他人隐藏，这里再拦一道）；工具栏与主页按钮共用同一逻辑。
   // 本地预览模式没有账号概念，按主人处理，方便离线自查。
-  function doExport() {
+  // SheetJS（xlsx，约 951KB）不进首屏：第一次点导出时才动态加载，加载过就不再重复加载。
+  let xlsxLoading = null;
+  function loadXLSX() {
+    if (typeof XLSX !== 'undefined') return Promise.resolve();
+    if (xlsxLoading) return xlsxLoading;
+    xlsxLoading = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'xlsx.full.min.js';
+      s.onload = () => resolve();
+      s.onerror = () => { xlsxLoading = null; reject(new Error('导出组件加载失败')); };
+      document.head.appendChild(s);
+    });
+    return xlsxLoading;
+  }
+  async function doExport() {
     if (!isPlaceholder && !isOwner()) {
       showNotice('🔒 导出 Excel 只有主人账号可以使用（只读浏览不可导出）。');
       return;
     }
-    if (typeof XLSX === 'undefined') { alert('导出组件还没加载好，请刷新页面后再试。'); return; }
     if (!records.length) { alert('现在还没有可导出的记录。'); return; }
+    try {
+      await loadXLSX();
+    } catch (e) {
+      alert('导出组件加载失败，请检查网络后重试。');
+      return;
+    }
     XLSX.writeFile(buildExportWorkbook(), '番剧录-导出.xlsx');
   }
   els.btnExport.addEventListener('click', doExport);
@@ -2435,7 +2469,7 @@
           summary: (extra && extra.summary) || '',
           createdAt: visitTimestamp()
         });
-        showNotice('✅ 已把《' + name + '》加入想看清单。');
+        showNotice('✅ 已把《' + esc(name) + '》加入想看清单。');
       }
     } catch (err) {
       alert('操作想看清单失败：' + err.message);
@@ -2687,7 +2721,7 @@
       await db.collection('sequel_marks').doc(mid).set({ action: 'watched', ts: visitTimestamp() });
       // 想看同步：这部续集若在想看清单里，记成看过后自动移除
       await syncWatchlistOnRecordCreate(e.sequelName);
-      showNotice('✅ 已把《' + e.sequelName + '》记入全部目录（看完日期 ' + today + '）。');
+      showNotice('✅ 已把《' + esc(e.sequelName) + '》记入全部目录（看完日期 ' + today + '）。');
     } catch (err) {
       alert('导入失败：' + err.message);
     }
@@ -2888,7 +2922,7 @@
       });
       // 想看同步：从导视记成看过的番，若在想看清单里就自动移除
       await syncWatchlistOnRecordCreate(it.name);
-      showNotice('✅ 已把《' + it.name + '》记入全部目录（看完日期 ' + today + '）。');
+      showNotice('✅ 已把《' + esc(it.name) + '》记入全部目录（看完日期 ' + today + '）。');
     } catch (err) {
       alert('导入失败：' + err.message);
     }
@@ -3576,10 +3610,21 @@
   firebase.initializeApp(cfg);
   auth = firebase.auth();
   db = firebase.firestore();
+  // 离线持久化：断网也能看上次同步到本机的数据（只读），联网后自动更新。
+  // 多标签页冲突等场景会失败，忽略即可，不影响正常使用。
+  try {
+    const pp = db.enablePersistence && db.enablePersistence({ synchronizeTabs: true });
+    if (pp && pp.catch) pp.catch(() => { /* 忽略 */ });
+  } catch (e) { /* 不支持持久化的环境忽略 */ }
 
   function doLogin() {
     const provider = new firebase.auth.GoogleAuthProvider();
-    auth.signInWithPopup(provider).catch((err) => alert('登录失败：' + err.message));
+    // iOS 把网站加到主屏幕后，独立模式会拦截登录弹窗 → 改走整页跳转登录；
+    // 跳转回来后 onAuthStateChanged 会自动接住登录结果，无需额外处理。
+    const standalone = window.matchMedia('(display-mode: standalone)').matches
+      || (typeof navigator !== 'undefined' && navigator.standalone === true);
+    const p = standalone ? auth.signInWithRedirect(provider) : auth.signInWithPopup(provider);
+    p.catch((err) => alert('登录失败：' + err.message));
   }
   els.btnLogin.addEventListener('click', doLogin);
   els.btnLogin2.addEventListener('click', doLogin);

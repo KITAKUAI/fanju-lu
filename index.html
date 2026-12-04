@@ -247,7 +247,7 @@
     </div>
 
     <div class="stat-section tint-2">
-      <h3 class="section-title"><span class="sec-ico">📈</span>月度节奏（2024 – 2026）</h3>
+      <h3 class="section-title"><span class="sec-ico">📈</span>月度节奏</h3>
       <div id="monthly-chart" class="monthly-chart"></div>
     </div>
 
@@ -396,7 +396,7 @@
 
 <script src="firebase-config.js"></script>
 <script src="seed-data.js"></script>
-<script src="xlsx.full.min.js"></script>
+<!-- xlsx（SheetJS）不在首屏加载，点导出时由 app.js 动态加载 -->
 <!-- Firebase compat SDK（通过 gstatic CDN 引入，无需构建步骤） -->
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
