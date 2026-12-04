@@ -191,7 +191,7 @@
     const cover = seriesCoverMember(members, dateField);
     const body = '<div class="tile-placeholder">' + esc(name) + '</div>' +
       (cover.coverUrl ?
-        '<img src="' + esc(cover.coverUrl) + '" alt="" loading="lazy" ' +
+        '<img src="' + esc(coverSrc(cover.coverUrl)) + '" alt="" loading="lazy" ' +
         'onerror="this.style.display=\'none\'">' : '');
     return '<div class="tile series-tile" ' + dataAttr + '="' + esc(name) + '">' + body +
       (members.length >= 2 ? '<span class="tile-badge">全 ' + members.length + ' 部</span>' : '') +
@@ -354,7 +354,9 @@
     btnViewList: $('btn-view-list'), btnViewWall: $('btn-view-wall'), btnViewSeries: $('btn-view-series'),
     tagFilters: $('tag-filters'), wall: $('wall'),
     homeAnniversaries: $('home-anniversaries'),
+    homeStats: $('home-stats'), randomHint: $('random-hint'),
     btnRandom: $('btn-random'), randomResult: $('random-result'),
+    btnFiltersToggle: $('btn-filters-toggle'), filtersBody: $('filters-body'),
     wlAddBox: $('wl-add-box'), wlName: $('wl-name'), wlNote: $('wl-note'),
     btnWlAdd: $('btn-wl-add'), wlList: $('wl-list'), wlEmpty: $('wl-empty'),
     wlCountText: $('wl-count-text'),
@@ -402,6 +404,11 @@
   // 登录了其他账号的人与访客一样只读，不提供任何修改入口。
   function canEdit() {
     return !isPlaceholder && accessMode === 'owner' && isOwner();
+  }
+  // 是否以 Google 账号登录（主人与登录了其他账号的人都算；
+  // 游客模式与还没选登录方式时不算）。主页的随机重温与顶部统计行按它显隐。
+  function isSignedIn() {
+    return !!currentUser;
   }
   // 按当前权限显隐一切「修改类」控件：记一部、种子导入、应用补全数据（卡片编辑按钮在渲染时判断）
   function applyAccessUI() {
@@ -808,7 +815,7 @@
     const actions = (favHTML || editBtn) ?
       '<div class="card-actions">' + favHTML + '<span class="spacer"></span>' + editBtn + '</div>' : '';
     const cover = r.coverUrl ?
-      '<div class="card-cover"><img src="' + esc(r.coverUrl) + '" alt="" loading="lazy" ' +
+      '<div class="card-cover"><img src="' + esc(coverSrc(r.coverUrl)) + '" alt="" loading="lazy" ' +
       'onerror="this.parentNode.style.display=\'none\'"></div>' : '';
     const note = (r.note && String(r.note).trim()) ?
       '<div class="card-note">' + esc(r.note) + '</div>' : '';
@@ -855,7 +862,7 @@
     // 占位砖垫在图片下面：图片加载失败时自己隐藏，露出的就是占位砖
     const body = '<div class="tile-placeholder">' + esc(r.name) + '</div>' +
       (r.coverUrl ?
-        '<img src="' + esc(r.coverUrl) + '" alt="" loading="lazy" ' +
+        '<img src="' + esc(coverSrc(r.coverUrl)) + '" alt="" loading="lazy" ' +
         'onerror="this.style.display=\'none\'">' : '');
     return '<div class="tile clickable" data-tile="' + esc(r.id) + '">' +
       body + overlay + '</div>';
@@ -977,7 +984,7 @@
   }
   function detailCoverHTML(url, name) {
     return '<div class="detail-cover"><div class="tile-placeholder">' + esc(name) + '</div>' +
-      (url ? '<img src="' + esc(url) + '" alt="" loading="lazy" ' +
+      (url ? '<img src="' + esc(coverSrc(url)) + '" alt="" loading="lazy" ' +
         'onerror="this.style.display=\'none\'">' : '') + '</div>';
   }
   function detailTagsBlock(tags) {
@@ -1292,6 +1299,38 @@
     renderCatalogue();
   });
 
+  // ---------- 全部目录筛选折叠 ----------
+  // 时期 chips + 标签筛选行可以整段折叠 / 展开（小屏上少占地方）。状态记在
+  // localStorage 里：有记下的选择就用它；第一次打开时宽屏默认展开、
+  // 小屏（≤640px）默认折叠。折叠只动显隐，不碰 state 里的筛选条件本身。
+  const FILTERS_COLLAPSED_KEY = 'fanju-filters-collapsed';
+  let filtersCollapsed = null;
+  try {
+    const saved = window.localStorage && window.localStorage.getItem(FILTERS_COLLAPSED_KEY);
+    if (saved === '1') filtersCollapsed = true;
+    else if (saved === '0') filtersCollapsed = false;
+  } catch (e) { /* localStorage 不可用时按第一次打开处理 */ }
+  if (filtersCollapsed === null) {
+    filtersCollapsed = !!(window.matchMedia &&
+      window.matchMedia('(max-width: 640px)').matches);
+  }
+  function applyFiltersCollapsed() {
+    if (!els.filtersBody || !els.btnFiltersToggle) return;
+    els.filtersBody.classList.toggle('hidden', filtersCollapsed);
+    els.btnFiltersToggle.textContent = filtersCollapsed ? '筛选 ▴' : '筛选 ▾';
+    els.btnFiltersToggle.setAttribute('aria-expanded', filtersCollapsed ? 'false' : 'true');
+  }
+  els.btnFiltersToggle.addEventListener('click', () => {
+    filtersCollapsed = !filtersCollapsed;
+    try {
+      if (window.localStorage) {
+        window.localStorage.setItem(FILTERS_COLLAPSED_KEY, filtersCollapsed ? '1' : '0');
+      }
+    } catch (e) { /* 存不下就只在本次会话内生效 */ }
+    applyFiltersCollapsed();
+  });
+  applyFiltersCollapsed();
+
   // ---------- 主页 ----------
   // 主页统计 chips 与统计页同源（computeStats）；记录还没加载时显示 0，不报错。
   function renderHome() {
@@ -1300,6 +1339,14 @@
     $('home-stat-titles').textContent = s.titles;
     $('home-stat-episodes').textContent = s.episodes;
     $('home-stat-rewatch').textContent = s.rewatches;
+    // 未以 Google 账号登录时（游客模式 / 还没选登录方式）：主页顶部统计行
+    // 整行隐藏，随机重温也不可用（按钮禁用 + 提示，顺带清掉可能残留的抽选结果）。
+    // 登录了任何 Google 账号（主人或普通账号）都不受此限制。
+    const signed = isSignedIn();
+    if (els.homeStats) els.homeStats.classList.toggle('hidden', !signed);
+    els.btnRandom.disabled = !signed;
+    if (els.randomHint) els.randomHint.classList.toggle('hidden', signed);
+    if (!signed) els.randomResult.innerHTML = '';
     renderAnniversaries();
   }
 
@@ -1345,7 +1392,7 @@
     info.todayList.forEach((a) => {
       const r = a.record;
       html += '<div class="anniv-card">' +
-        (r.coverUrl ? '<img class="anniv-cover" src="' + esc(r.coverUrl) + '" alt="" loading="lazy" ' +
+        (r.coverUrl ? '<img class="anniv-cover" src="' + esc(coverSrc(r.coverUrl)) + '" alt="" loading="lazy" ' +
           'onerror="this.style.display=\'none\'">' : '') +
         '<div class="anniv-text">🎂 今天是《<span class="anniv-title">' + esc(r.name) +
         '</span>》首播 ' + a.years + ' 周年<span class="when">（' + esc(r.releaseDate) + ' 首播）</span></div></div>';
@@ -1382,6 +1429,7 @@
     return '约 ' + years + ' 年' + (rest ? ' ' + rest + ' 个月' : '') + '前';
   }
   function pickRandom() {
+    if (!isSignedIn()) return;   // 未登录不可用（按钮已禁用，这里再兜底拦一次）
     if (!records.length) {
       els.randomResult.innerHTML = '<p class="stats-note">还没有记录可以抽，先记几部再来。</p>';
       return;
@@ -1397,7 +1445,7 @@
       '<div class="card-tags random-tags">' + r.tags.map((t) =>
         '<span class="tag-chip">' + esc(t) + '</span>').join('') + '</div>' : '';
     const cover = r.coverUrl ?
-      '<div class="random-cover"><img src="' + esc(r.coverUrl) + '" alt="" loading="lazy" ' +
+      '<div class="random-cover"><img src="' + esc(coverSrc(r.coverUrl)) + '" alt="" loading="lazy" ' +
       'onerror="this.parentNode.style.display=\'none\'"></div>' :
       '<div class="random-cover"><div class="random-cover-empty">' + esc(r.name) + '</div></div>';
     els.randomResult.innerHTML =
@@ -1937,6 +1985,42 @@
   });
 
   // ---------- 应用补全数据（enrich.json） ----------
+  // ---------- 自托管封面（covers.json） ----------
+  // 部署时若同目录存在 covers.json（{base, ids}：base 是自托管封面站的根地址，
+  // ids 是已下载到那边的 Bangumi 条目 id 列表），渲染封面时把 lain.bgm.tv 的
+  // 原始地址换成自托管地址（base + 条目 id + '.jpg'）——Bangumi 图床哪天没了，
+  // 清单里的封面照样显示。这是纯渲染期解析：数据文件与云端记录里的 coverUrl
+  // 永远保持 Bangumi 原始地址，不做任何数据迁移。清单还没加载到、条目不在
+  // 清单里、或地址不是 Bangumi 封面时，一律用原地址，不会出现坏图状态。
+  let coversManifest = null;   // {base: string, ids: Set<string>}
+  // 从 Bangumi 封面 URL 里取条目 id：文件名形如「220445_js4r6.jpg」，
+  // 下划线前的数字段就是条目 id。非 Bangumi 地址返回 null。
+  function bgmSubjectId(url) {
+    const s = String(url || '');
+    if (s.indexOf('lain.bgm.tv') === -1) return null;
+    const m = s.match(/\/(\d+)_[^\/]+\.[a-zA-Z0-9]+(?:[?#].*)?$/);
+    return m ? m[1] : null;
+  }
+  function coverSrc(url) {
+    if (!url || !coversManifest) return url;
+    const id = bgmSubjectId(url);
+    if (id && coversManifest.ids.has(id)) return coversManifest.base + id + '.jpg';
+    return url;
+  }
+  async function probeCovers() {
+    try {
+      const resp = await fetch('./covers.json', { cache: 'no-store' });
+      if (!resp.ok) return;
+      const data = await resp.json();
+      if (!data || !data.base || !Array.isArray(data.ids)) return;
+      coversManifest = {
+        base: String(data.base),
+        ids: new Set(data.ids.map((x) => String(x)))
+      };
+      renderAll();   // 清单到位后重渲染一次，封面切到自托管地址
+    } catch (e) { /* 没有清单就继续用 Bangumi 原地址 */ }
+  }
+
   // 部署时若同目录存在 enrich.json（条目 {name, status, episodes, coverUrl, note?}），
   // 主人登录后显示「应用补全数据」按钮：按 片名+时期 匹配记录，只填补当前为空的字段。
   // 文件不存在（404）时按钮保持隐藏，不打扰用户。
@@ -2359,7 +2443,7 @@
     if (e.episodes != null) meta.push('<span class="tag">' + e.episodes + ' 集</span>');
     if (e.releaseDate) meta.push('<span class="tag date">首播 ' + esc(e.releaseDate) + '</span>');
     const cover = e.coverUrl ?
-      '<div class="card-cover"><img src="' + esc(e.coverUrl) + '" alt="" loading="lazy" ' +
+      '<div class="card-cover"><img src="' + esc(coverSrc(e.coverUrl)) + '" alt="" loading="lazy" ' +
       'onerror="this.parentNode.style.display=\'none\'"></div>' : '';
     const actions = canEdit() ?
       '<div class="seq-actions">' +
@@ -2528,7 +2612,7 @@
     if (it.episodes != null) meta.push('<span class="tag">' + it.episodes + ' 集</span>');
     if (it.releaseDate) meta.push('<span class="tag date">首播 ' + esc(it.releaseDate) + '</span>');
     const cover = it.coverUrl ?
-      '<div class="card-cover"><img src="' + esc(it.coverUrl) + '" alt="" loading="lazy" ' +
+      '<div class="card-cover"><img src="' + esc(coverSrc(it.coverUrl)) + '" alt="" loading="lazy" ' +
       'onerror="this.parentNode.style.display=\'none\'"></div>' : '';
     // 导视标签：与记录卡同一套 .tag-chip 样式，纯展示（点了不筛选，用 span 不用 button）
     const tags = (it.tags && it.tags.length) ?
@@ -2669,7 +2753,7 @@
     const actions = (favHTML || editBtn) ?
       '<div class="card-actions">' + favHTML + '<span class="spacer"></span>' + editBtn + '</div>' : '';
     const cover = m.coverUrl ?
-      '<div class="card-cover"><img src="' + esc(m.coverUrl) + '" alt="" loading="lazy" ' +
+      '<div class="card-cover"><img src="' + esc(coverSrc(m.coverUrl)) + '" alt="" loading="lazy" ' +
       'onerror="this.parentNode.style.display=\'none\'"></div>' : '';
     const note = (m.note && String(m.note).trim()) ?
       '<div class="card-note">' + esc(m.note) + '</div>' : '';
@@ -3284,6 +3368,7 @@
   // 静态数据（续集清单 / 新番导视）与登录状态无关，两种模式都取一次
   probeSequels();
   probeSeasons();
+  probeCovers();
 
   if (isPlaceholder) {
     // 本地预览模式：只读种子数据

@@ -66,7 +66,7 @@
     <div class="home-hero">
       <h2 class="home-title">番剧录</h2>
       <p class="home-sub">看完的每一部，都记在这里了。今日も頑張ろうね！</p>
-      <div class="home-stats">
+      <div class="home-stats" id="home-stats">
         <div class="home-chip"><span class="home-chip-num" id="home-stat-records">–</span><span class="home-chip-label">总记录</span></div>
         <div class="home-chip"><span class="home-chip-num" id="home-stat-titles">–</span><span class="home-chip-label">不同作品</span></div>
         <div class="home-chip"><span class="home-chip-num" id="home-stat-episodes">–</span><span class="home-chip-label">总集数</span></div>
@@ -109,9 +109,10 @@
     <!-- 开播纪念日（有匹配才显示，内容由 app.js 渲染） -->
     <div id="home-anniversaries"></div>
 
-    <!-- 随机重温 -->
+    <!-- 随机重温（未登录不可用，按钮禁用与提示由 app.js 按登录状态切换） -->
     <div class="home-random">
       <button id="btn-random" class="btn btn-ghost btn-large">🎲 随机抽一部重温</button>
+      <p id="random-hint" class="random-hint hidden">🔒 登录后可用（游客模式不能用随机重温）</p>
       <div id="random-result"></div>
     </div>
   </section>
@@ -138,15 +139,20 @@
         <button id="btn-view-series" class="btn btn-toggle">🗂 系列</button>
       </span>
     </div>
-    <div id="period-filters" class="chips">
-      <button class="chip active" data-period="all">全部</button>
-      <button class="chip" data-period="2019~2023">2019~2023</button>
-      <button class="chip" data-period="2024">2024</button>
-      <button class="chip" data-period="2025">2025</button>
-      <button class="chip" data-period="2026">2026</button>
-      <button class="chip" data-period="rewatch">二刷</button>
+    <div class="filters-bar">
+      <button id="btn-filters-toggle" class="btn btn-ghost filters-toggle" aria-expanded="true">筛选 ▾</button>
     </div>
-    <div id="tag-filters" class="chips tag-filter-row hidden"></div>
+    <div id="filters-body">
+      <div id="period-filters" class="chips">
+        <button class="chip active" data-period="all">全部</button>
+        <button class="chip" data-period="2019~2023">2019~2023</button>
+        <button class="chip" data-period="2024">2024</button>
+        <button class="chip" data-period="2025">2025</button>
+        <button class="chip" data-period="2026">2026</button>
+        <button class="chip" data-period="rewatch">二刷</button>
+      </div>
+      <div id="tag-filters" class="chips tag-filter-row hidden"></div>
+    </div>
     <p id="result-count" class="result-count"></p>
     <div id="seed-box" class="seed-box hidden">
       <p>云端还是空的。把内置的 364 条初始记录一次导入吗？</p>
