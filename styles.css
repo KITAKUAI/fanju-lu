@@ -427,9 +427,9 @@ dialog::backdrop { background: rgba(60, 30, 10, .35); }
 
 /* ---------- 视图切换（列表 / 海报墙） ---------- */
 .view-toggle { display: inline-flex; margin-left: auto; }
-.btn-toggle { border-radius: 0; border: 1px solid var(--border); background: var(--card); color: var(--muted); }
-.btn-toggle:first-child { border-radius: 10px 0 0 10px; }
-.btn-toggle:last-child { border-radius: 0 10px 10px 0; border-left: none; }
+.btn-toggle { border-radius: 0; border: 1px solid var(--border); border-left: none; background: var(--card); color: var(--muted); }
+.btn-toggle:first-child { border-radius: 10px 0 0 10px; border-left: 1px solid var(--border); }
+.btn-toggle:last-child { border-radius: 0 10px 10px 0; }
 .btn-toggle.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
 
 /* ---------- 海报墙 ---------- */
@@ -622,6 +622,58 @@ dialog::backdrop { background: rgba(60, 30, 10, .35); }
   .random-card { flex-direction: column; align-items: center; text-align: center; }
   .random-info { text-align: center; }
   .wl-side { flex-wrap: wrap; justify-content: flex-end; }
+}
+
+/* ---------- 没看完 / 续集状态徽标 ---------- */
+.tag.unfinished { background: #e2e3f1; color: #4a4e7a; font-weight: 700; }
+[data-theme="dark"] .tag.unfinished { background: #33365a; color: #c6c9f2; }
+.tag.aired { background: #dff3e2; color: #23703a; font-weight: 700; }
+[data-theme="dark"] .tag.aired { background: #1f4030; color: #9fd8ae; }
+.tag.scheduled { background: #fdeeda; color: #9a6410; font-weight: 700; }
+[data-theme="dark"] .tag.scheduled { background: #4a3410; color: #f2c879; }
+.tag.watched-badge { background: #dff3e2; color: #23703a; font-weight: 700; }
+[data-theme="dark"] .tag.watched-badge { background: #1f4030; color: #9fd8ae; }
+#unf-tab-count, #seq-tab-count { font-size: 13px; }
+
+/* ---------- 系列（图鉴系列视图 + 详情） ---------- */
+.series-tile { cursor: pointer; }
+.tile-badge {
+  position: absolute;
+  top: 8px; right: 8px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 3px 10px;
+  box-shadow: var(--shadow);
+  z-index: 2;
+}
+.series-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.series-title { margin: 0; font-size: 19px; }
+.series-head .result-count { margin: 0; }
+
+/* ---------- 续集待看 ---------- */
+.seq-group { margin-bottom: 22px; }
+.seq-group-title { margin: 18px 0 10px; font-size: 16px; }
+.seq-group-title .from { color: var(--muted); font-weight: 400; font-size: 13.5px; margin-right: 6px; }
+.seq-actions { margin-top: auto; display: flex; gap: 6px; justify-content: flex-end; }
+.seq-actions .btn { padding: 6px 10px; font-size: 13px; }
+
+/* ---------- 媒体表单（与记录表单同款） ---------- */
+#media-form { padding: 22px; display: flex; flex-direction: column; gap: 12px; }
+#media-form h3 { margin: 0 0 4px; }
+#media-form label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--muted); }
+#media-form label.checkbox { flex-direction: row; align-items: center; color: var(--text); }
+#media-form input[type="text"], #media-form input:not([type]),
+#media-form input[type="number"], #media-form input[type="date"], #media-form select {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 15px;
+  color: var(--text);
+  background: var(--input-bg);
+  width: 100%;
 }
 
 

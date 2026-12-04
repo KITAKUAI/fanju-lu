@@ -1,0 +1,1360 @@
+{
+ "seasons": [
+  {
+   "id": "2026-spring",
+   "label": "2026年春季（4月）",
+   "items": [
+    {
+     "name": "关于虽然逃走的鱼很大、但钓上来的鱼却太大了这件事",
+     "releaseDate": "2026-04-01",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/9a/51/604307_0uM64.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "加油吧！中村君！！",
+     "releaseDate": "2026-04-01",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/c5/d1/508455_6RoG6.jpg",
+     "episodes": 13
+    },
+    {
+     "name": "最强王者的第二人生 第二季",
+     "releaseDate": "2026-04-01",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/b7/70/565304_z8088.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "欢迎来到实力至上主义的教室 第四季",
+     "releaseDate": "2026-04-01",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/43/46/510710_rHO8M.jpg",
+     "episodes": 16
+    },
+    {
+     "name": "转生成自动贩卖机的我今天也在迷宫徘徊 第三季",
+     "releaseDate": "2026-04-01",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/23/10/585790_9vLYv.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "冰之城墙",
+     "releaseDate": "2026-04-02",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/93/8f/535669_4zoHG.jpg",
+     "episodes": 14
+    },
+    {
+     "name": "又被杀掉了呢，侦探大人",
+     "releaseDate": "2026-04-02",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/2e/f4/608227_44kWb.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "灰原同学重返过去，开启所向无敌的第二轮青春游戏",
+     "releaseDate": "2026-04-02",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/d5/a9/567418_LTStp.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "石纪元 科学与未来 第3部分",
+     "releaseDate": "2026-04-02",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/f3/8d/508004_def4E.jpg",
+     "episodes": 13
+    },
+    {
+     "name": "轮回的花瓣",
+     "releaseDate": "2026-04-02",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/b5/81/506149_ezQ2A.jpg",
+     "episodes": 13
+    },
+    {
+     "name": "雾尾粉丝后援会",
+     "releaseDate": "2026-04-02",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/05/9a/513208_UFZ41.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "关于我转生变成史莱姆这档事 第四季",
+     "releaseDate": "2026-04-03",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/6c/a4/515594_ZRYPc.jpg",
+     "episodes": 24
+    },
+    {
+     "name": "关于邻家的天使大人不知不觉把我惯成了废人这档子事 第二季",
+     "releaseDate": "2026-04-03",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/53/22/458684_3yDzD.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "冻结地球",
+     "releaseDate": "2026-04-03",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/61/71/571555_QryOC.jpg",
+     "episodes": 13
+    },
+    {
+     "name": "主播女孩重度依赖",
+     "releaseDate": "2026-04-04",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/8d/c7/606263_cpB1P.jpg",
+     "episodes": 13
+    },
+    {
+     "name": "入间同学入魔了 第四季",
+     "releaseDate": "2026-04-04",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/4d/eb/524486_5vyCJ.jpg",
+     "episodes": 24
+    },
+    {
+     "name": "小书痴的下克上 〜为了成为图书管理员而不择手段〜 领主的养女",
+     "releaseDate": "2026-04-04",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/ed/e6/469104_SMf0k.jpg",
+     "episodes": 24
+    },
+    {
+     "name": "摩绪",
+     "releaseDate": "2026-04-04",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/0c/af/570448_2265u.jpg",
+     "episodes": 26
+    },
+    {
+     "name": "最强的职业不是勇者也不是贤者好像是鉴定士(伪)的样子?",
+     "releaseDate": "2026-04-04",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/24/7b/599171_9JGa4.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "楠木邸的神明庭院",
+     "releaseDate": "2026-04-04",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/40/2a/570584_T5Tet.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "落语朱音",
+     "releaseDate": "2026-04-04",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/71/03/576121_sqqIH.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "迦楠大人的白给是恶魔级",
+     "releaseDate": "2026-04-04",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/ec/61/552589_CqLqQ.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "黄泉使者",
+     "releaseDate": "2026-04-04",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/f4/19/568572_z7obB.jpg",
+     "episodes": 24
+    },
+    {
+     "name": "公鸡斗士",
+     "releaseDate": "2026-04-05",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/b5/7a/505258_73XO8.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "女仆小姐的贪吃日常",
+     "releaseDate": "2026-04-05",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/28/15/580473_uhpVF.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "幽灵音乐会",
+     "releaseDate": "2026-04-05",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/3a/89/600675_6yR2O.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "日本三国",
+     "releaseDate": "2026-04-05",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/e7/cf/623851_sSVfH.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "钻石王牌 act2 第二季",
+     "releaseDate": "2026-04-05",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/92/43/495238_GmaEm.jpg",
+     "episodes": 13
+    },
+    {
+     "name": "尖帽子的魔法工房",
+     "releaseDate": "2026-04-06",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/27/ff/377130_wDU1x.jpg",
+     "episodes": 13
+    },
+    {
+     "name": "异世界悠闲农家 第二季",
+     "releaseDate": "2026-04-06",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/cd/71/575057_BCS8O.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "木头风纪委员和迷你裙JK的故事",
+     "releaseDate": "2026-04-06",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/68/ba/551123_IkXfk.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "欺诈游戏",
+     "releaseDate": "2026-04-06",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/55/50/580133_4AttU.jpg",
+     "episodes": 26
+    },
+    {
+     "name": "自称恶役大小姐的婚约者观察记录。",
+     "releaseDate": "2026-04-06",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/61/04/558088_BrFF1.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "和班上第二可爱的女孩成为朋友",
+     "releaseDate": "2026-04-07",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/13/2a/456079_4171E.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "复制品的我也会谈恋爱。",
+     "releaseDate": "2026-04-07",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/6a/a4/537722_4SIF6.jpg",
+     "episodes": 13
+    },
+    {
+     "name": "女神“异世界转生想成为什么”我“勇者的肋骨”",
+     "releaseDate": "2026-04-07",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/c4/47/623854_02HSu.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "婚姻剧毒",
+     "releaseDate": "2026-04-07",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/ed/dc/590353_M0laM.jpg",
+     "episodes": 13
+    },
+    {
+     "name": "左撇子艾伦",
+     "releaseDate": "2026-04-07",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/30/6c/409468_xxw82.jpg",
+     "episodes": 13
+    },
+    {
+     "name": "当前、正被打扰中！",
+     "releaseDate": "2026-04-07",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/e2/8e/610703_bCtRX.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "身为悲剧始作俑者的最强邪恶BOSS女王为民竭心尽力。 第二季",
+     "releaseDate": "2026-04-07",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/ff/35/567234_c36h5.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "Re：从零开始的异世界生活 第四季 丧失篇",
+     "releaseDate": "2026-04-08",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/8e/70/547888_46dnk.jpg",
+     "episodes": 11
+    },
+    {
+     "name": "没有辣妹会对阿宅温柔!?",
+     "releaseDate": "2026-04-08",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/50/b9/590393_4so3z.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "女骑士成为蛮族新娘",
+     "releaseDate": "2026-04-09",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/cb/cf/516543_103zp.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "库兹马唱歌的话家里哆啰啰",
+     "releaseDate": "2026-04-09",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/da/69/493804_Wn16U.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "淡岛百景",
+     "releaseDate": "2026-04-09",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/bd/33/493724_V6lXx.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "上伊那牡丹，酒醉身姿似百合花般",
+     "releaseDate": "2026-04-10",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/30/1b/543360_Ru78k.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "北斗神拳 -FIST OF THE NORTH STAR-",
+     "releaseDate": "2026-04-10",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/50/ae/454438_Q43mf.jpg",
+     "episodes": 14
+    },
+    {
+     "name": "神之水滴",
+     "releaseDate": "2026-04-10",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/a3/31/609175_n2ed9.jpg",
+     "episodes": 24
+    },
+    {
+     "name": "租借女友 第五季",
+     "releaseDate": "2026-04-10",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/97/ba/533027_q6S52.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "一叠间漫画咖啡屋生活！",
+     "releaseDate": "2026-04-11",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/24/d6/569161_MtUOQ.jpg",
+     "episodes": 11
+    },
+    {
+     "name": "弱弱老师",
+     "releaseDate": "2026-04-11",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/ac/ec/526789_707JL.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "杀手青春",
+     "releaseDate": "2026-04-11",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/18/a9/581284_8Kv7i.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "夜樱家的大作战 第二季",
+     "releaseDate": "2026-04-12",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/54/fc/517027_seRWW.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "杖与剑的魔剑谭 第二季",
+     "releaseDate": "2026-04-12",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/28/19/515856_RNj5p.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "黑猫与魔女的教室",
+     "releaseDate": "2026-04-12",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/2f/1b/576351_3yf4O.jpg",
+     "episodes": 24
+    },
+    {
+     "name": "想结束这场“我爱你”的游戏",
+     "releaseDate": "2026-04-14",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/5d/5a/564289_b6sb7.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "无自觉圣女今天也无意识地释放力量",
+     "releaseDate": "2026-06-30",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/61/bf/571910_LUlnW.jpg",
+     "episodes": 12
+    }
+   ]
+  },
+  {
+   "id": "2026-summer",
+   "label": "2026年夏季（7月）",
+   "items": [
+    {
+     "name": "LV999的村民",
+     "releaseDate": "2026-07-01",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/e4/57/579787_9aHqE.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "女主角？圣女？不，我是杂役女仆（自豪）！",
+     "releaseDate": "2026-07-01",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/04/e4/558064_ApStA.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "花样少年少女 第二季",
+     "releaseDate": "2026-07-01",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/20/0f/637124_6DDda.jpg",
+     "episodes": 13
+    },
+    {
+     "name": "落第贤者的学院无双～第二次转生的S级开外挂魔术师冒险录～",
+     "releaseDate": "2026-07-01",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/fd/f7/630163_yyAc7.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "BanG Dream! YUME∞MITA",
+     "releaseDate": "2026-07-02",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/1c/e4/583729_KxOZV.jpg",
+     "episodes": 13
+    },
+    {
+     "name": "THE WORLD IS DANCING 世界在起舞",
+     "releaseDate": "2026-07-02",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/e5/4e/622633_JNfJt.jpg",
+     "episodes": 13
+    },
+    {
+     "name": "令和妖神斑小姐",
+     "releaseDate": "2026-07-02",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/29/c5/614594_f5Szx.jpg",
+     "episodes": 13
+    },
+    {
+     "name": "少女怪兽焦糖味",
+     "releaseDate": "2026-07-02",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/e3/74/617123_PaMs9.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "尼古喵喵",
+     "releaseDate": "2026-07-02",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/6a/b3/622206_dpWcC.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "遭到流放的转生重骑士凭借游戏知识大开无双",
+     "releaseDate": "2026-07-02",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/8f/47/511177_JOC1M.jpg",
+     "episodes": 26
+    },
+    {
+     "name": "从后面来的神威先生",
+     "releaseDate": "2026-07-03",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/01/8f/627136_hb0Jd.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "地狱模式～喜欢挑战特殊成就的玩家在废设定的异世界成为无双～第二季",
+     "releaseDate": "2026-07-03",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/fa/0b/638151_q95Ls.jpg",
+     "episodes": 13
+    },
+    {
+     "name": "我家的弟弟们真是让您费心了",
+     "releaseDate": "2026-07-03",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/15/fb/613438_pJVpS.jpg",
+     "episodes": 24
+    },
+    {
+     "name": "画完这个再去死",
+     "releaseDate": "2026-07-03",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/8b/c0/545917_GoNvI.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "Grow Up Show ～向日葵马戏团～",
+     "releaseDate": "2026-07-04",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/0c/cf/570583_d3QZD.jpg",
+     "episodes": 13
+    },
+    {
+     "name": "岩元前辈的推荐",
+     "releaseDate": "2026-07-04",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/a7/0a/621843_5tN5J.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "才女的侍从 在满是高岭之花的贵族学校暗中照顾（毫无生活自理能力的）学院第一大小姐",
+     "releaseDate": "2026-07-04",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/bd/74/602733_X0NNo.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "无职转生 第三季 ～到了异世界就拿出真本事～",
+     "releaseDate": "2026-07-04",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/1f/9e/501963_bXlEP.jpg",
+     "episodes": 14
+    },
+    {
+     "name": "暗黑灯火",
+     "releaseDate": "2026-07-04",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/1b/75/542603_KZT1m.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "猫与龙",
+     "releaseDate": "2026-07-04",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/c5/16/538760_T0rxN.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "穹庐下的魔女",
+     "releaseDate": "2026-07-04",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/28/41/552533_E9DF9.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "说了不打算爱我的公爵继承人，不知为何对我宠爱有加",
+     "releaseDate": "2026-07-04",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/e9/a8/631018_i8egE.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "鬼的新娘",
+     "releaseDate": "2026-07-04",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/b9/ac/563745_YI26V.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "魔法光源股份有限公司 第二季",
+     "releaseDate": "2026-07-04",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/28/ae/529723_9qSo4.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "魔法少女奈叶 EXCEEDS Gun Blaze Vengeance",
+     "releaseDate": "2026-07-04",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/cf/0b/530729_82Fm9.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "Let's Go 怪奇组",
+     "releaseDate": "2026-07-05",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/61/8d/595106_ll6Jj.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "世界最强的后卫 ～迷宫国的新人探索者～",
+     "releaseDate": "2026-07-05",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/45/58/583862_6YGGE.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "二十世纪电气目录",
+     "releaseDate": "2026-07-05",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/ce/3a/255209_V8lmL.jpg",
+     "episodes": 13
+    },
+    {
+     "name": "再见菈菈",
+     "releaseDate": "2026-07-05",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/18/af/495291_9WuBW.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "炒翻天",
+     "releaseDate": "2026-07-05",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/27/b5/615835_kEUex.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "相反的你和我 第二季",
+     "releaseDate": "2026-07-05",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/fa/9b/638497_85455.jpg",
+     "episodes": 13
+    },
+    {
+     "name": "超超超超超喜欢你的100个女朋友 第三季",
+     "releaseDate": "2026-07-05",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/96/f8/598058_R7dl3.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "『你们先走我断后』，于是10年后我成为了传说",
+     "releaseDate": "2026-07-06",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/2c/93/590786_vA6R5.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "与奔驰于透明之夜的你，谈一场看不见的恋爱。",
+     "releaseDate": "2026-07-06",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/71/44/607340_n8Rrl.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "斗球女弹子",
+     "releaseDate": "2026-07-06",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/5a/fe/569671_c1VqG.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "无用圣女的异世界美食之旅 凭借隐藏技能召唤露营车",
+     "releaseDate": "2026-07-06",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/75/fd/636067_0uuym.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "暴怒千金发誓复仇。～凭借魔导书之力打垮祖国～",
+     "releaseDate": "2026-07-06",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/e2/dd/579246_61291.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "最强废渣皇子暗中活跃于帝位之争",
+     "releaseDate": "2026-07-06",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/a7/a6/456081_Bs2nE.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "碧蓝之海 第三季",
+     "releaseDate": "2026-07-06",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/f1/bf/569116_n6dPq.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "转学后班上的清纯可爱美少女，竟是小时候玩在一起的哥们儿",
+     "releaseDate": "2026-07-06",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/ce/e2/456080_IskBl.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "骸骨骑士大人异世界冒险中 第二季",
+     "releaseDate": "2026-07-06",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/1d/71/528828_oQl2M.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "与你相恋到生命尽头",
+     "releaseDate": "2026-07-07",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/b3/26/541285_CYBZc.jpg",
+     "episodes": 13
+    },
+    {
+     "name": "天是红河岸",
+     "releaseDate": "2026-07-07",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/11/b7/627648_huSQf.jpg",
+     "episodes": 24
+    },
+    {
+     "name": "奇招百出的维多利亚",
+     "releaseDate": "2026-07-07",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/04/5b/584641_150ne.jpg",
+     "episodes": 9
+    },
+    {
+     "name": "感谢对战。 ～大小姐才不玩格斗游戏～",
+     "releaseDate": "2026-07-07",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/a1/d3/325767_u3pvR.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "攻壳机动队 THE GHOST IN THE SHELL",
+     "releaseDate": "2026-07-07",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/7e/10/496276_Qeu06.jpg",
+     "episodes": 10
+    },
+    {
+     "name": "魔真神坛斗士 第2部分",
+     "releaseDate": "2026-07-07",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/c5/ce/612697_fvrFF.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "Clevatess II-魔兽之王与虚假的勇者传承-",
+     "releaseDate": "2026-07-08",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/1a/a0/585820_NpfLN.jpg",
+     "episodes": 13
+    },
+    {
+     "name": "クロノブレイバーズ",
+     "releaseDate": "2026-07-08",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/c0/16/720444_9Fan4.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "不虐待我的继母与继姐",
+     "releaseDate": "2026-07-08",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/04/7e/572613_v58Bn.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "乡下大叔成为剑圣 第二季",
+     "releaseDate": "2026-07-08",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/85/7f/565701_JKCaL.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "幼女战记 第二季",
+     "releaseDate": "2026-07-08",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/45/a6/339515_OTG2O.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "恋爱游戏世界对路人角色很不友好 第二季",
+     "releaseDate": "2026-07-08",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/16/a8/412144_39HJH.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "盗墓王",
+     "releaseDate": "2026-07-08",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/7a/d3/621835_IFhDH.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "雷霆三人行",
+     "releaseDate": "2026-07-08",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/7f/48/625215_HwhCa.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "在超市后门吸烟的二人",
+     "releaseDate": "2026-07-09",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/6f/42/571784_leRlL.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "梅比乌斯之尘",
+     "releaseDate": "2026-07-09",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/cc/46/276787_4oO0A.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "从0位居民开始的边境领主大人",
+     "releaseDate": "2026-07-10",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/a2/a1/571895_0KwUw.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "花织即使是转生也想打架",
+     "releaseDate": "2026-07-11",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/59/84/587109_uryz6.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "恶女不才，请多关照 ～雏宫蝶鼠换身传～",
+     "releaseDate": "2026-07-12",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/14/a1/545008_pNnzQ.jpg",
+     "episodes": 11
+    },
+    {
+     "name": "擅长逃跑的殿下 第二季",
+     "releaseDate": "2026-07-17",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/5d/00/517106_Il9mk.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "死神 千年血战篇-祸进谭-",
+     "releaseDate": "2026-07-25",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/ad/f9/530725_CAqWC.jpg",
+     "episodes": 10
+    },
+    {
+     "name": "Re：从零开始的异世界生活 第四季 夺还篇",
+     "releaseDate": "2026-08-12",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/43/ca/633836_ql0f3.jpg",
+     "episodes": 8
+    },
+    {
+     "name": "Ghost Meets Gal!",
+     "releaseDate": "2026-09-05",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/b8/83/675448_GDFw2.jpg",
+     "episodes": 9
+    },
+    {
+     "name": "转生贵族凭鉴定技能扭转人生 第三季",
+     "releaseDate": "2026-09-27",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/ec/32/530104_8pzHh.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "新网球王子 U-17 世界杯 决赛成员选拔赛",
+     "releaseDate": "2026-09-30",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/58/86/586941_GOh8v.jpg",
+     "episodes": 13
+    }
+   ]
+  },
+  {
+   "id": "2026-fall",
+   "label": "2026年秋季（10月）",
+   "items": [
+    {
+     "name": "FX战士久留美",
+     "releaseDate": "2026-10-01",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/d3/99/622288_nmbC3.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "冰之城墙 第二季",
+     "releaseDate": "2026-10-01",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/e4/41/665390_UCHPM.jpg",
+     "episodes": null
+    },
+    {
+     "name": "东京复仇者 三天战争篇",
+     "releaseDate": "2026-10-02",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/0f/d4/499474_bheyE.jpg",
+     "episodes": 13
+    },
+    {
+     "name": "桃源暗鬼 ～日光・华严之泷篇～",
+     "releaseDate": "2026-10-02",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/70/c2/617948_Mm3mn.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "苍蓝传承 威尔什&榭达",
+     "releaseDate": "2026-10-02",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/e8/30/701782_CGGYY.jpg",
+     "episodes": null
+    },
+    {
+     "name": "药屋少女的呢喃 第三季",
+     "releaseDate": "2026-10-02",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/55/e2/568244_e64dA.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "装备我最强",
+     "releaseDate": "2026-10-02",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/82/02/657656_z4b72.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "Keroro军曹☆",
+     "releaseDate": "2026-10-03",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/60/14/617273_dhFwZ.jpg",
+     "episodes": null
+    },
+    {
+     "name": "七叶树王国的七名骑士",
+     "releaseDate": "2026-10-03",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/ed/4a/657084_PZj4J.jpg",
+     "episodes": null
+    },
+    {
+     "name": "乱马1/2 第三季",
+     "releaseDate": "2026-10-03",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/7a/49/637802_YVTam.jpg",
+     "episodes": null
+    },
+    {
+     "name": "僵尸搜寻中",
+     "releaseDate": "2026-10-03",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/9e/00/586255_FcfsN.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "学生会也有洞！",
+     "releaseDate": "2026-10-03",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/17/c7/554779_oPitO.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "幻想水浒传",
+     "releaseDate": "2026-10-03",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/ee/12/541538_LxzAg.jpg",
+     "episodes": 23
+    },
+    {
+     "name": "用【循环利息】强制收回借出的魔力",
+     "releaseDate": "2026-10-03",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/15/11/606716_Om183.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "至高之力",
+     "releaseDate": "2026-10-03",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/42/ae/636512_oOtDt.jpg",
+     "episodes": null
+    },
+    {
+     "name": "转生后的大圣女，极力隐瞒圣女的身份",
+     "releaseDate": "2026-10-03",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/61/81/542007_A8488.jpg",
+     "episodes": null
+    },
+    {
+     "name": "野生的大魔王出现了！第二季",
+     "releaseDate": "2026-10-03",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/f9/ae/616808_F80Sl.jpg",
+     "episodes": null
+    },
+    {
+     "name": "魔法★探险家",
+     "releaseDate": "2026-10-03",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/f5/6b/456078_jtjPi.jpg",
+     "episodes": 13
+    },
+    {
+     "name": "黑色五叶草 第二季",
+     "releaseDate": "2026-10-03",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/be/e7/567896_RWffW.jpg",
+     "episodes": 13
+    },
+    {
+     "name": "一觉醒来就有了最强装备跟太空船 决定以自家独栋建筑为目标当佣兵自由过活",
+     "releaseDate": "2026-10-04",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/3e/fc/536270_51P45.jpg",
+     "episodes": 13
+    },
+    {
+     "name": "大叔喜欢可爱小玩意",
+     "releaseDate": "2026-10-04",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/d1/e7/605533_97NSn.jpg",
+     "episodes": null
+    },
+    {
+     "name": "战车椅子",
+     "releaseDate": "2026-10-04",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/94/c9/636023_iF8j7.jpg",
+     "episodes": null
+    },
+    {
+     "name": "杀手旅店 第二季",
+     "releaseDate": "2026-10-04",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/5d/8c/589775_QZq4Z.jpg",
+     "episodes": 13
+    },
+    {
+     "name": "来自远方",
+     "releaseDate": "2026-10-04",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/58/0c/636058_bDwNj.jpg",
+     "episodes": null
+    },
+    {
+     "name": "极致软弱千金小姐，不小心答应了精明未婚夫的赌局",
+     "releaseDate": "2026-10-04",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/39/bd/596771_y75Tw.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "青之箱 第二季",
+     "releaseDate": "2026-10-04",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/f1/6c/548156_L3fC6.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "青之芦苇 第二季",
+     "releaseDate": "2026-10-04",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/67/5a/555605_cLCw5.jpg",
+     "episodes": null
+    },
+    {
+     "name": "PSYREN -决战游戏-",
+     "releaseDate": "2026-10-05",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/1b/1e/614640_ESMLl.jpg",
+     "episodes": null
+    },
+    {
+     "name": "你好，我是受心上人所托来做恋爱药的魔女。",
+     "releaseDate": "2026-10-05",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/73/99/624923_4u99L.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "罗梅莉亚战记",
+     "releaseDate": "2026-10-05",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/dc/f7/511936_XDkXO.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "转生哥布林有问题吗？",
+     "releaseDate": "2026-10-05",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/05/25/634587_8k4k7.jpg",
+     "episodes": null
+    },
+    {
+     "name": "魔法少女育成计划 restart",
+     "releaseDate": "2026-10-05",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/52/fe/418229_gcFij.jpg",
+     "episodes": null
+    },
+    {
+     "name": "乱世千金倪亚‧利斯顿转生为娇弱千金的弑神武人华丽无双录",
+     "releaseDate": "2026-10-06",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/c6/8d/624085_5dXDL.jpg",
+     "episodes": 25
+    },
+    {
+     "name": "冷淡的佐藤同学只对我撒娇",
+     "releaseDate": "2026-10-06",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/39/84/634708_NnWAS.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "被放逐的作弊赋予魔术师享受随心所欲的第二人生。",
+     "releaseDate": "2026-10-06",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/af/3a/625799_ycox6.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "超巡！超条前辈",
+     "releaseDate": "2026-10-06",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/af/c1/593565_nno0j.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "世界最强的魔女，就此开始",
+     "releaseDate": "2026-10-07",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/89/fc/646154_uQi81.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "佐佐木与文鸟小哔 第二季",
+     "releaseDate": "2026-10-07",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/fc/aa/486456_XO5B0.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "侦探已经死了。 第二季",
+     "releaseDate": "2026-10-07",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/65/61/393010_EIOi9.jpg",
+     "episodes": 13
+    },
+    {
+     "name": "兽王武神丹帝拜恩",
+     "releaseDate": "2026-10-07",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/3b/a5/657778_7HXP5.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "归还者的魔法要特别 第二季",
+     "releaseDate": "2026-10-07",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/1d/7c/471844_5G6H8.jpg",
+     "episodes": null
+    },
+    {
+     "name": "转生就是剑 第二季",
+     "releaseDate": "2026-10-07",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/ee/ed/412008_2PmNb.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "魔法骑士雷阿斯",
+     "releaseDate": "2026-10-07",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/e1/6f/502123_IiVB6.jpg",
+     "episodes": null
+    },
+    {
+     "name": "冰剑的魔术师将要统一世界 第二季",
+     "releaseDate": "2026-10-08",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/ec/2f/654294_ckrD9.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "铁旅！meet with 铁道少女",
+     "releaseDate": "2026-10-08",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/b6/e8/590553_Xz5PO.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "某暗部的少女共栖",
+     "releaseDate": "2026-10-09",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/1c/9b/537738_6rr67.jpg",
+     "episodes": 11
+    },
+    {
+     "name": "萤火虫的出嫁",
+     "releaseDate": "2026-10-09",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/5c/04/621108_guUyJ.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "恐怖收集者",
+     "releaseDate": "2026-10-10",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/7b/a7/613256_fxVvG.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "朱色假面",
+     "releaseDate": "2026-10-10",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/3a/11/568525_ovn2M.jpg",
+     "episodes": null
+    },
+    {
+     "name": "和没有信徒的女神大人一起攻略异世界",
+     "releaseDate": "2026-10-11",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/ec/f9/621073_oFcZ3.jpg",
+     "episodes": null
+    },
+    {
+     "name": "夜樱家的大作战 第二季 第2部分",
+     "releaseDate": "2026-10-11",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/95/5d/664389_zP36V.jpg",
+     "episodes": null
+    },
+    {
+     "name": "钻石王牌 act2 第二季 第2部分",
+     "releaseDate": "2026-10-11",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/61/d5/664395_diPLi.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "弹珠汽水瓶里的千岁同学 第2部分",
+     "releaseDate": "2026-10-13",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/83/49/584847_5nM0F.jpg",
+     "episodes": 11
+    },
+    {
+     "name": "暗机 DARK MACHINE",
+     "releaseDate": "2026-10-13",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/84/86/505550_OLQmz.jpg",
+     "episodes": null
+    }
+   ]
+  },
+  {
+   "id": "2027-winter",
+   "label": "2027年冬季（1月）",
+   "items": [
+    {
+     "name": "在遍地都是丧尸的世界里唯独我不被袭击",
+     "releaseDate": "2027-01-01",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/81/62/478555_JG2SI.jpg",
+     "episodes": null
+    },
+    {
+     "name": "转生为胖恶女后，不知为何被最终BOSS王子大人迷恋",
+     "releaseDate": "2027-01-01",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/30/3e/627283_U1UJm.jpg",
+     "episodes": null
+    },
+    {
+     "name": "与可爱剑圣女师傅的幸福同居生活",
+     "releaseDate": "2027-01-03",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/ae/de/622045_A7D16.jpg",
+     "episodes": null
+    },
+    {
+     "name": "公主骑士的小白脸",
+     "releaseDate": "2027-01-03",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/d3/1c/537727_86668.jpg",
+     "episodes": null
+    },
+    {
+     "name": "迷途偶像地狱变",
+     "releaseDate": "2027-01-03",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/a7/a6/718899_V7yAg.jpg",
+     "episodes": null
+    },
+    {
+     "name": "入间同学入魔了！ if Episode of 魔手党",
+     "releaseDate": "2027-01-04",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/12/cf/625303_N8fA6.jpg",
+     "episodes": 12
+    },
+    {
+     "name": "新美味大挑战",
+     "releaseDate": "2027-01-04",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/08/ac/702455_E69hC.jpg",
+     "episodes": null
+    },
+    {
+     "name": "杂用赋与术师发现自己是最强之前",
+     "releaseDate": "2027-01-04",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/13/0d/636493_QP2M8.jpg",
+     "episodes": null
+    },
+    {
+     "name": "贤者大叔的异世界生活日记",
+     "releaseDate": "2027-01-04",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/9d/2e/643349_D66ul.jpg",
+     "episodes": null
+    },
+    {
+     "name": "メラ×デス 死神と僕の異常な恋",
+     "releaseDate": "2027-01-05",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/2d/d7/708167_bjrtL.jpg",
+     "episodes": null
+    },
+    {
+     "name": "婚姻剧毒 第二季",
+     "releaseDate": "2027-01-05",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/0f/f1/664921_2e356.jpg",
+     "episodes": null
+    },
+    {
+     "name": "我的可爱对黑岩目高不管用 第二季",
+     "releaseDate": "2027-01-05",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/97/81/547036_BRemr.jpg",
+     "episodes": null
+    },
+    {
+     "name": "わんぱく！刀剣乱舞",
+     "releaseDate": "2027-01-06",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/46/37/475065_Md17r.jpg",
+     "episodes": null
+    },
+    {
+     "name": "异世界转生骚动记",
+     "releaseDate": "2027-01-06",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/84/8d/635060_p2aaL.jpg",
+     "episodes": null
+    },
+    {
+     "name": "结界师的一轮华",
+     "releaseDate": "2027-01-06",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/1b/83/579425_gkF4R.jpg",
+     "episodes": null
+    },
+    {
+     "name": "转生精灵精通魔法后踏上旅程，因为长寿而成为活生生的传说",
+     "releaseDate": "2027-01-06",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/a0/ce/609035_Nn4u3.jpg",
+     "episodes": null
+    },
+    {
+     "name": "CHARISMA",
+     "releaseDate": "2027-01-07",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/46/c3/611884_23jU3.jpg",
+     "episodes": null
+    },
+    {
+     "name": "你是地雷吗？地原同学",
+     "releaseDate": "2027-01-07",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/c4/f4/617493_SA29V.jpg",
+     "episodes": null
+    },
+    {
+     "name": "异世界玩家 ー用HP1进行最强最快的迷宫攻略ー",
+     "releaseDate": "2027-01-07",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/39/82/523074_wggj6.jpg",
+     "episodes": null
+    },
+    {
+     "name": "虎鸫",
+     "releaseDate": "2027-01-07",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/79/49/668372_6K88Z.jpg",
+     "episodes": null
+    },
+    {
+     "name": "被吊销冒险者执照的大叔，与爱女一起歌颂悠闲人生",
+     "releaseDate": "2027-01-07",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/c3/68/619614_2UjA1.jpg",
+     "episodes": null
+    },
+    {
+     "name": "通过扭蛋增加同伴 建立最强美少女军团",
+     "releaseDate": "2027-01-07",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/79/d2/561171_AWaJJ.jpg",
+     "episodes": null
+    },
+    {
+     "name": "BanG Dream! MyGO!!!!! // Ave Mujica",
+     "releaseDate": "2027-01-08",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/45/55/548133_Ngbnm.jpg",
+     "episodes": null
+    },
+    {
+     "name": "历史之眼",
+     "releaseDate": "2027-01-08",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/e8/ac/619074_Hdp3l.jpg",
+     "episodes": null
+    },
+    {
+     "name": "在意的人不是他",
+     "releaseDate": "2027-01-08",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/5b/b1/538296_89NV9.jpg",
+     "episodes": null
+    },
+    {
+     "name": "既然要画恋爱漫画",
+     "releaseDate": "2027-01-08",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/de/a3/609634_DfP73.jpg",
+     "episodes": null
+    },
+    {
+     "name": "祝福 BLESS",
+     "releaseDate": "2027-01-08",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/4c/f5/633697_Sxf4b.jpg",
+     "episodes": null
+    },
+    {
+     "name": "一拳超人 第三季 第2部分",
+     "releaseDate": "2027-01-09",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/a3/8b/618527_zZ6hN.jpg",
+     "episodes": 13
+    },
+    {
+     "name": "伤口和绷带",
+     "releaseDate": "2027-01-09",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/5e/4c/668211_16J46.jpg",
+     "episodes": null
+    },
+    {
+     "name": "悠久愚者阿兹利的贤者之道",
+     "releaseDate": "2027-01-09",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/bc/16/625669_j4pWT.jpg",
+     "episodes": null
+    },
+    {
+     "name": "杀手寓言 第二季",
+     "releaseDate": "2027-01-09",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/ca/6e/639020_3aZdJ.jpg",
+     "episodes": null
+    },
+    {
+     "name": "游戏世界转生〈地职〉～玩家从〈New Game〉游玩【地下城就职指南】～",
+     "releaseDate": "2027-01-09",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/c2/18/634466_LKj9d.jpg",
+     "episodes": null
+    },
+    {
+     "name": "爱情接合器",
+     "releaseDate": "2027-01-09",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/8c/f7/658909_SG5CS.jpg",
+     "episodes": null
+    },
+    {
+     "name": "物理魔法使马修 三魔对争神觉者最终试验篇",
+     "releaseDate": "2027-01-09",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/01/04/496391_12LoN.jpg",
+     "episodes": null
+    },
+    {
+     "name": "真･武士传 剑勇传说 第二季",
+     "releaseDate": "2027-01-09",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/9d/03/589104_66jZS.jpg",
+     "episodes": null
+    },
+    {
+     "name": "笔、手铐和事实婚",
+     "releaseDate": "2027-01-09",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/a1/87/642052_ckSTv.jpg",
+     "episodes": null
+    },
+    {
+     "name": "落语朱音 第二季",
+     "releaseDate": "2027-01-09",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/a0/16/662388_F8Ke7.jpg",
+     "episodes": null
+    },
+    {
+     "name": "LoveLive！莲之空女学院学园偶像俱乐部",
+     "releaseDate": "2027-01-10",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/2f/34/638773_4I364.jpg",
+     "episodes": 7
+    },
+    {
+     "name": "拉面赤猫 第二季",
+     "releaseDate": "2027-01-10",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/fc/bf/529756_ju9vj.jpg",
+     "episodes": null
+    },
+    {
+     "name": "残月下的梅赛德斯～转生成吸血鬼贵族却面临被抛弃的命运，所以我要制霸地下城～",
+     "releaseDate": "2027-01-10",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/e6/42/576533_7a2B8.jpg",
+     "episodes": null
+    },
+    {
+     "name": "风之继承者",
+     "releaseDate": "2027-01-10",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/2c/c7/584910_3zifp.jpg",
+     "episodes": 13
+    },
+    {
+     "name": "香格里拉边境 第三季",
+     "releaseDate": "2027-01-10",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/09/d6/548905_cAIiC.jpg",
+     "episodes": null
+    },
+    {
+     "name": "巨人大小姐",
+     "releaseDate": "2027-01-11",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/64/f6/541410_Lua9a.jpg",
+     "episodes": null
+    },
+    {
+     "name": "狼与香辛料 行商邂逅贤狼 第二季",
+     "releaseDate": "2027-01-13",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/47/92/514926_P89P5.jpg",
+     "episodes": null
+    },
+    {
+     "name": "坂本日常 第二季",
+     "releaseDate": "2027-01-18",
+     "coverUrl": "https://lain.bgm.tv/pic/cover/l/99/e4/616760_hoSOO.jpg",
+     "episodes": null
+    }
+   ]
+  }
+ ]
+}

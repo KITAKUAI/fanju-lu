@@ -38,6 +38,12 @@
     <button id="tab-catalogue" class="tab">📚 图鉴</button>
     <button id="tab-favorites" class="tab">⭐ 收藏<span id="fav-tab-count"></span></button>
     <button id="tab-watchlist" class="tab">🎬 想看</button>
+    <button id="tab-unfinished" class="tab">⏸ 没看完<span id="unf-tab-count"></span></button>
+    <button id="tab-sequels" class="tab">🔁 续集待看<span id="seq-tab-count"></span></button>
+    <button id="tab-seasons" class="tab">🌱 新番导视</button>
+    <button id="tab-games" class="tab">🎮 GalGame</button>
+    <button id="tab-novels" class="tab">📖 小说</button>
+    <button id="tab-manga" class="tab">📓 漫画</button>
     <button id="tab-stats" class="tab">📊 统计</button>
     <button id="tab-visits" class="tab hidden">🕵 访客记录</button>
   </nav>
@@ -129,6 +135,7 @@
       <span class="view-toggle" role="group" aria-label="图鉴视图切换">
         <button id="btn-view-list" class="btn btn-toggle active">☰ 列表</button>
         <button id="btn-view-wall" class="btn btn-toggle">▦ 海报墙</button>
+        <button id="btn-view-series" class="btn btn-toggle">🗂 系列</button>
       </span>
     </div>
     <div id="period-filters" class="chips">
@@ -160,6 +167,53 @@
     <p id="wl-count-text" class="result-count"></p>
     <div id="wl-list" class="wl-list"></div>
     <p id="wl-empty" class="empty-tip hidden">想看清单是空的。</p>
+  </section>
+
+  <!-- 没看完 -->
+  <section id="view-unfinished" class="hidden">
+    <p id="unf-count-text" class="result-count"></p>
+    <div id="unf-cards" class="cards"></div>
+    <p id="unf-empty" class="empty-tip hidden">没有没看完的番。</p>
+  </section>
+
+  <!-- 续集待看 -->
+  <section id="view-sequels" class="hidden">
+    <p id="seq-count-text" class="result-count"></p>
+    <div id="seq-groups"></div>
+    <p id="seq-empty" class="empty-tip hidden">没有待看的续集。</p>
+  </section>
+
+  <!-- 新番导视 -->
+  <section id="view-seasons" class="hidden">
+    <div id="season-pills" class="chips"></div>
+    <p id="season-count-text" class="result-count"></p>
+    <div id="season-cards" class="cards"></div>
+    <p id="season-empty" class="empty-tip hidden">这一季还没有数据。</p>
+  </section>
+
+  <!-- 系列详情（从图鉴「系列」视图点封面进来） -->
+  <section id="view-series" class="hidden">
+    <div class="series-head">
+      <button id="btn-series-back" class="btn btn-ghost">← 返回图鉴</button>
+      <h3 id="series-title" class="series-title"></h3>
+      <span id="series-count-text" class="result-count"></span>
+    </div>
+    <div id="series-cards" class="cards"></div>
+  </section>
+
+  <!-- 媒体（GalGame / 小说 / 漫画共用一个视图，按当前页签的 kind 渲染） -->
+  <section id="view-media" class="hidden">
+    <div class="toolbar">
+      <input id="media-search" type="search" placeholder="搜索名称…" autocomplete="off">
+      <button id="btn-media-add" class="btn btn-primary">＋ 记一条</button>
+    </div>
+    <div id="media-series-head" class="series-head hidden">
+      <button id="btn-media-series-back" class="btn btn-ghost">← 返回全部</button>
+      <h3 id="media-series-title" class="series-title"></h3>
+    </div>
+    <p id="media-count-text" class="result-count"></p>
+    <div id="media-cards" class="cards"></div>
+    <p id="media-empty" class="empty-tip hidden">这里还空着。</p>
   </section>
 
   <!-- 收藏 -->
@@ -217,6 +271,10 @@
     <div id="tag-stats"></div>
     <p id="tag-stats-empty" class="stats-note hidden">还没有标签。在编辑弹窗里给番打上标签，这里就会有排行。</p>
 
+    <h3 class="section-title">最长情系列 Top 10</h3>
+    <ol id="series-top-list" class="longest-list"></ol>
+    <p id="series-top-empty" class="stats-note hidden">还没有多部作品的系列。在编辑弹窗里给同系列的番填上同一个系列名，这里就会有排行。</p>
+
     <!-- 年度报告海报（仅主人可见） -->
     <div id="poster-controls" class="poster-controls hidden">
       <h3 class="section-title">年度报告海报</h3>
@@ -256,6 +314,8 @@
     </label>
     <label class="checkbox"><input id="f-rewatch" type="checkbox"> 这是二刷</label>
     <label class="checkbox"><input id="f-favorite" type="checkbox"> 收藏 ★</label>
+    <label class="checkbox"><input id="f-unfinished" type="checkbox"> 没看完（只看了一部分）</label>
+    <label>系列<input id="f-series" type="text" maxlength="60" list="series-suggestions" placeholder="可留空，如：物语系列"><datalist id="series-suggestions"></datalist></label>
     <label>我的评分<input id="f-rating" type="number" min="1" max="10" step="0.1" placeholder="1 ~ 10，可留空，如 9.0"></label>
     <label>标签<input id="f-tags" type="text" maxlength="200" placeholder="用逗号分隔，如：异世界，治愈"></label>
     <div id="tag-presets" class="tag-presets"></div>
@@ -265,6 +325,28 @@
       <button type="button" id="btn-delete" class="btn btn-danger hidden">删除</button>
       <span class="spacer"></span>
       <button type="button" id="btn-cancel" class="btn btn-ghost">取消</button>
+      <button type="submit" class="btn btn-primary">保存</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- 媒体（GalGame / 小说 / 漫画）新增 / 编辑 -->
+<dialog id="media-dialog">
+  <form id="media-form" method="dialog">
+    <h3 id="media-dialog-title">记一条</h3>
+    <label>名称<input id="m-name" required maxlength="120" placeholder="例如：千恋万花"></label>
+    <label><span id="m-release-label">发售日期</span><input id="m-release" type="date"></label>
+    <label><span id="m-finished-label">通关日期</span><input id="m-finished" type="date"></label>
+    <label id="m-count-row"><span id="m-count-label">卷数</span><input id="m-count" type="number" min="0" max="9999" placeholder="可留空"></label>
+    <label class="checkbox"><input id="m-favorite" type="checkbox"> 收藏 ★</label>
+    <label>我的评分<input id="m-rating" type="number" min="1" max="10" step="0.1" placeholder="1 ~ 10，可留空，如 9.0"></label>
+    <label>系列<input id="m-series" type="text" maxlength="60" list="media-series-suggestions" placeholder="可留空"><datalist id="media-series-suggestions"></datalist></label>
+    <label>备注<input id="m-note" type="text" maxlength="200" placeholder="可留空"></label>
+    <label>封面链接<input id="m-cover" type="text" placeholder="可留空，填图片网址"></label>
+    <div class="dialog-actions">
+      <button type="button" id="btn-media-delete" class="btn btn-danger hidden">删除</button>
+      <span class="spacer"></span>
+      <button type="button" id="btn-media-cancel" class="btn btn-ghost">取消</button>
       <button type="submit" class="btn btn-primary">保存</button>
     </div>
   </form>
