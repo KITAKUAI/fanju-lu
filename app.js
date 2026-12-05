@@ -372,7 +372,8 @@
     } catch (e) { /* 忽略存储失败 */ }
   }
   function gateOpen() {
-    return isPlaceholder || !!currentUser || accessChoice !== 'undecided';
+    // 软件版永远先进内容，门禁不拦；网页版维持「选过登录方式或已登录」才放行
+    return isPlaceholder || inShell() || !!currentUser || accessChoice !== 'undecided';
   }
 
   // ---------- 本地数据快照与离线待传队列 ----------
@@ -427,6 +428,19 @@
     const ops = loadPendingOps();
     ops.push(op);
     savePendingOps(ops);
+    uploadPromptDismissed = false;   // 有新修改攒下时，重新向主人征求上传同意
+  }
+  // 上传同意（phase 25）：本地修改攒够后不自动上传——主人在线时亮出横幅，
+  // 点「上传到云端」才传；点「先不」本次会话不再打扰，下次打开还会再问。
+  let uploadPromptDismissed = false;
+  function refreshUploadBanner() {
+    if (!els.uploadBanner) return;
+    const n = loadPendingOps().length;
+    const show = !!db && canEdit() && n > 0 && !uploadPromptDismissed;
+    els.uploadBanner.classList.toggle('hidden', !show);
+    if (show) {
+      els.uploadBannerText.textContent = '本机有 ' + n + ' 处修改还没上传到云端（只存在这台设备上）。';
+    }
   }
   // 把一次字段修改折进待传队列：目标是本地新建的记录就并进它的 create，
   // 是云端记录就并进已有的 update（没有就新排一条），避免队列里堆重复操作。
@@ -489,6 +503,7 @@
     records = mergedRecords();
     saveRecordsSnapshot();
     renderAll();
+    refreshUploadBanner();
   }
   // 能直写云端的场合：主人本人 + 联网 + 队列里没有攒着的修改（保顺序）。
   function ownerDirect() {
@@ -529,12 +544,16 @@
       if (sent) showNotice('☁️ 已把本机的 ' + sent + ' 处修改传上云端。');
     } catch (e) { /* 还是没网：剩下的留着下次再传 */ }
     opsFlushing = false;
+    refreshUploadBanner();
   }
 
   // ---------- DOM ----------
   const $ = (id) => document.getElementById(id);
   const els = {
     notice: $('notice-bar'), userInfo: $('user-info'), readonlyBadge: $('readonly-badge'),
+    uploadBanner: $('upload-banner'), uploadBannerText: $('upload-banner-text'),
+    btnUploadNow: $('btn-upload-now'), btnUploadLater: $('btn-upload-later'),
+    homeGuestSub: $('home-guest-sub'),
     btnLogin: $('btn-login'), btnLogin2: $('btn-login-2'), btnLogout: $('btn-logout'),
     viewLogin: $('view-login'), viewHome: $('view-home'),
     viewCatalogue: $('view-catalogue'), viewStats: $('view-stats'),
@@ -627,10 +646,17 @@
   function canEdit() {
     return !isPlaceholder && accessMode === 'owner' && isOwner();
   }
-  // 本地可改（phase 24）：选过登录方式的人都能改本地数据（新增/编辑/删除/
-  // 收藏先存本机），只有上传云端需要主人——canEdit 仍是云端写入的门槛。
+  // 在安卓软件壳里运行（壳的 UA 带 FanjuApp/）。软件版与网页版的门槛不同：
+  // 软件版先进内容、不登录也能改本地；网页版游客只读。
+  function inShell() {
+    return typeof navigator !== 'undefined' && /FanjuApp\//.test(navigator.userAgent || '');
+  }
+  // 本地可改（phase 25）：软件版不登录就能改本地数据；网页版只有主人能改
+  // （游客/普通账号只读）。上传云端始终只有主人、且要经主人点同意。
   function canEditLocal() {
-    return !isPlaceholder && gateOpen();
+    if (isPlaceholder) return false;
+    if (inShell()) return true;
+    return canEdit();
   }
   // 是否以 Google 账号登录（主人与登录了其他账号的人都算；
   // 游客模式与还没选登录方式时不算）。主页的随机重温与顶部统计行按它显隐。
@@ -668,10 +694,13 @@
     els.wlAddBox.classList.toggle('hidden', !edit);
     // 访客记录标签只有主人能看到（访客、登录了其他账号的人、未选登录方式时一律隐藏）
     els.tabVisits.classList.toggle('hidden', !(accessMode === 'owner' && isOwner()));
-    // 本地模式标记：不是主人时显示，说明修改只存本机、上传需主人登录
+    // 身份标记：不是主人时显示。软件版是「本地模式」（能改、只存本机）；
+    // 网页版非主人是真正的只读浏览。
     const showReadonly = !isPlaceholder && !isOwner() && gateOpen();
     els.readonlyBadge.classList.toggle('hidden', !showReadonly);
-    if (showReadonly) els.readonlyBadge.textContent = '本地模式：修改只存本机';
+    if (showReadonly) {
+      els.readonlyBadge.textContent = inShell() ? '本地模式：修改只存本机' : '只读浏览';
+    }
     if (!edit) {
       els.seedBox.classList.add('hidden');
       els.btnEnrich.classList.add('hidden');
@@ -695,10 +724,15 @@
       els.homeAuthSub.textContent = member
         ? '这个账号可以在本机新增、修改（只存本地），上传云端需主人账号。'
         : '你是主人账号，可以记新番、修改和删除记录。';
-    } else if (accessMode === 'guest' && guestChosen) {
+    } else if (accessMode === 'guest' && (guestChosen || inShell())) {
       els.homeAuthSignedout.classList.add('hidden');
       els.homeAuthSignedin.classList.add('hidden');
       els.homeAuthGuest.classList.remove('hidden');
+      if (els.homeGuestSub) {
+        els.homeGuestSub.textContent = inShell()
+          ? '软件版可以不登录：直接浏览、记番、改记录，都存在本机；登录主人账号并经你同意后才会上传云端。'
+          : '你正在以游客身份浏览，只能看全部目录和统计，不能新增或修改记录。';
+      }
     } else {
       els.homeAuthGuest.classList.add('hidden');
       els.homeAuthSignedin.classList.add('hidden');
@@ -888,12 +922,18 @@
   function rechooseAccess() {
     accessChoice = 'undecided';
     guestChosen = false;
+    if (inShell()) {
+      // 软件版没有「锁回去」这回事：重新选择后仍以本地访客身份先进内容
+      accessChoice = 'guest';
+    }
     persistAccessChoice();
     if (currentUser && auth) auth.signOut();
     state.view = 'home';
     applyAccessUI();
     applyView();
-    showNotice('已退出当前登录方式，请重新选择：主人用 Google 登录，或游客登录（可先在本地记番）。');
+    showNotice(inShell()
+      ? '已退出登录，现在是本地访客模式：可以继续浏览和记番（存本机）。'
+      : '已退出当前登录方式，请重新选择：主人用 Google 登录，或游客登录（可先在本地记番）。');
   }
   els.btnRechooseGuest.addEventListener('click', rechooseAccess);
   els.btnRechooseUser.addEventListener('click', rechooseAccess);
@@ -2264,7 +2304,7 @@
           // 本地先行：修改折进待传队列，界面立刻生效，等主人上传
           queueUpdate(editingId, data);
           applyLocalChange();
-          showNotice('💾 已存到本机；上传云端需主人登录，届时会自动同步。');
+          showNotice('💾 已存到本机；上传云端需主人登录并点同意。');
         }
       } else {
         // 新增：主人直写场合先试直接存云端，8 秒没存上（网络太差）就转本地；
@@ -2285,7 +2325,7 @@
           queueOp({ op: 'create', tempId: 'local-' + Date.now(), data });
           pendingWatchlistId = null;   // 想看条目等上传成功时由 flushPendingOps 按名同步移除
           applyLocalChange();
-          showNotice('💾 已存到本机；联网且主人登录后会自动传上云端。');
+          showNotice('💾 已存到本机；主人登录后经你同意才会上传云端。');
         } else {
           // 从想看清单「看完了」进来的：新记录保存成功后，把那条想看条目自动移除
           let fromWlId = null;
@@ -3887,7 +3927,17 @@
     renderAll();
     applyAccessUI();
   }
-  window.addEventListener('online', () => { flushPendingOps(); });
+  window.addEventListener('online', () => { refreshUploadBanner(); });
+  els.btnUploadNow.addEventListener('click', async () => { await flushPendingOps(); });
+  els.btnUploadLater.addEventListener('click', () => {
+    uploadPromptDismissed = true;
+    refreshUploadBanner();
+  });
+  if (inShell() && accessMode === 'pending') {
+    // 软件版先进内容：不等登录状态回来，先以本地访客身份打开（数据用本地
+    // 快照顶着），登录是之后可选的事。
+    accessMode = 'guest';
+  }
   // 离线持久化：断网也能看上次同步到本机的数据，离线新增先排队、联网自动上传。
   // 先试多标签同步版；某些 WebView（安卓应用壳）缺 Web Locks 等能力会失败，
   // 失败就退回单标签版——壳里本来也只有一个标签，别让离线能力整个丢掉。
@@ -3910,8 +3960,7 @@
     // 跳转回来后 onAuthStateChanged 会自动接住登录结果，无需额外处理。
     const standalone = window.matchMedia('(display-mode: standalone)').matches
       || (typeof navigator !== 'undefined' && navigator.standalone === true);
-    const inShell = typeof navigator !== 'undefined' && /FanjuApp\//.test(navigator.userAgent || '');
-    const p = (standalone || inShell) ? auth.signInWithRedirect(provider) : auth.signInWithPopup(provider);
+    const p = (standalone || inShell()) ? auth.signInWithRedirect(provider) : auth.signInWithPopup(provider);
     p.catch((err) => alert('登录失败：' + err.message));
   }
   els.btnLogin.addEventListener('click', doLogin);
@@ -3920,8 +3969,10 @@
   els.btnLoginHome2.addEventListener('click', doLogin);
   els.btnLogout.addEventListener('click', () => {
     // 退出登录 = 回到「未选登录方式」：清掉游客选择，全部目录/统计重新锁定
+    // （软件版例外：退回本地访客模式，内容照常进）
     accessChoice = 'undecided';
     guestChosen = false;
+    if (inShell()) accessChoice = 'guest';
     persistAccessChoice();
     auth.signOut();
   });
@@ -3974,7 +4025,7 @@
         saveRecordsSnapshot();
         els.seedBox.classList.toggle('hidden', !(canEdit() && records.length === 0));
         renderAll();
-        flushPendingOps();   // 云端数据到位后，把本地攒的修改补传上去（仅主人）
+        refreshUploadBanner();   // 有本地修改攒着时，向主人征求上传同意（不自动传）
         maybeAutoEnrich();   // 记录到位后，若 enrich 已取到则自动补全一次（仅主人）
         maybeAutoRenames();  // 改名同理：renames 已取到则按 Bangumi 官方名改名一次（仅主人）
         maybeAutoImports();  // 补录同理：imports 已取到则把清单里缺的记录建好（仅主人）
@@ -3983,11 +4034,17 @@
       seqUnsubscribe = subscribeSequelMarks();
       mediaUnsubscribe = subscribeMediaItems();
     } else {
-      // 访客只读模式：未登录时也尝试公开读取 records，供他人只读浏览全部目录与统计。
+      // 访客模式：未登录时也尝试公开读取 records 浏览全部目录与统计。
       // 若规则尚未放开公开读，监听会报错 → 回退到原来的登录提示页，不让页面崩。
+      // 软件版例外：先进内容——身份直接算本地访客、数据先用本地快照顶着，
+      // 公开读失败也不许把人赶回登录页。
       accessMode = 'pending';
-      records = [];
-      renderAll();
+      if (inShell()) {
+        accessMode = 'guest';
+      } else {
+        records = [];
+        renderAll();
+      }
       wlGuestUnsubscribe = subscribeWatchlist();
       seqGuestUnsubscribe = subscribeSequelMarks();
       mediaGuestUnsubscribe = subscribeMediaItems();
@@ -4001,8 +4058,8 @@
         setView(state.view);
         maybeLogOpenVisit();   // 访客会话开始：记一条「打开」
       }, () => {
-        accessMode = 'login';
-        records = [];
+        accessMode = inShell() ? 'guest' : 'login';
+        if (!inShell()) records = [];
         renderAll();
         setView(state.view);
         maybeLogOpenVisit();   // 公开读失败也算一次打开（身份记为未选择）

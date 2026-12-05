@@ -51,6 +51,13 @@
 </header>
 
 <div id="notice-bar" class="notice hidden"></div>
+<div id="upload-banner" class="notice upload-banner hidden">
+  <span id="upload-banner-text"></span>
+  <span class="upload-banner-actions">
+    <button id="btn-upload-now" class="btn btn-primary">上传到云端</button>
+    <button id="btn-upload-later" class="btn btn-ghost">先不</button>
+  </span>
+</div>
 
 <main>
   <!-- 未登录时（仅云端模式显示） -->
@@ -85,7 +92,7 @@
         </div>
         <div id="home-auth-guest" class="hidden">
           <p class="home-auth-title">👤 游客模式 <span class="readonly-badge">本地可编辑</span></p>
-          <p class="home-auth-sub">你正在以游客身份浏览，只能看全部目录和统计，不能新增或修改记录。</p>
+          <p class="home-auth-sub" id="home-guest-sub">你正在以游客身份浏览，只能看全部目录和统计，不能新增或修改记录。</p>
           <div class="home-auth-actions">
             <button id="btn-login-home-2" class="btn btn-primary">用 Google 登录</button>
             <button id="btn-rechoose-guest" class="btn btn-ghost">重新选择登录方式</button>
