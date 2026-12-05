@@ -397,6 +397,21 @@
     btn.setAttribute('aria-checked', on ? 'true' : 'false');
   }
   function refreshSettingsUI() {
+    // 账号行：登录状态 + 登录/退出入口（和外边顶栏、主页的按钮同一套动作）
+    if (els.setAccountInfo) {
+      if (isPlaceholder) {
+        els.setAccountInfo.textContent = '本地预览模式，无需登录';
+      } else if (currentUser) {
+        const who = currentUser.displayName || currentUser.email || '已登录账号';
+        els.setAccountInfo.textContent = '已登录：' + who + (isOwner() ? '（主人账号）' : '（普通账号）');
+      } else {
+        els.setAccountInfo.textContent = inShell()
+          ? '未登录：现在是本地模式，可以浏览、记番（都存本机）'
+          : '未登录：游客只能浏览，登录主人账号后可记番、改记录';
+      }
+    }
+    if (els.setLogin) els.setLogin.classList.toggle('hidden', !!currentUser || isPlaceholder);
+    if (els.setLogout) els.setLogout.classList.toggle('hidden', !currentUser || isPlaceholder);
     setSwitchBtn(els.setSnow, snowOn);
     setSwitchBtn(els.setTheme, currentTheme() === 'dark');
     const sv = startViewSetting();
@@ -751,6 +766,7 @@
     btnSettings: $('btn-settings'), settingsOverlay: $('settings-overlay'),
     settingsBackdrop: $('settings-backdrop'), settingsClose: $('settings-close'),
     setSnow: $('set-snow'), setTheme: $('set-theme'),
+    setAccountInfo: $('set-account-info'), setLogin: $('set-login'), setLogout: $('set-logout'),
     setStartHome: $('set-start-home'), setStartCatalogue: $('set-start-catalogue'),
     setLocalInfo: $('set-local-info'), setUploadNow: $('set-upload-now'),
     snowCanvas: $('snow-canvas'), btnGuideTagsToggle: $('btn-guide-tags-toggle'),
@@ -1120,6 +1136,14 @@
   if (els.setUploadNow) els.setUploadNow.addEventListener('click', async () => {
     await flushPendingOps();
     refreshSettingsUI();
+  });
+  if (els.setLogin) els.setLogin.addEventListener('click', () => {
+    closeSettings();
+    if (auth) doLogin();
+  });
+  if (els.setLogout) els.setLogout.addEventListener('click', () => {
+    closeSettings();
+    if (els.btnLogout) els.btnLogout.click();   // 复用顶栏退出按钮的同一套处理
   });
   applySnow();
   els.btnGoCatalogue.addEventListener('click', () => setView('catalogue'));
