@@ -351,20 +351,87 @@
   const ACCESS_CHOICE_KEY = 'fanju-access-choice';
   let accessChoice = 'undecided';
   try {
-    if (window.localStorage && window.localStorage.getItem(ACCESS_CHOICE_KEY) === 'guest') {
+    const savedChoice = window.localStorage && window.localStorage.getItem(ACCESS_CHOICE_KEY);
+    if (savedChoice === 'guest') {
       accessChoice = 'guest';
       guestChosen = true;
+    } else if (savedChoice === 'signed-in') {
+      // 登录选择也记住（主人要求：登录后保持登录、离线也能进软件浏览）。
+      // 这里记住的只是「进门方式」，能不能改数据仍由真实登录态决定。
+      accessChoice = 'signed-in';
     }
   } catch (e) { /* localStorage 不可用时按未选择处理 */ }
   function persistAccessChoice() {
     try {
       if (!window.localStorage) return;
-      if (accessChoice === 'guest') window.localStorage.setItem(ACCESS_CHOICE_KEY, 'guest');
-      else window.localStorage.removeItem(ACCESS_CHOICE_KEY);
+      if (accessChoice === 'guest' || accessChoice === 'signed-in') {
+        window.localStorage.setItem(ACCESS_CHOICE_KEY, accessChoice);
+      } else {
+        window.localStorage.removeItem(ACCESS_CHOICE_KEY);
+      }
     } catch (e) { /* 忽略存储失败 */ }
   }
   function gateOpen() {
     return isPlaceholder || !!currentUser || accessChoice !== 'undecided';
+  }
+
+  // ---------- 本地数据快照与离线待传队列 ----------
+  // records 快照：每次云端数据到达就把全量记录存进 localStorage；下次打开
+  // 先用快照把界面撑起来，不等登录恢复、不等云端——离线也能直接进软件看。
+  // 待传队列：离线时新增的记录先存这里并在界面上显示，联网且主人登录后
+  // 自动逐条传上云端（同名已存在则跳过，避免慢网络下重复建档）。
+  const RECORDS_SNAPSHOT_KEY = 'fanju-records-snapshot-v1';
+  const OUTBOX_KEY = 'fanju-outbox-v1';
+  function saveRecordsSnapshot() {
+    try {
+      if (!window.localStorage) return;
+      window.localStorage.setItem(RECORDS_SNAPSHOT_KEY, JSON.stringify({ ts: Date.now(), records }));
+    } catch (e) { /* 存不下就跳过，不影响正常使用 */ }
+  }
+  function loadRecordsSnapshot() {
+    try {
+      if (!window.localStorage) return null;
+      const raw = window.localStorage.getItem(RECORDS_SNAPSHOT_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || !Array.isArray(parsed.records) || !parsed.records.length) return null;
+      return parsed.records;
+    } catch (e) { return null; }
+  }
+  function loadOutbox() {
+    try {
+      if (!window.localStorage) return [];
+      const parsed = JSON.parse(window.localStorage.getItem(OUTBOX_KEY) || '[]');
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) { return []; }
+  }
+  function saveOutbox(list) {
+    try {
+      if (window.localStorage) window.localStorage.setItem(OUTBOX_KEY, JSON.stringify(list));
+    } catch (e) { /* 忽略存储失败 */ }
+  }
+  let outboxFlushing = false;
+  async function flushOutbox() {
+    if (outboxFlushing || !db || !canEdit()) return;
+    const list = loadOutbox();
+    if (!list.length) return;
+    outboxFlushing = true;
+    let sent = 0;
+    try {
+      for (const item of list.slice()) {
+        const idx = list.indexOf(item);
+        if (idx === -1) continue;
+        if (!records.some((r) => r.name === item.name && String(r.id).indexOf('local-') !== 0)) {
+          await db.collection('records').add(item);
+          sent++;
+          await syncWatchlistOnRecordCreate(item.name, null);
+        }
+        list.splice(idx, 1);
+        saveOutbox(list);
+      }
+      if (sent) showNotice('☁️ 已把离线时记的 ' + sent + ' 部番传上云端。');
+    } catch (e) { /* 还是没网：剩下的留着下次再传 */ }
+    outboxFlushing = false;
   }
 
   // ---------- DOM ----------
@@ -2084,16 +2151,40 @@
       if (editingId) {
         await db.collection('records').doc(editingId).set(data);
       } else {
-        await db.collection('records').add(data);
-        // 从想看清单「看完了」进来的：新记录保存成功后，把那条想看条目自动移除
-        let fromWlId = null;
-        if (pendingWatchlistId) {
-          fromWlId = pendingWatchlistId;
-          pendingWatchlistId = null;
-          try { await db.collection('watchlist').doc(fromWlId).delete(); } catch (e) { /* 移除失败不影响保存结果 */ }
+        // 新增：先试直接存云端。浏览器明确离线、或 8 秒还没存上（网络太差），
+        // 就先存进本机待传队列——界面上立刻能看到，联网后自动上传。
+        let saved = false;
+        if (!(typeof navigator !== 'undefined' && navigator.onLine === false)) {
+          try {
+            await Promise.race([
+              db.collection('records').add(data),
+            new Promise((_, reject) => setTimeout(() => reject(new Error('fanju-offline')), 8000))
+          ]);
+          saved = true;
+          } catch (err) {
+            if (!err || err.message !== 'fanju-offline') throw err;
+          }
         }
-        // 全局同步：手动新增的番若在想看清单里有匹配条目，一并移除（那条已在上面处理则跳过）
-        await syncWatchlistOnRecordCreate(data.name, fromWlId);
+        if (!saved) {
+          const out = loadOutbox();
+          out.push(data);
+          saveOutbox(out);
+          pendingWatchlistId = null;   // 想看条目等上传成功时由 flushOutbox 里按名同步移除
+          records = records.concat([normalizeRecord(Object.assign({ id: 'local-' + Date.now() }, data))]);
+          saveRecordsSnapshot();
+          renderAll();
+          showNotice('📴 网络连不上，已先存到本机；联网后会自动传上云端。');
+        } else {
+          // 从想看清单「看完了」进来的：新记录保存成功后，把那条想看条目自动移除
+          let fromWlId = null;
+          if (pendingWatchlistId) {
+            fromWlId = pendingWatchlistId;
+            pendingWatchlistId = null;
+            try { await db.collection('watchlist').doc(fromWlId).delete(); } catch (e) { /* 移除失败不影响保存结果 */ }
+          }
+          // 全局同步：手动新增的番若在想看清单里有匹配条目，一并移除（那条已在上面处理则跳过）
+          await syncWatchlistOnRecordCreate(data.name, fromWlId);
+        }
       }
       els.dialog.close();
     } catch (err) {
@@ -3670,9 +3761,20 @@
   }
 
   // 云端模式
+  // 离线快进：不等登录恢复、不等云端，先用本机快照把界面撑起来（有快照时），
+  // 门禁也按记住的登录方式先放行浏览；云端数据到了会自动替换成最新。
+  const bootSnapshot = loadRecordsSnapshot();
+  if (bootSnapshot) {
+    records = bootSnapshot.map((r) => normalizeRecord(r));
+  }
   firebase.initializeApp(cfg);
   auth = firebase.auth();
   db = firebase.firestore();
+  if (bootSnapshot) {
+    renderAll();
+    applyAccessUI();
+  }
+  window.addEventListener('online', () => { flushOutbox(); });
   // 离线持久化：断网也能看上次同步到本机的数据，离线新增先排队、联网自动上传。
   // 先试多标签同步版；某些 WebView（安卓应用壳）缺 Web Locks 等能力会失败，
   // 失败就退回单标签版——壳里本来也只有一个标签，别让离线能力整个丢掉。
@@ -3720,9 +3822,10 @@
       mediaEnrichAutoDone = false;  // 媒体补全同理
       renamesAutoDone = false;      // 自动改名同理
       importsAutoDone = false;      // 自动补录同理
-    } else if (accessChoice === 'signed-in') {
-      accessChoice = 'undecided';   // 刚退出登录 → 回到未选状态
     }
+    // 注意：登录态一时恢复不出来（离线 / 壳里慢）时不要把记住的登录方式清掉——
+    // 浏览门禁靠它先放行，编辑权限仍由 canEdit() 的真实登录态把关；退出登录
+    // 的按钮处理里会明确清回 undecided。
     persistAccessChoice();
     els.btnLogin.classList.toggle('hidden', !!user);
     els.btnLogout.classList.toggle('hidden', !user);
@@ -3754,8 +3857,10 @@
       maybeLogOpenVisit();
       unsubscribe = db.collection('records').onSnapshot((snap) => {
         records = snap.docs.map((d) => normalizeRecord(Object.assign({ id: d.id }, d.data())));
+        saveRecordsSnapshot();
         els.seedBox.classList.toggle('hidden', !(canEdit() && records.length === 0));
         renderAll();
+        flushOutbox();       // 云端数据到位后，把离线攒的新记录补传上去
         maybeAutoEnrich();   // 记录到位后，若 enrich 已取到则自动补全一次（仅主人）
         maybeAutoRenames();  // 改名同理：renames 已取到则按 Bangumi 官方名改名一次（仅主人）
         maybeAutoImports();  // 补录同理：imports 已取到则把清单里缺的记录建好（仅主人）
@@ -3775,6 +3880,7 @@
       guestUnsubscribe = db.collection('records').onSnapshot((snap) => {
         accessMode = 'guest';
         records = snap.docs.map((d) => normalizeRecord(Object.assign({ id: d.id }, d.data())));
+        saveRecordsSnapshot();
         hideNotice();
         renderAll();
         setView(state.view);
