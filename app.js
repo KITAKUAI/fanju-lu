@@ -439,6 +439,9 @@
     if (els.setUploadNow) {
       els.setUploadNow.classList.toggle('hidden', !(canEdit() && loadPendingOps().length > 0));
     }
+    if (els.setRowVisits) {
+      els.setRowVisits.classList.toggle('hidden', !isOwner());
+    }
   }
   function openSettings() {
     refreshSettingsUI();
@@ -785,6 +788,9 @@
     setSnow: $('set-snow'), setTheme: $('set-theme'),
     setAccountInfo: $('set-account-info'), setLogin: $('set-login'), setLogout: $('set-logout'),
     setResetLocal: $('set-reset-local'), btnTop: $('btn-top'),
+    btnToolsToggle: $('btn-tools-toggle'), toolsBody: $('tools-body'),
+    btnSeasonToolsToggle: $('btn-season-tools-toggle'), seasonToolsBody: $('season-tools-body'),
+    setVisits: $('set-visits'), setRowVisits: $('set-row-visits'),
     setStartHome: $('set-start-home'), setStartCatalogue: $('set-start-catalogue'),
     setLocalInfo: $('set-local-info'), setUploadNow: $('set-upload-now'),
     snowCanvas: $('snow-canvas'), btnGuideTagsToggle: $('btn-guide-tags-toggle'),
@@ -896,7 +902,7 @@
     // 导出 Excel 只对主人开放：访客与登录了其他账号的人都看不到按钮（函数本身也会拦截）
     const exportOk = isPlaceholder || isOwner();
     els.btnExport.classList.toggle('hidden', !exportOk);
-    els.btnExportHome.classList.toggle('hidden', !exportOk);
+    if (els.btnExportHome) els.btnExportHome.classList.toggle('hidden', !exportOk);
     // 门禁未开时，全部目录/统计/收藏/想看等标签呈锁定样式（点击会回到主页并提示先选登录方式）
     const locked = !gateOpen();
     els.tabCatalogue.classList.toggle('locked', locked);
@@ -917,7 +923,7 @@
     els.posterControls.classList.toggle('hidden', !(isPlaceholder || isOwner()));
     els.wlAddBox.classList.toggle('hidden', !localEdit);
     // 访客记录标签只有主人能看到（访客、登录了其他账号的人、未选登录方式时一律隐藏）
-    els.tabVisits.classList.toggle('hidden', !(accessMode === 'owner' && isOwner()));
+    if (els.tabVisits) els.tabVisits.classList.toggle('hidden', !(accessMode === 'owner' && isOwner()));
     // 身份标记：不是主人时显示。软件版是「本地模式」（能改、只存本机）；
     // 网页版非主人是真正的只读浏览。
     const showReadonly = !isPlaceholder && !isOwner() && gateOpen();
@@ -977,7 +983,7 @@
     els.tabGames.classList.toggle('active', view === 'media' && state.mediaKind === 'game');
     els.tabNovels.classList.toggle('active', view === 'media' && state.mediaKind === 'novel');
     els.tabManga.classList.toggle('active', view === 'media' && state.mediaKind === 'manga');
-    els.tabVisits.classList.toggle('active', view === 'visits');
+    if (els.tabVisits) els.tabVisits.classList.toggle('active', view === 'visits');
     const browse = canBrowse();
     els.viewLogin.classList.toggle('hidden', browse);
     els.viewHome.classList.toggle('hidden', !browse || view !== 'home');
@@ -1121,7 +1127,7 @@
   els.tabGames.addEventListener('click', () => setMediaKind('game'));
   els.tabNovels.addEventListener('click', () => setMediaKind('novel'));
   els.tabManga.addEventListener('click', () => setMediaKind('manga'));
-  els.tabVisits.addEventListener('click', () => setView('visits'));
+  if (els.tabVisits) els.tabVisits.addEventListener('click', () => setView('visits'));
   // 深色模式切换（选择会记到 localStorage，下次打开保持）
   els.btnTheme.addEventListener('click', () => {
     applyTheme(currentTheme() === 'dark' ? 'light' : 'dark');
@@ -1185,11 +1191,55 @@
   }
   window.addEventListener('resize', syncToolsTop);
   syncToolsTop();
-  // 回到顶部按钮：滚过一段距离才出现
+  // ---------- 工具栏展开/收起（phase 30） ----------
+  let toolsCollapsed = false;
+  let seasonToolsCollapsed = false;
+  function applyToolsCollapsed() {
+    if (els.toolsBody) els.toolsBody.classList.toggle('hidden', toolsCollapsed);
+    if (els.btnToolsToggle) {
+      els.btnToolsToggle.textContent = toolsCollapsed ? '展开 ▾' : '收起 ▴';
+      els.btnToolsToggle.setAttribute('aria-expanded', toolsCollapsed ? 'false' : 'true');
+    }
+    if (els.seasonToolsBody) els.seasonToolsBody.classList.toggle('hidden', seasonToolsCollapsed);
+    if (els.btnSeasonToolsToggle) {
+      els.btnSeasonToolsToggle.textContent = seasonToolsCollapsed ? '展开 ▾' : '收起 ▴';
+      els.btnSeasonToolsToggle.setAttribute('aria-expanded', seasonToolsCollapsed ? 'false' : 'true');
+    }
+    syncToolsTop();
+  }
+  if (els.btnToolsToggle) els.btnToolsToggle.addEventListener('click', () => {
+    toolsCollapsed = !toolsCollapsed;
+    applyToolsCollapsed();
+  });
+  if (els.btnSeasonToolsToggle) els.btnSeasonToolsToggle.addEventListener('click', () => {
+    seasonToolsCollapsed = !seasonToolsCollapsed;
+    applyToolsCollapsed();
+  });
+  if (els.setVisits) els.setVisits.addEventListener('click', () => {
+    closeSettings();
+    setView('visits');
+  });
+  // 回到顶部 + 工具栏自动收起（phase 30 合并为一个滚动监听）：
+  // 向下翻页（内容往上滑）超过一段距离，目录/导视的大工具栏和顶部导航
+  // 自动收起，只留搜索框与计数；重新展开只能点各自的展开按钮。
+  let lastScrollY = window.scrollY || 0;
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY || 0;
+    if (els.btnTop) els.btnTop.classList.toggle('hidden', y < 600);
+    if (y > lastScrollY + 8 && y > 180) {
+      if (!toolsCollapsed) { toolsCollapsed = true; applyToolsCollapsed(); }
+      if (!seasonToolsCollapsed) { seasonToolsCollapsed = true; applyToolsCollapsed(); }
+      if (!navCollapsed && state.view !== 'home' && els.tabsNav && !els.tabsNav.classList.contains('hidden')) {
+        navCollapsed = true;
+        try {
+          if (window.localStorage) window.localStorage.setItem(NAV_COLLAPSED_KEY, '1');
+        } catch (e) { /* 忽略 */ }
+        applyNavVisibility();
+      }
+    }
+    lastScrollY = y;
+  }, { passive: true });
   if (els.btnTop) {
-    window.addEventListener('scroll', () => {
-      els.btnTop.classList.toggle('hidden', window.scrollY < 600);
-    }, { passive: true });
     els.btnTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
   }
   applySnow();
@@ -1280,6 +1330,15 @@
     };
     // 时期先后（2019~2023 最早，其余按年份），用于无日期记录之间的排序
     const periodRank = (r) => (r.status === BASE_PERIOD ? 0 : (parseInt(r.status, 10) || 9999));
+    // 新 → 旧（phase 30 修正）：有日期的按日期倒序排在最前，没日期的排最后
+    // （没日期的之间按时期倒序）。旧写法是把旧→新整体反转，没日期的也顶到
+    // 最前，两个方向开头看起来一模一样，被用户报「两个排行没变化」。
+    const byDateDesc = (a, b) => {
+      if (!a.date && !b.date) return periodRank(b) - periodRank(a);
+      if (!a.date) return 1;
+      if (!b.date) return -1;
+      return a.date > b.date ? -1 : a.date < b.date ? 1 : 0;
+    };
     // 默认排序（旧 → 新）：没有看完日期的记录视为最早；
     // 两条都无日期时先按时期先后、再保持原有顺序（Array.sort 稳定）
     const byDateAsc = (a, b) => {
@@ -1302,7 +1361,7 @@
       return a.releaseDate > b.releaseDate ? -1 : a.releaseDate < b.releaseDate ? 1 : 0;
     };
     switch (state.sort) {
-      case 'date-desc': list.sort((a, b) => byDate(b, a)); break;
+      case 'date-desc': list.sort(byDateDesc); break;
       case 'date-asc': list.sort(byDateAsc); break;
       case 'release-asc': list.sort(byReleaseAsc); break;
       case 'release-desc': list.sort(byReleaseDesc); break;
@@ -3027,7 +3086,7 @@
     XLSX.writeFile(buildExportWorkbook(), '番剧录-导出.xlsx');
   }
   els.btnExport.addEventListener('click', doExport);
-  els.btnExportHome.addEventListener('click', doExport);
+  if (els.btnExportHome) els.btnExportHome.addEventListener('click', doExport);
 
   // ---------- 想看清单（watchlist 集合） ----------
   // 结构：{name, note, coverUrl, releaseDate, summary, createdAt}——封面 / 首播 /

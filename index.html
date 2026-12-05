@@ -46,7 +46,6 @@
     <button id="tab-novels" class="tab"><img class="tab-icon" src="nav-novel.png" alt=""><span class="tab-label">小说</span></button>
     <button id="tab-manga" class="tab"><img class="tab-icon" src="nav-manga.png" alt=""><span class="tab-label">漫画</span></button>
     <button id="tab-stats" class="tab"><img class="tab-icon" src="nav-stats.png" alt=""><span class="tab-label">统计</span></button>
-    <button id="tab-visits" class="tab hidden"><img class="tab-icon" src="nav-visits.png" alt=""><span class="tab-label">访客记录</span></button>
   </nav>
 </header>
 
@@ -78,7 +77,6 @@
         <button id="btn-go-catalogue" class="btn btn-primary btn-large">📚 进入全部目录</button>
         <button id="btn-go-stats" class="btn btn-ghost btn-large">📊 查看统计</button>
         <button id="btn-add-home" class="btn btn-ghost btn-large hidden">＋ 记一部</button>
-        <button id="btn-export-home" class="btn btn-ghost btn-large">导出 Excel</button>
       </div>
       <!-- 登录方式（仅云端模式、按登录状态切换内容） -->
       <div id="home-auth-panel" class="home-auth hidden">
@@ -121,10 +119,15 @@
 
   <!-- 全部目录 -->
   <section id="view-catalogue" class="hidden">
-    <div class="sticky-tools">
-    <div class="toolbar">
-      <input id="search" type="search" placeholder="搜索片名…" autocomplete="off">
-      <select id="sort">
+    <div class="sticky-tools" id="catalogue-tools">
+      <div class="tools-slim">
+        <input id="search" type="search" placeholder="搜索片名…" autocomplete="off">
+        <p id="result-count" class="result-count"></p>
+        <button id="btn-tools-toggle" class="btn btn-ghost" aria-expanded="true">收起 ▴</button>
+      </div>
+      <div id="tools-body">
+      <div class="toolbar">
+        <select id="sort">
         <option value="date-asc" selected>看完日期 · 旧 → 新</option>
         <option value="date-desc">看完日期 · 新 → 旧</option>
         <option value="release-desc">首播 · 新 → 旧</option>
@@ -134,8 +137,6 @@
         <option value="name">片名</option>
       </select>
       <button id="btn-add" class="btn btn-primary">＋ 记一部</button>
-      <button id="btn-enrich" class="btn btn-ghost hidden">应用补全数据</button>
-      <button id="btn-export" class="btn btn-ghost">导出 Excel</button>
       <span class="view-toggle" role="group" aria-label="全部目录视图切换">
         <button id="btn-view-list" class="btn btn-toggle active">☰ 列表</button>
         <button id="btn-view-wall" class="btn btn-toggle">▦ 海报墙</button>
@@ -157,7 +158,7 @@
       </div>
       <div id="tag-filters" class="chips tag-filter-row hidden"></div>
     </div>
-    <p id="result-count" class="result-count"></p>
+      </div>
     </div>
     <div id="seed-box" class="seed-box hidden">
       <p>云端还是空的。把内置的 364 条初始记录一次导入吗？</p>
@@ -196,11 +197,17 @@
 
   <!-- 新番导视 -->
   <section id="view-seasons" class="hidden">
-    <div class="sticky-tools">
-    <div id="season-pills" class="chips"></div>
-    <button id="btn-guide-tags-toggle" class="btn btn-ghost filters-toggle hidden" aria-expanded="true">标签 ▾</button>
-    <div id="season-tag-filters" class="chips tag-filter-row hidden"></div>
-    <p id="season-count-text" class="result-count"></p>
+    <div class="sticky-tools" id="season-tools">
+      <div class="tools-slim">
+        <span class="tools-slim-title">新番导视</span>
+        <p id="season-count-text" class="result-count"></p>
+        <button id="btn-season-tools-toggle" class="btn btn-ghost" aria-expanded="true">收起 ▴</button>
+      </div>
+      <div id="season-tools-body">
+      <div id="season-pills" class="chips"></div>
+      <button id="btn-guide-tags-toggle" class="btn btn-ghost filters-toggle hidden" aria-expanded="true">标签 ▾</button>
+      <div id="season-tag-filters" class="chips tag-filter-row hidden"></div>
+      </div>
     </div>
     <div id="season-cards" class="cards"></div>
     <p id="season-empty" class="empty-tip hidden">这一季还没有数据。</p>
@@ -373,6 +380,24 @@
         </span>
       </div>
       <div class="settings-row">
+        <div class="settings-label">📤 导出 Excel<span class="settings-desc">把全部记录导成和原表格一样的 Excel（仅主人）</span></div>
+        <span class="settings-actions">
+          <button id="btn-export" class="btn btn-primary">导出</button>
+        </span>
+      </div>
+      <div class="settings-row">
+        <div class="settings-label">🧩 应用补全数据<span class="settings-desc">把待补的封面、简介、首播日期填进记录（仅主人，有待补时才亮）</span></div>
+        <span class="settings-actions">
+          <button id="btn-enrich" class="btn btn-ghost hidden">应用补全数据</button>
+        </span>
+      </div>
+      <div class="settings-row" id="set-row-visits">
+        <div class="settings-label">🕵 访客记录<span class="settings-desc">谁在什么时候、用什么设备打开过番剧录（仅主人）</span></div>
+        <span class="settings-actions">
+          <button id="set-visits" class="btn btn-ghost">查看</button>
+        </span>
+      </div>
+      <div class="settings-row">
         <div class="settings-label">❄️ 下雪特效<span class="settings-desc">全局飘雪，所有页面都有，随时可关</span></div>
         <button id="set-snow" class="btn btn-ghost" role="switch">关</button>
       </div>
@@ -400,6 +425,7 @@
         </span>
       </div>
       <button id="settings-close-2" class="btn btn-primary settings-close-bottom">关闭</button>
+      <p class="settings-version">番剧录 v36</p>
     </div>
   </div>
 </div>

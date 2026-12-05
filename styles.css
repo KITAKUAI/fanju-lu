@@ -1026,3 +1026,10 @@ body { padding-bottom: env(safe-area-inset-bottom, 0px); }
 /* ---------- phase 29：设置入口移到底部 + 设置面板大关闭按钮 ---------- */
 .app-footer .footer-note { margin-top: 8px; }
 .settings-close-bottom { width: 100%; margin-top: 16px; padding: 12px; font-size: 15px; }
+
+/* ---------- phase 30：工具栏瘦身行与自动收起 ---------- */
+.tools-slim { display: flex; align-items: center; gap: 8px; }
+.tools-slim #search { flex: 1; min-width: 0; }
+.tools-slim .result-count { margin: 0; white-space: nowrap; }
+.tools-slim-title { font-weight: 700; white-space: nowrap; }
+.settings-version { text-align: center; color: var(--muted); font-size: 11px; margin: 10px 0 0; }
