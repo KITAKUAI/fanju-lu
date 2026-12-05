@@ -122,6 +122,7 @@
 
   <!-- 全部目录 -->
   <section id="view-catalogue" class="hidden">
+    <div class="sticky-tools">
     <div class="toolbar">
       <input id="search" type="search" placeholder="搜索片名…" autocomplete="off">
       <select id="sort">
@@ -158,6 +159,7 @@
       <div id="tag-filters" class="chips tag-filter-row hidden"></div>
     </div>
     <p id="result-count" class="result-count"></p>
+    </div>
     <div id="seed-box" class="seed-box hidden">
       <p>云端还是空的。把内置的 364 条初始记录一次导入吗？</p>
       <button id="btn-seed" class="btn btn-primary">导入初始数据（364 条）</button>
@@ -195,10 +197,12 @@
 
   <!-- 新番导视 -->
   <section id="view-seasons" class="hidden">
+    <div class="sticky-tools">
     <div id="season-pills" class="chips"></div>
     <button id="btn-guide-tags-toggle" class="btn btn-ghost filters-toggle hidden" aria-expanded="true">标签 ▾</button>
     <div id="season-tag-filters" class="chips tag-filter-row hidden"></div>
     <p id="season-count-text" class="result-count"></p>
+    </div>
     <div id="season-cards" class="cards"></div>
     <p id="season-empty" class="empty-tip hidden">这一季还没有数据。</p>
   </section>
@@ -390,12 +394,21 @@
           <button id="set-upload-now" class="btn btn-primary hidden">上传到云端</button>
         </span>
       </div>
+      <div class="settings-row">
+        <div class="settings-label">🧹 重置本地数据<span class="settings-desc">清掉本机存的快照重新从云端拉一份（云端不受影响）；目录里出现重复番时用它修</span></div>
+        <span class="settings-actions">
+          <button id="set-reset-local" class="btn btn-ghost">重置</button>
+        </span>
+      </div>
     </div>
   </div>
 </div>
 
 <!-- 全局下雪特效画布（设置里可关） -->
 <canvas id="snow-canvas" class="snow-canvas hidden"></canvas>
+
+<!-- 回到顶部（滚动一段后出现） -->
+<button id="btn-top" class="btn-top hidden" title="回到顶部" aria-label="回到顶部">⬆</button>
 
 <!-- 新增 / 编辑 -->
 <dialog id="record-dialog">

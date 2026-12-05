@@ -984,3 +984,41 @@ main > section:not(.hidden) { animation: viewIn .3s ease both; }
 }
 .app-header { padding-top: env(safe-area-inset-top, 0px); }
 body { padding-bottom: env(safe-area-inset-bottom, 0px); }
+
+/* ---------- phase 28：导航紧凑单行 + 工具栏吸顶 + 回到顶部 ---------- */
+.tabs {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tab { flex: 0 0 auto; }
+.tab-icon { width: 30px; height: 30px; border-radius: 11px; }
+.sticky-tools {
+  position: sticky;
+  top: var(--tools-top, 0px);
+  z-index: 15;
+  background: rgba(255, 247, 240, .92);
+  -webkit-backdrop-filter: blur(14px) saturate(1.5);
+  backdrop-filter: blur(14px) saturate(1.5);
+  border-radius: 0 0 14px 14px;
+  padding: 6px 4px 8px;
+  margin: 0 -4px 8px;
+}
+[data-theme="dark"] .sticky-tools { background: rgba(26, 21, 17, .92); }
+.btn-top {
+  position: fixed;
+  right: 16px;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  z-index: 40;
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  border: none;
+  background: #d94f3d;
+  color: #fff;
+  font-size: 19px;
+  box-shadow: 0 4px 14px rgba(160, 60, 40, .35);
+  cursor: pointer;
+}

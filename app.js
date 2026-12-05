@@ -534,7 +534,14 @@
       if (!raw) return null;
       const parsed = JSON.parse(raw);
       if (!parsed || !Array.isArray(parsed.records) || !parsed.records.length) return null;
-      return parsed.records;
+      // 快照也按 id 去重：旧版本存下的重复快照读出来时先洗一遍
+      const seen = new Set();
+      return parsed.records.filter((r) => {
+        if (!r || !r.id) return true;
+        if (seen.has(r.id)) return false;
+        seen.add(r.id);
+        return true;
+      });
     } catch (e) { return null; }
   }
   // 待传操作队列（phase 24 本地优先）：所有人都能改本地数据（新增/编辑/
@@ -618,7 +625,16 @@
   let cloudRecords = null;
   // 界面用的 records = 云端数据 + 按顺序叠加本地待传操作。
   function mergedRecords() {
-    const base = (cloudRecords || []).map((r) => Object.assign({}, r));
+    // 云端底稿先按 id 去重（保险：任何来源都不许同一条记录出现两遍）
+    const seenIds = new Set();
+    const base = [];
+    for (const r of (cloudRecords || [])) {
+      if (r && r.id) {
+        if (seenIds.has(r.id)) continue;
+        seenIds.add(r.id);
+      }
+      base.push(Object.assign({}, r));
+    }
     const byId = new Map(base.map((r) => [r.id, r]));
     for (const op of loadPendingOps()) {
       if (op.op === 'create') {
@@ -767,6 +783,7 @@
     settingsBackdrop: $('settings-backdrop'), settingsClose: $('settings-close'),
     setSnow: $('set-snow'), setTheme: $('set-theme'),
     setAccountInfo: $('set-account-info'), setLogin: $('set-login'), setLogout: $('set-logout'),
+    setResetLocal: $('set-reset-local'), btnTop: $('btn-top'),
     setStartHome: $('set-start-home'), setStartCatalogue: $('set-start-catalogue'),
     setLocalInfo: $('set-local-info'), setUploadNow: $('set-upload-now'),
     snowCanvas: $('snow-canvas'), btnGuideTagsToggle: $('btn-guide-tags-toggle'),
@@ -1088,6 +1105,7 @@
     state.view = view;
     applyView();
     pushNav();
+    syncToolsTop();
   }
   // 点页眉的品牌名（番剧录）从任何视图回到主页
   els.brand.addEventListener('click', () => setView('home'));
@@ -1145,6 +1163,33 @@
     closeSettings();
     if (els.btnLogout) els.btnLogout.click();   // 复用顶栏退出按钮的同一套处理
   });
+  if (els.setResetLocal) els.setResetLocal.addEventListener('click', () => {
+    const n = loadPendingOps().length;
+    const msg = n > 0
+      ? '本地还有 ' + n + ' 处没上传的修改，重置会连它们一起清掉（云端数据不受影响）。确定重置？'
+      : '清掉本机存的快照、重新从云端拉一份吗？（云端数据不受影响）';
+    if (!confirm(msg)) return;
+    try {
+      window.localStorage.removeItem(RECORDS_SNAPSHOT_KEY);
+      window.localStorage.removeItem(WATCHLIST_SNAPSHOT_KEY);
+      window.localStorage.removeItem(OPS_KEY);
+    } catch (e) { /* 忽略 */ }
+    window.location.reload();
+  });
+  // 吸顶工具栏的偏移 = 顶栏实际高度（导航展开/收起时跟着变）
+  function syncToolsTop() {
+    const h = document.querySelector('.app-header');
+    if (h) document.documentElement.style.setProperty('--tools-top', h.offsetHeight + 'px');
+  }
+  window.addEventListener('resize', syncToolsTop);
+  syncToolsTop();
+  // 回到顶部按钮：滚过一段距离才出现
+  if (els.btnTop) {
+    window.addEventListener('scroll', () => {
+      els.btnTop.classList.toggle('hidden', window.scrollY < 600);
+    }, { passive: true });
+    els.btnTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  }
   applySnow();
   els.btnGoCatalogue.addEventListener('click', () => setView('catalogue'));
   els.btnGoStats.addEventListener('click', () => setView('stats'));
@@ -1886,6 +1931,7 @@
       els.btnNavToggle.textContent = navCollapsed ? '☰ 展开' : '☰ 收起';
       els.btnNavToggle.setAttribute('aria-expanded', show ? 'true' : 'false');
     }
+    syncToolsTop();
   }
   if (els.btnNavToggle) {
     els.btnNavToggle.addEventListener('click', () => {
