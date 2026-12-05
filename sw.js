@@ -1,5 +1,5 @@
 // 番剧录 Service Worker：缓存应用外壳，离线也能打开（数据同步仍需联网）。
-const CACHE_NAME = 'zhuifan-v24';
+const CACHE_NAME = 'zhuifan-v25';
 const SHELL = [
   './',
   './index.html',

@@ -3683,10 +3683,12 @@
   function doLogin() {
     const provider = new firebase.auth.GoogleAuthProvider();
     // iOS 把网站加到主屏幕后，独立模式会拦截登录弹窗 → 改走整页跳转登录；
+    // 安卓应用壳（FanjuApp UA）里弹窗同样不可靠，一并走跳转。
     // 跳转回来后 onAuthStateChanged 会自动接住登录结果，无需额外处理。
     const standalone = window.matchMedia('(display-mode: standalone)').matches
       || (typeof navigator !== 'undefined' && navigator.standalone === true);
-    const p = standalone ? auth.signInWithRedirect(provider) : auth.signInWithPopup(provider);
+    const inShell = typeof navigator !== 'undefined' && /FanjuApp\//.test(navigator.userAgent || '');
+    const p = (standalone || inShell) ? auth.signInWithRedirect(provider) : auth.signInWithPopup(provider);
     p.catch((err) => alert('登录失败：' + err.message));
   }
   els.btnLogin.addEventListener('click', doLogin);
