@@ -28,7 +28,7 @@
     <div class="auth-area">
       <button id="btn-nav-toggle" class="btn btn-ghost btn-nav-toggle hidden" title="展开 / 收起顶部导航" aria-expanded="true">☰ 收起</button>
       <button id="btn-theme" class="btn btn-ghost btn-theme" title="切换深色 / 浅色模式">🌙</button>
-      <span id="readonly-badge" class="readonly-badge hidden">只读浏览</span>
+      <span id="readonly-badge" class="readonly-badge hidden">本地模式</span>
       <span id="user-info" class="user-info hidden"></span>
       <button id="btn-login" class="btn btn-primary hidden">用 Google 登录</button>
       <button id="btn-logout" class="btn btn-ghost hidden">退出</button>
@@ -57,7 +57,7 @@
   <section id="view-login" class="login-view hidden">
     <div class="login-card">
       <h2>登录后可以编辑番剧录</h2>
-      <p>数据保存在云端，手机、平板、电脑打开都是同一份。未登录时也可以只读浏览全部目录和统计。</p>
+      <p>数据保存在云端，手机、平板、电脑打开都是同一份。未登录时也可以浏览全部目录和统计，还能先在本地记番。</p>
       <button id="btn-login-2" class="btn btn-primary btn-large">用 Google 登录</button>
     </div>
   </section>
@@ -77,14 +77,14 @@
       <div id="home-auth-panel" class="home-auth hidden">
         <div id="home-auth-signedout">
           <p class="home-auth-title">选择登录方式</p>
-          <p class="home-auth-sub">主人用 Google 登录后可以记新番、改记录；游客登录只能只读浏览全部目录和统计。</p>
+          <p class="home-auth-sub">主人用 Google 登录后可以记新番、改记录并同步云端；游客登录可以浏览，也能先在本地记番。</p>
           <div class="home-auth-actions">
             <button id="btn-login-home" class="btn btn-primary btn-large">用 Google 登录</button>
             <button id="btn-guest-home" class="btn btn-ghost btn-large">游客登录</button>
           </div>
         </div>
         <div id="home-auth-guest" class="hidden">
-          <p class="home-auth-title">👤 游客模式 <span class="readonly-badge">只读浏览</span></p>
+          <p class="home-auth-title">👤 游客模式 <span class="readonly-badge">本地可编辑</span></p>
           <p class="home-auth-sub">你正在以游客身份浏览，只能看全部目录和统计，不能新增或修改记录。</p>
           <div class="home-auth-actions">
             <button id="btn-login-home-2" class="btn btn-primary">用 Google 登录</button>
@@ -92,7 +92,7 @@
           </div>
         </div>
         <div id="home-auth-signedin" class="hidden">
-          <p class="home-auth-title">已登录：<span id="home-user-info"></span><span id="home-member-badge" class="readonly-badge hidden">只读浏览</span></p>
+          <p class="home-auth-title">已登录：<span id="home-user-info"></span><span id="home-member-badge" class="readonly-badge hidden">本地可编辑</span></p>
           <p class="home-auth-sub" id="home-auth-sub"></p>
           <div class="home-auth-actions">
             <button id="btn-rechoose-user" class="btn btn-ghost">重新选择登录方式</button>

@@ -398,40 +398,137 @@
       return parsed.records;
     } catch (e) { return null; }
   }
-  function loadOutbox() {
+  // 待传操作队列（phase 24 本地优先）：所有人都能改本地数据（新增/编辑/
+  // 删除/收藏先落本地、立刻生效），只有主人能把这些修改上传云端。
+  // 队列里是按顺序排好的操作：create（带 tempId）/ update / delete。
+  const OPS_KEY = 'fanju-pending-ops-v1';
+  function loadPendingOps() {
     try {
       if (!window.localStorage) return [];
-      const parsed = JSON.parse(window.localStorage.getItem(OUTBOX_KEY) || '[]');
-      return Array.isArray(parsed) ? parsed : [];
+      const parsed = JSON.parse(window.localStorage.getItem(OPS_KEY) || 'null');
+      if (Array.isArray(parsed)) return parsed;
+      // 从 phase 23 的待传队列（只有新增）迁移过来
+      const old = JSON.parse(window.localStorage.getItem(OUTBOX_KEY) || '[]');
+      if (Array.isArray(old) && old.length) {
+        const migrated = old.map((data, i) => ({ op: 'create', tempId: 'local-m' + i, data }));
+        savePendingOps(migrated);
+        try { window.localStorage.removeItem(OUTBOX_KEY); } catch (e) { /* 忽略 */ }
+        return migrated;
+      }
+      return [];
     } catch (e) { return []; }
   }
-  function saveOutbox(list) {
+  function savePendingOps(ops) {
     try {
-      if (window.localStorage) window.localStorage.setItem(OUTBOX_KEY, JSON.stringify(list));
+      if (window.localStorage) window.localStorage.setItem(OPS_KEY, JSON.stringify(ops));
     } catch (e) { /* 忽略存储失败 */ }
   }
-  let outboxFlushing = false;
-  async function flushOutbox() {
-    if (outboxFlushing || !db || !canEdit()) return;
-    const list = loadOutbox();
-    if (!list.length) return;
-    outboxFlushing = true;
+  function queueOp(op) {
+    const ops = loadPendingOps();
+    ops.push(op);
+    savePendingOps(ops);
+  }
+  // 把一次字段修改折进待传队列：目标是本地新建的记录就并进它的 create，
+  // 是云端记录就并进已有的 update（没有就新排一条），避免队列里堆重复操作。
+  function queueUpdate(id, data) {
+    const ops = loadPendingOps();
+    const createOp = ops.find((o) => o.op === 'create' && o.tempId === id);
+    if (createOp) {
+      createOp.data = Object.assign({}, createOp.data, data);
+      savePendingOps(ops);
+      return;
+    }
+    const upd = ops.find((o) => o.op === 'update' && o.id === id);
+    if (upd) {
+      upd.data = Object.assign({}, upd.data, data);
+      savePendingOps(ops);
+      return;
+    }
+    queueOp({ op: 'update', id, data });
+  }
+  // 删一条记录：本地新建的直接撤掉它的 create；云端记录在主人直写场合
+  // 直删，其余排一条 delete 等主人上传。删完本地立刻生效。
+  async function deleteRecordSmart(id) {
+    if (String(id).indexOf('local-') === 0) {
+      savePendingOps(loadPendingOps().filter((o) => o.tempId !== id && o.id !== id));
+      applyLocalChange();
+      return;
+    }
+    if (ownerDirect()) {
+      await db.collection('records').doc(id).delete();
+      return;
+    }
+    savePendingOps(loadPendingOps().filter((o) => !(o.op === 'update' && o.id === id)));
+    queueOp({ op: 'delete', id });
+    applyLocalChange();
+  }
+  // 最近一次云端快照（未叠加本地修改）；null = 还没从云端拿到过。
+  let cloudRecords = null;
+  // 界面用的 records = 云端数据 + 按顺序叠加本地待传操作。
+  function mergedRecords() {
+    const base = (cloudRecords || []).map((r) => Object.assign({}, r));
+    const byId = new Map(base.map((r) => [r.id, r]));
+    for (const op of loadPendingOps()) {
+      if (op.op === 'create') {
+        if (!byId.has(op.tempId)) {
+          const rec = normalizeRecord(Object.assign({ id: op.tempId }, op.data));
+          base.push(rec);
+          byId.set(op.tempId, rec);
+        }
+      } else if (op.op === 'update') {
+        const target = byId.get(op.id);
+        if (target) Object.assign(target, op.data);
+      } else if (op.op === 'delete') {
+        const i = base.findIndex((r) => r.id === op.id);
+        if (i !== -1) { byId.delete(op.id); base.splice(i, 1); }
+      }
+    }
+    return base;
+  }
+  function applyLocalChange() {
+    records = mergedRecords();
+    saveRecordsSnapshot();
+    renderAll();
+  }
+  // 能直写云端的场合：主人本人 + 联网 + 队列里没有攒着的修改（保顺序）。
+  function ownerDirect() {
+    return canEdit() && loadPendingOps().length === 0 &&
+      !(typeof navigator !== 'undefined' && navigator.onLine === false);
+  }
+  let opsFlushing = false;
+  async function flushPendingOps() {
+    if (opsFlushing || !db || !canEdit()) return;
+    if (!loadPendingOps().length) return;
+    opsFlushing = true;
     let sent = 0;
     try {
-      for (const item of list.slice()) {
-        const idx = list.indexOf(item);
-        if (idx === -1) continue;
-        if (!records.some((r) => r.name === item.name && String(r.id).indexOf('local-') !== 0)) {
-          await db.collection('records').add(item);
-          sent++;
-          await syncWatchlistOnRecordCreate(item.name, null);
+      let ops = loadPendingOps();
+      for (const op of ops.slice()) {
+        try {
+          if (op.op === 'create') {
+            if (!(cloudRecords || []).some((r) => r.name === op.data.name)) {
+              await db.collection('records').add(op.data);
+              await syncWatchlistOnRecordCreate(op.data.name, null);
+            }
+          } else if (op.op === 'update') {
+            await db.collection('records').doc(op.id).update(op.data);
+          } else if (op.op === 'delete') {
+            await db.collection('records').doc(op.id).delete();
+          }
+        } catch (e) {
+          if (e && e.code === 'not-found') {
+            // 云端那条已经没了（在别处删了）：本地修改作废，跳过继续传后面的
+          } else {
+            throw e;
+          }
         }
-        list.splice(idx, 1);
-        saveOutbox(list);
+        ops = ops.filter((x) => x !== op);
+        savePendingOps(ops);
+        sent++;
       }
-      if (sent) showNotice('☁️ 已把离线时记的 ' + sent + ' 部番传上云端。');
+      if (sent) showNotice('☁️ 已把本机的 ' + sent + ' 处修改传上云端。');
     } catch (e) { /* 还是没网：剩下的留着下次再传 */ }
-    outboxFlushing = false;
+    opsFlushing = false;
   }
 
   // ---------- DOM ----------
@@ -530,6 +627,11 @@
   function canEdit() {
     return !isPlaceholder && accessMode === 'owner' && isOwner();
   }
+  // 本地可改（phase 24）：选过登录方式的人都能改本地数据（新增/编辑/删除/
+  // 收藏先存本机），只有上传云端需要主人——canEdit 仍是云端写入的门槛。
+  function canEditLocal() {
+    return !isPlaceholder && gateOpen();
+  }
   // 是否以 Google 账号登录（主人与登录了其他账号的人都算；
   // 游客模式与还没选登录方式时不算）。主页的随机重温与顶部统计行按它显隐。
   function isSignedIn() {
@@ -538,8 +640,9 @@
   // 按当前权限显隐一切「修改类」控件：记一部、种子导入、应用补全数据（卡片编辑按钮在渲染时判断）
   function applyAccessUI() {
     const edit = canEdit();
-    els.btnAdd.classList.toggle('hidden', !edit);
-    els.btnAddHome.classList.toggle('hidden', !edit);
+    const localEdit = canEditLocal();
+    els.btnAdd.classList.toggle('hidden', !localEdit);
+    els.btnAddHome.classList.toggle('hidden', !localEdit);
     // 导出 Excel 只对主人开放：访客与登录了其他账号的人都看不到按钮（函数本身也会拦截）
     const exportOk = isPlaceholder || isOwner();
     els.btnExport.classList.toggle('hidden', !exportOk);
@@ -565,10 +668,10 @@
     els.wlAddBox.classList.toggle('hidden', !edit);
     // 访客记录标签只有主人能看到（访客、登录了其他账号的人、未选登录方式时一律隐藏）
     els.tabVisits.classList.toggle('hidden', !(accessMode === 'owner' && isOwner()));
-    // 只读标记：登录了其他账号的人常显；在主页点过「游客登录」的访客也显示，
-    // 说明当前身份为何没有编辑入口
-    const showReadonly = accessMode === 'member' || (accessMode === 'guest' && guestChosen);
+    // 本地模式标记：不是主人时显示，说明修改只存本机、上传需主人登录
+    const showReadonly = !isPlaceholder && !isOwner() && gateOpen();
     els.readonlyBadge.classList.toggle('hidden', !showReadonly);
+    if (showReadonly) els.readonlyBadge.textContent = '本地模式：修改只存本机';
     if (!edit) {
       els.seedBox.classList.add('hidden');
       els.btnEnrich.classList.add('hidden');
@@ -590,7 +693,7 @@
       const member = accessMode === 'member';
       els.homeMemberBadge.classList.toggle('hidden', !member);
       els.homeAuthSub.textContent = member
-        ? '这个账号是只读浏览，不能新增或修改记录。'
+        ? '这个账号可以在本机新增、修改（只存本地），上传云端需主人账号。'
         : '你是主人账号，可以记新番、修改和删除记录。';
     } else if (accessMode === 'guest' && guestChosen) {
       els.homeAuthSignedout.classList.add('hidden');
@@ -790,7 +893,7 @@
     state.view = 'home';
     applyAccessUI();
     applyView();
-    showNotice('已退出当前登录方式，请重新选择：主人用 Google 登录，或游客登录只读浏览。');
+    showNotice('已退出当前登录方式，请重新选择：主人用 Google 登录，或游客登录（可先在本地记番）。');
   }
   els.btnRechooseGuest.addEventListener('click', rechooseAccess);
   els.btnRechooseUser.addEventListener('click', rechooseAccess);
@@ -930,13 +1033,13 @@
     if (watchNoOf(r) >= 2) meta.push('<span class="tag rewatch">' + watchBadgeText(watchNoOf(r)) + '</span>');
     if (r.unfinished) meta.push('<span class="tag unfinished">没看完</span>');
     let favHTML = '';
-    if (canEdit()) {
+    if (canEditLocal()) {
       favHTML = '<button class="btn-fav' + (r.favorite ? ' active' : '') + '" data-fav="' + esc(r.id) +
         '" title="' + (r.favorite ? '取消收藏' : '收藏') + '">' + (r.favorite ? '★' : '☆') + '</button>';
     } else if (r.favorite) {
       favHTML = '<span class="fav-static" title="收藏">★</span>';
     }
-    const editBtn = canEdit() ?
+    const editBtn = canEditLocal() ?
       '<button class="btn-edit" data-edit="' + esc(r.id) + '">编辑 ✎</button>' : '';
     const actions = (favHTML || editBtn) ?
       '<div class="card-actions">' + favHTML + '<span class="spacer"></span>' + editBtn + '</div>' : '';
@@ -1194,7 +1297,7 @@
     rows += detailRow('我的评分', r.rating != null ? '★ ' + Number(r.rating).toFixed(1) : '');
     rows += detailRow('观看次数', wn >= 2 ? '第 ' + wn + ' 遍（' + watchBadgeText(wn) + '）' : '第 1 遍');
     rows += detailRow('收藏', r.favorite ? '★ 已收藏' : '未收藏');
-    const actions = canEdit() ?
+    const actions = canEditLocal() ?
       '<button class="btn btn-primary" data-detail-act="edit">编辑 ✎</button>' +
       '<button class="btn btn-ghost" data-detail-act="fav">' + (r.favorite ? '★ 取消收藏' : '☆ 收藏') + '</button>' +
       '<button class="btn btn-danger" data-detail-act="del">删除</button>' : '';
@@ -1306,11 +1409,11 @@
       if (act === 'edit') { openDialog(r.id); return; }
       if (act === 'fav') { await toggleFavorite(r.id); renderDetail(); return; }
       if (act === 'del') {
-        if (!canEdit()) { showNotice('🔒 只读浏览模式下不能删除记录（只有主人账号可以编辑）。'); return; }
+        if (!canEditLocal()) { showNotice('🔒 先选一种登录方式（Google 登录或游客登录）才能删除记录。'); return; }
         if (!db) return;
         if (!confirm('删除《' + r.name + '》这条记录？')) return;
         try {
-          await db.collection('records').doc(r.id).delete();
+          await deleteRecordSmart(r.id);
           closeDetail();
         } catch (err) { alert('删除失败：' + err.message); }
         return;
@@ -1415,7 +1518,7 @@
     els.favCountText.textContent = '共 ' + list.length + ' 部收藏';
     els.favEmpty.classList.toggle('hidden', list.length > 0);
     if (!list.length) {
-      els.favEmpty.textContent = canEdit()
+      els.favEmpty.textContent = canEditLocal()
         ? '还没有收藏。在全部目录里点卡片上的 ☆，就能把喜欢的番收藏到这里。'
         : '暂无收藏。';
     }
@@ -1426,15 +1529,21 @@
 
   // 切换收藏（仅主人）：直接更新 Firestore 的 favorite 字段，界面等 onSnapshot 回刷。
   async function toggleFavorite(id) {
-    if (!canEdit()) { showNotice('🔒 只读浏览模式下不能收藏（只有主人账号可以编辑）。'); return; }
+    if (!canEditLocal()) { showNotice('🔒 先选一种登录方式（Google 登录或游客登录）才能收藏。'); return; }
     if (!db) return;
     const r = records.find((x) => x.id === id);
     if (!r) return;
-    try {
-      await db.collection('records').doc(id).update({ favorite: !r.favorite });
-    } catch (err) {
-      alert('收藏失败：' + err.message);
+    const next = !r.favorite;
+    if (ownerDirect()) {
+      try {
+        await db.collection('records').doc(id).update({ favorite: next });
+      } catch (err) {
+        alert('收藏失败：' + err.message);
+      }
+      return;
     }
+    queueUpdate(id, { favorite: next });
+    applyLocalChange();
   }
 
   // ---------- 没看完 ----------
@@ -1448,7 +1557,7 @@
     els.unfCountText.textContent = '共 ' + list.length + ' 部没看完';
     els.unfEmpty.classList.toggle('hidden', list.length > 0);
     if (!list.length) {
-      els.unfEmpty.textContent = canEdit()
+      els.unfEmpty.textContent = canEditLocal()
         ? '没有没看完的番。在编辑弹窗里勾上「没看完」，只看了一部分的番就会出现在这里。'
         : '没有没看完的番。';
     }
@@ -2070,7 +2179,7 @@
 
   // 第二个参数 prefillName：从想看清单点「看完了」进来时预填片名
   function openDialog(id, prefillName) {
-    if (!canEdit()) { showNotice('🔒 只读浏览模式下不能新增或修改记录（只有主人账号可以编辑）。'); return; }
+    if (!canEditLocal()) { showNotice('🔒 先选一种登录方式（Google 登录或游客登录）才能新增或修改记录。'); return; }
     editingId = id || null;
     const r = id ? records.find((x) => x.id === id) : null;
     els.dialogTitle.textContent = r ? '编辑记录' : '记一部';
@@ -2140,8 +2249,8 @@
 
   els.form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (!canEdit()) {
-      showNotice('🔒 只读浏览模式下不能保存修改（只有主人账号可以编辑）。');
+    if (!canEditLocal()) {
+      showNotice('🔒 先选一种登录方式（Google 登录或游客登录）才能保存修改。');
       if (els.dialog.open) els.dialog.close();
       return;
     }
@@ -2149,31 +2258,34 @@
     if (!data.name) return;
     try {
       if (editingId) {
-        await db.collection('records').doc(editingId).set(data);
+        if (ownerDirect()) {
+          await db.collection('records').doc(editingId).set(data);
+        } else {
+          // 本地先行：修改折进待传队列，界面立刻生效，等主人上传
+          queueUpdate(editingId, data);
+          applyLocalChange();
+          showNotice('💾 已存到本机；上传云端需主人登录，届时会自动同步。');
+        }
       } else {
-        // 新增：先试直接存云端。浏览器明确离线、或 8 秒还没存上（网络太差），
-        // 就先存进本机待传队列——界面上立刻能看到，联网后自动上传。
+        // 新增：主人直写场合先试直接存云端，8 秒没存上（网络太差）就转本地；
+        // 其余场合（游客/普通账号/离线/队列里有攒着的修改）直接存本地排队。
         let saved = false;
-        if (!(typeof navigator !== 'undefined' && navigator.onLine === false)) {
+        if (ownerDirect()) {
           try {
             await Promise.race([
               db.collection('records').add(data),
-            new Promise((_, reject) => setTimeout(() => reject(new Error('fanju-offline')), 8000))
-          ]);
-          saved = true;
+              new Promise((_, reject) => setTimeout(() => reject(new Error('fanju-offline')), 8000))
+            ]);
+            saved = true;
           } catch (err) {
             if (!err || err.message !== 'fanju-offline') throw err;
           }
         }
         if (!saved) {
-          const out = loadOutbox();
-          out.push(data);
-          saveOutbox(out);
-          pendingWatchlistId = null;   // 想看条目等上传成功时由 flushOutbox 里按名同步移除
-          records = records.concat([normalizeRecord(Object.assign({ id: 'local-' + Date.now() }, data))]);
-          saveRecordsSnapshot();
-          renderAll();
-          showNotice('📴 网络连不上，已先存到本机；联网后会自动传上云端。');
+          queueOp({ op: 'create', tempId: 'local-' + Date.now(), data });
+          pendingWatchlistId = null;   // 想看条目等上传成功时由 flushPendingOps 按名同步移除
+          applyLocalChange();
+          showNotice('💾 已存到本机；联网且主人登录后会自动传上云端。');
         } else {
           // 从想看清单「看完了」进来的：新记录保存成功后，把那条想看条目自动移除
           let fromWlId = null;
@@ -2193,12 +2305,12 @@
   });
 
   els.btnDelete.addEventListener('click', async () => {
-    if (!canEdit()) { showNotice('🔒 只读浏览模式下不能删除记录（只有主人账号可以编辑）。'); return; }
+    if (!canEditLocal()) { showNotice('🔒 先选一种登录方式（Google 登录或游客登录）才能删除记录。'); return; }
     if (!editingId) return;
     const r = records.find((x) => x.id === editingId);
     if (!confirm('删除《' + (r ? r.name : '') + '》这条记录？')) return;
     try {
-      await db.collection('records').doc(editingId).delete();
+      await deleteRecordSmart(editingId);
       els.dialog.close();
     } catch (err) {
       alert('删除失败：' + err.message);
@@ -3765,7 +3877,8 @@
   // 门禁也按记住的登录方式先放行浏览；云端数据到了会自动替换成最新。
   const bootSnapshot = loadRecordsSnapshot();
   if (bootSnapshot) {
-    records = bootSnapshot.map((r) => normalizeRecord(r));
+    cloudRecords = bootSnapshot.map((r) => normalizeRecord(r));
+    records = mergedRecords();
   }
   firebase.initializeApp(cfg);
   auth = firebase.auth();
@@ -3774,7 +3887,7 @@
     renderAll();
     applyAccessUI();
   }
-  window.addEventListener('online', () => { flushOutbox(); });
+  window.addEventListener('online', () => { flushPendingOps(); });
   // 离线持久化：断网也能看上次同步到本机的数据，离线新增先排队、联网自动上传。
   // 先试多标签同步版；某些 WebView（安卓应用壳）缺 Web Locks 等能力会失败，
   // 失败就退回单标签版——壳里本来也只有一个标签，别让离线能力整个丢掉。
@@ -3856,11 +3969,12 @@
       }
       maybeLogOpenVisit();
       unsubscribe = db.collection('records').onSnapshot((snap) => {
-        records = snap.docs.map((d) => normalizeRecord(Object.assign({ id: d.id }, d.data())));
+        cloudRecords = snap.docs.map((d) => normalizeRecord(Object.assign({ id: d.id }, d.data())));
+        records = mergedRecords();
         saveRecordsSnapshot();
         els.seedBox.classList.toggle('hidden', !(canEdit() && records.length === 0));
         renderAll();
-        flushOutbox();       // 云端数据到位后，把离线攒的新记录补传上去
+        flushPendingOps();   // 云端数据到位后，把本地攒的修改补传上去（仅主人）
         maybeAutoEnrich();   // 记录到位后，若 enrich 已取到则自动补全一次（仅主人）
         maybeAutoRenames();  // 改名同理：renames 已取到则按 Bangumi 官方名改名一次（仅主人）
         maybeAutoImports();  // 补录同理：imports 已取到则把清单里缺的记录建好（仅主人）
@@ -3879,7 +3993,8 @@
       mediaGuestUnsubscribe = subscribeMediaItems();
       guestUnsubscribe = db.collection('records').onSnapshot((snap) => {
         accessMode = 'guest';
-        records = snap.docs.map((d) => normalizeRecord(Object.assign({ id: d.id }, d.data())));
+        cloudRecords = snap.docs.map((d) => normalizeRecord(Object.assign({ id: d.id }, d.data())));
+        records = mergedRecords();
         saveRecordsSnapshot();
         hideNotice();
         renderAll();
