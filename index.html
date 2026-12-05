@@ -28,6 +28,7 @@
     <div class="auth-area">
       <button id="btn-nav-toggle" class="btn btn-ghost btn-nav-toggle hidden" title="展开 / 收起顶部导航" aria-expanded="true">☰ 收起</button>
       <button id="btn-theme" class="btn btn-ghost btn-theme" title="切换深色 / 浅色模式">🌙</button>
+      <button id="btn-settings" class="btn btn-ghost" title="设置">⚙ 设置</button>
       <span id="readonly-badge" class="readonly-badge hidden">本地模式</span>
       <span id="user-info" class="user-info hidden"></span>
       <button id="btn-login" class="btn btn-primary hidden">用 Google 登录</button>
@@ -195,6 +196,7 @@
   <!-- 新番导视 -->
   <section id="view-seasons" class="hidden">
     <div id="season-pills" class="chips"></div>
+    <button id="btn-guide-tags-toggle" class="btn btn-ghost filters-toggle hidden" aria-expanded="true">标签 ▾</button>
     <div id="season-tag-filters" class="chips tag-filter-row hidden"></div>
     <p id="season-count-text" class="result-count"></p>
     <div id="season-cards" class="cards"></div>
@@ -352,6 +354,41 @@
     <div id="detail-body" class="detail-body"></div>
   </div>
 </div>
+
+<!-- 设置面板：外观（下雪/深色）、默认进入页、本地数据（待传修改与上传） -->
+<div id="settings-overlay" class="detail-overlay hidden">
+  <div id="settings-backdrop" class="detail-backdrop"></div>
+  <div class="detail-sheet" role="dialog" aria-modal="true" aria-label="设置">
+    <button id="settings-close" class="detail-close" type="button" aria-label="关闭设置">✕</button>
+    <div class="detail-body">
+      <h2 class="settings-title">⚙ 设置</h2>
+      <div class="settings-row">
+        <div class="settings-label">❄️ 下雪特效<span class="settings-desc">全局飘雪，所有页面都有，随时可关</span></div>
+        <button id="set-snow" class="btn btn-ghost" role="switch">关</button>
+      </div>
+      <div class="settings-row">
+        <div class="settings-label">🌙 深色模式<span class="settings-desc">和顶栏的月亮按钮是同一个开关</span></div>
+        <button id="set-theme" class="btn btn-ghost" role="switch">关</button>
+      </div>
+      <div class="settings-row">
+        <div class="settings-label">🏠 打开时默认进入<span class="settings-desc">下次打开应用先显示的页面</span></div>
+        <span class="settings-actions">
+          <button id="set-start-home" class="btn btn-ghost">主页</button>
+          <button id="set-start-catalogue" class="btn btn-ghost">全部目录</button>
+        </span>
+      </div>
+      <div class="settings-row">
+        <div class="settings-label">💾 本地数据<span class="settings-desc" id="set-local-info">—</span></div>
+        <span class="settings-actions">
+          <button id="set-upload-now" class="btn btn-primary hidden">上传到云端</button>
+        </span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 全局下雪特效画布（设置里可关） -->
+<canvas id="snow-canvas" class="snow-canvas hidden"></canvas>
 
 <!-- 新增 / 编辑 -->
 <dialog id="record-dialog">

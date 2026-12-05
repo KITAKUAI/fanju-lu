@@ -310,6 +310,129 @@
     if (btn) btn.textContent = theme === 'dark' ? '☀️' : '🌙';
   }
 
+  // ---------- 下雪特效（phase 27，设置里可开关） ----------
+  const SNOW_KEY = 'fanju-snow';
+  let snowOn = true;
+  try {
+    if (window.localStorage && window.localStorage.getItem(SNOW_KEY) === '0') snowOn = false;
+  } catch (e) { /* localStorage 不可用时默认开 */ }
+  let snowCtx = null;
+  let snowFlakes = [];
+  let snowRaf = 0;
+  let snowRunning = false;
+  function snowResize() {
+    if (!els.snowCanvas) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    els.snowCanvas.width = Math.floor(window.innerWidth * dpr);
+    els.snowCanvas.height = Math.floor(window.innerHeight * dpr);
+    if (snowCtx) snowCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function snowInitFlakes() {
+    snowFlakes = [];
+    const n = Math.max(40, Math.min(110, Math.floor(window.innerWidth / 14)));
+    for (let i = 0; i < n; i++) {
+      snowFlakes.push({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        r: 1 + Math.random() * 2.2,
+        s: 0.5 + Math.random() * 1.1,
+        ph: Math.random() * Math.PI * 2,
+        sw: 0.3 + Math.random() * 0.7
+      });
+    }
+  }
+  function snowTick(t) {
+    if (!snowRunning || !snowCtx) return;
+    const W = window.innerWidth, H = window.innerHeight;
+    snowCtx.clearRect(0, 0, W, H);
+    snowCtx.fillStyle = 'rgba(255,255,255,0.92)';
+    snowCtx.shadowColor = 'rgba(110,130,180,0.45)';
+    snowCtx.shadowBlur = 3;
+    snowCtx.beginPath();
+    for (const f of snowFlakes) {
+      f.y += f.s;
+      f.x += Math.sin(t / 1600 + f.ph) * f.sw * 0.4;
+      if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; }
+      if (f.x > W + 4) f.x = -4;
+      if (f.x < -4) f.x = W + 4;
+      snowCtx.moveTo(f.x + f.r, f.y);
+      snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+    }
+    snowCtx.fill();
+    snowRaf = window.requestAnimationFrame(snowTick);
+  }
+  function startSnow() {
+    if (!snowOn || snowRunning || !els.snowCanvas) return;
+    if (!els.snowCanvas.getContext) return;
+    snowCtx = els.snowCanvas.getContext('2d');
+    if (!snowCtx) return;   // 不支持 canvas 的环境直接跳过，不报错
+    els.snowCanvas.classList.remove('hidden');
+    snowResize();
+    if (!snowFlakes.length) snowInitFlakes();
+    snowRunning = true;
+    snowRaf = window.requestAnimationFrame(snowTick);
+  }
+  function stopSnow() {
+    snowRunning = false;
+    if (snowRaf) window.cancelAnimationFrame(snowRaf);
+    if (els.snowCanvas) els.snowCanvas.classList.add('hidden');
+    if (snowCtx && els.snowCanvas) snowCtx.clearRect(0, 0, els.snowCanvas.width, els.snowCanvas.height);
+  }
+  function applySnow() { if (snowOn) startSnow(); else stopSnow(); }
+  window.addEventListener('resize', () => { if (snowRunning) snowResize(); });
+
+  // ---------- 设置面板（phase 27） ----------
+  const START_VIEW_KEY = 'fanju-start-view';
+  function startViewSetting() {
+    try {
+      return window.localStorage && window.localStorage.getItem(START_VIEW_KEY) === 'catalogue'
+        ? 'catalogue' : 'home';
+    } catch (e) { return 'home'; }
+  }
+  function setSwitchBtn(btn, on) {
+    if (!btn) return;
+    btn.textContent = on ? '开' : '关';
+    btn.classList.toggle('btn-primary', on);
+    btn.classList.toggle('btn-ghost', !on);
+    btn.setAttribute('aria-checked', on ? 'true' : 'false');
+  }
+  function refreshSettingsUI() {
+    setSwitchBtn(els.setSnow, snowOn);
+    setSwitchBtn(els.setTheme, currentTheme() === 'dark');
+    const sv = startViewSetting();
+    if (els.setStartHome) {
+      els.setStartHome.classList.toggle('btn-primary', sv === 'home');
+      els.setStartHome.classList.toggle('btn-ghost', sv !== 'home');
+    }
+    if (els.setStartCatalogue) {
+      els.setStartCatalogue.classList.toggle('btn-primary', sv === 'catalogue');
+      els.setStartCatalogue.classList.toggle('btn-ghost', sv !== 'catalogue');
+    }
+    if (els.setLocalInfo) {
+      const n = loadPendingOps().length;
+      let snapText = '暂无本地快照';
+      try {
+        const raw = window.localStorage && window.localStorage.getItem(RECORDS_SNAPSHOT_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.ts) snapText = '本地快照 ' + new Date(parsed.ts).toLocaleString('zh-CN', { hour12: false });
+        }
+      } catch (e) { /* 读不到就显示默认文案 */ }
+      els.setLocalInfo.textContent = '待传修改 ' + n + ' 处 · ' + snapText +
+        (n > 0 && !canEdit() ? '（登录主人账号后可上传）' : '');
+    }
+    if (els.setUploadNow) {
+      els.setUploadNow.classList.toggle('hidden', !(canEdit() && loadPendingOps().length > 0));
+    }
+  }
+  function openSettings() {
+    refreshSettingsUI();
+    if (els.settingsOverlay) els.settingsOverlay.classList.remove('hidden');
+  }
+  function closeSettings() {
+    if (els.settingsOverlay) els.settingsOverlay.classList.add('hidden');
+  }
+
   // ---------- 想看清单 ----------
   let watchlist = [];            // [{id, name, note, coverUrl, releaseDate, summary, createdAt}]
   let wlUnsubscribe = null;      // 登录用户侧的想看清单监听
@@ -625,6 +748,12 @@
     tabHome: $('tab-home'), tabCatalogue: $('tab-catalogue'), tabStats: $('tab-stats'),
     tabFavorites: $('tab-favorites'), tabVisits: $('tab-visits'), favTabCount: $('fav-tab-count'),
     tabWatchlist: $('tab-watchlist'), btnTheme: $('btn-theme'),
+    btnSettings: $('btn-settings'), settingsOverlay: $('settings-overlay'),
+    settingsBackdrop: $('settings-backdrop'), settingsClose: $('settings-close'),
+    setSnow: $('set-snow'), setTheme: $('set-theme'),
+    setStartHome: $('set-start-home'), setStartCatalogue: $('set-start-catalogue'),
+    setLocalInfo: $('set-local-info'), setUploadNow: $('set-upload-now'),
+    snowCanvas: $('snow-canvas'), btnGuideTagsToggle: $('btn-guide-tags-toggle'),
     tabUnfinished: $('tab-unfinished'), unfTabCount: $('unf-tab-count'),
     tabSequels: $('tab-sequels'), seqTabCount: $('seq-tab-count'),
     tabSeasons: $('tab-seasons'),
@@ -964,6 +1093,35 @@
   });
   // 同步一次主题按钮图标（内联脚本可能已经定好了深色）
   applyTheme(currentTheme());
+  // 设置面板接线（phase 27）
+  if (els.btnSettings) els.btnSettings.addEventListener('click', openSettings);
+  if (els.settingsClose) els.settingsClose.addEventListener('click', closeSettings);
+  if (els.settingsBackdrop) els.settingsBackdrop.addEventListener('click', closeSettings);
+  if (els.setSnow) els.setSnow.addEventListener('click', () => {
+    snowOn = !snowOn;
+    try { if (window.localStorage) window.localStorage.setItem(SNOW_KEY, snowOn ? '1' : '0'); } catch (e) { /* 忽略 */ }
+    applySnow();
+    refreshSettingsUI();
+  });
+  if (els.setTheme) els.setTheme.addEventListener('click', () => {
+    applyTheme(currentTheme() === 'dark' ? 'light' : 'dark');
+    refreshSettingsUI();
+  });
+  if (els.setStartHome) els.setStartHome.addEventListener('click', () => {
+    try { if (window.localStorage) window.localStorage.setItem(START_VIEW_KEY, 'home'); } catch (e) { /* 忽略 */ }
+    refreshSettingsUI();
+    showNotice('下次打开时默认进入主页。');
+  });
+  if (els.setStartCatalogue) els.setStartCatalogue.addEventListener('click', () => {
+    try { if (window.localStorage) window.localStorage.setItem(START_VIEW_KEY, 'catalogue'); } catch (e) { /* 忽略 */ }
+    refreshSettingsUI();
+    showNotice('下次打开时默认进入全部目录。');
+  });
+  if (els.setUploadNow) els.setUploadNow.addEventListener('click', async () => {
+    await flushPendingOps();
+    refreshSettingsUI();
+  });
+  applySnow();
   els.btnGoCatalogue.addEventListener('click', () => setView('catalogue'));
   els.btnGoStats.addEventListener('click', () => setView('stats'));
   els.btnAddHome.addEventListener('click', () => openDialog(null));
@@ -1748,6 +1906,32 @@
     applyFiltersCollapsed();
   });
   applyFiltersCollapsed();
+
+  // ---------- 导视标签行折叠（phase 27，与目录筛选同一套交互） ----------
+  const GUIDE_TAGS_COLLAPSED_KEY = 'fanju-guide-tags-collapsed';
+  let guideTagsCollapsed = false;
+  try {
+    guideTagsCollapsed = !!(window.localStorage &&
+      window.localStorage.getItem(GUIDE_TAGS_COLLAPSED_KEY) === '1');
+  } catch (e) { /* localStorage 不可用时默认展开 */ }
+  function applyGuideTagsCollapsed(hasTags) {
+    if (!els.btnGuideTagsToggle || !els.seasonTagFilters) return;
+    els.btnGuideTagsToggle.classList.toggle('hidden', !hasTags);
+    els.seasonTagFilters.classList.toggle('hidden', !hasTags || guideTagsCollapsed);
+    els.btnGuideTagsToggle.textContent = guideTagsCollapsed ? '标签 ▴' : '标签 ▾';
+    els.btnGuideTagsToggle.setAttribute('aria-expanded', guideTagsCollapsed ? 'false' : 'true');
+  }
+  if (els.btnGuideTagsToggle) {
+    els.btnGuideTagsToggle.addEventListener('click', () => {
+      guideTagsCollapsed = !guideTagsCollapsed;
+      try {
+        if (window.localStorage) {
+          window.localStorage.setItem(GUIDE_TAGS_COLLAPSED_KEY, guideTagsCollapsed ? '1' : '0');
+        }
+      } catch (e) { /* 存不下就只在本次会话内生效 */ }
+      renderSeasons();
+    });
+  }
 
   // ---------- 主页 ----------
   // 主页统计 chips 与统计页同源（computeStats）；记录还没加载时显示 0，不报错。
@@ -3246,11 +3430,11 @@
     const tags = Object.keys(counts)
       .map((t) => ({ tag: t, count: counts[t] }))
       .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag, 'zh'));
-    els.seasonTagFilters.classList.toggle('hidden', !tags.length);
     els.seasonTagFilters.innerHTML = tags.map((t) =>
       '<button class="chip' + (state.guideTag === t.tag ? ' active' : '') + '" data-gtag="' + esc(t.tag) + '">' +
       esc(t.tag) + '<span class="cnt">' + t.count + '</span></button>'
     ).join('');
+    applyGuideTagsCollapsed(tags.length > 0);
   }
 
   function renderSeasons() {
@@ -4191,5 +4375,5 @@
     setView(state.view);
   });
 
-  setView('home');
+  setView(startViewSetting());
 })();

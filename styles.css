@@ -890,8 +890,7 @@ main > section:not(.hidden) { animation: viewIn .3s ease both; }
 }
 
 /* ---------- 详情面板（点卡片打开的全屏 sheet） ---------- */
-.detail-overlay { position: fixed; inset: 0; z-index: 60; }
-.detail-backdrop {
+.detail-overlay { position: fixed; inset: 0; z-index: 60; }.detail-backdrop {
   position: absolute; inset: 0;
   background: rgba(60, 30, 10, .42);
   animation: detailFade .2s ease;
@@ -968,3 +967,20 @@ main > section:not(.hidden) { animation: viewIn .3s ease both; }
     transition-duration: .01ms !important;
   }
 }
+
+/* ---------- 设置面板与下雪特效（phase 27） ---------- */
+.settings-title { margin: 0 0 6px; font-size: 20px; }
+.settings-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 0; border-bottom: 1px solid rgba(128, 90, 60, .14);
+}
+.settings-row:last-child { border-bottom: none; }
+.settings-label { flex: 1; font-weight: 600; }
+.settings-desc { display: block; font-weight: 400; font-size: 12px; opacity: .65; margin-top: 2px; }
+.settings-actions { display: inline-flex; gap: 8px; }
+.snow-canvas {
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 90;
+}
+.app-header { padding-top: env(safe-area-inset-top, 0px); }
+body { padding-bottom: env(safe-area-inset-bottom, 0px); }
