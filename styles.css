@@ -1,3 +1,17 @@
+/* phase 44：字体本地化（Manrope 可变字重 + LXGW WenKai GB2312 子集，
+   都在自己仓库里，不再依赖 Google Fonts / jsdelivr） */
+@font-face {
+  font-family: 'Manrope';
+  src: url('manrope.woff2') format('woff2');
+  font-weight: 400 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'LXGW WenKai';
+  src: url('lxgw-wenkai.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
 :root {
   --accent: #d63a2a;
   --accent-dark: #b02a1e;
@@ -1081,3 +1095,76 @@ body { padding-bottom: 64px; }
 .verdict-label { color: var(--muted); font-size: 14px; }
 .card-rating.verdict-like { color: var(--accent); font-weight: 700; }
 .card-rating.verdict-dislike { color: var(--muted); font-weight: 700; }
+
+/* ---------- phase 42：工具栏玻璃质感 + 详情操作栏 + 时期行 ---------- */
+.sticky-tools {
+  background: color-mix(in srgb, var(--card) 76%, transparent) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.25);
+  backdrop-filter: blur(14px) saturate(1.25);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: 0 8px 28px rgba(180, 90, 40, .10);
+  padding: 10px 12px;
+}
+.detail-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+#period-row { overflow-x: auto; scrollbar-width: none; padding: 2px 0; }
+#period-row::-webkit-scrollbar { display: none; }
+#period-row .chips { flex-wrap: nowrap; }
+.fav-static { color: var(--accent); display: inline-flex; }
+.brand-spark { color: var(--accent); display: inline-flex; }
+
+/* phase 43：那年今天年份标题 */
+.otd-year { font-family: var(--font-display); font-size: 17px; margin: 18px 0 8px; color: var(--text); }
+
+/* ---------- phase 44：统计魔法数字区 + 魔法特效 ---------- */
+.stat-hero {
+  position: relative;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 26px 18px 18px;
+  text-align: center;
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+.stat-hero::before {
+  content: '';
+  position: absolute; inset: -40% -10% auto -10%; height: 130%;
+  background: radial-gradient(ellipse at 50% 0%, rgba(214, 58, 42, .16), transparent 65%);
+  pointer-events: none;
+}
+.stat-hero-num {
+  position: relative;
+  font-family: var(--font-num);
+  font-size: 54px; font-weight: 800; line-height: 1.05;
+  color: var(--accent);
+}
+.stat-hero-label { position: relative; color: var(--muted); font-size: 13px; margin-top: 4px; }
+.stat-chips { position: relative; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 14px; }
+.stat-chip {
+  background: var(--accent-soft); color: var(--text);
+  border: 1px solid var(--border); border-radius: 999px;
+  padding: 5px 12px; font-size: 13px;
+}
+.stat-chip b { font-family: var(--font-num); color: var(--accent); margin-left: 2px; }
+.fx-canvas {
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 89;
+}
+body.magic-on .card { transition: box-shadow .25s ease, border-color .25s ease; }
+body.magic-on .card:hover {
+  border-color: var(--accent);
+  box-shadow: 0 10px 30px rgba(214, 58, 42, .16);
+}
+body.magic-on .btn-primary {
+  box-shadow: 0 0 0 1px rgba(214, 58, 42, .35), 0 4px 16px rgba(214, 58, 42, .22);
+}
+body.magic-on .brand-spark { animation: sparkPulse 2.6s ease-in-out infinite; }
+@keyframes sparkPulse {
+  0%, 100% { transform: scale(1); opacity: .75; }
+  50% { transform: scale(1.18); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.magic-on .brand-spark { animation: none; }
+}

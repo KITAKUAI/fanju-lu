@@ -262,7 +262,7 @@
   // 访问模式：preview=本地预览 / pending=云端模式等待判定 / owner=主人本人登录（可读写）
   //          member=登录了其他账号（只读，与访客一致）/ guest=未登录只读浏览
   //          login=访客读取不可用，回退到登录提示
-  let accessMode = isPlaceholder ? 'preview' : 'pending';
+  let accessMode = isPlaceholder ? 'preview' : 'guest';   // phase 45：云端模式起步就是游客可浏览，登录态随后由 auth 回调升级
 
   const state = {
     view: 'home',
@@ -275,7 +275,8 @@
     mediaKind: 'game',        // 媒体视图当前类型：game | novel | manga
     mediaQuery: '',           // 媒体视图的搜索词
     mediaSeriesName: null,    // 媒体视图里打开的系列名（null = 看全部）
-    seasonId: null,           // 新番导视当前选中的季度 id（数据到位后默认最新一季）
+    seasonId: null,           // 新番导视当前选中的季度 id（phase 43：默认当前季度）
+    seasonUserPicked: false,  // 手动点过季度后为 true，自动定位让位
     guideTag: null,           // 新番导视当前按标签筛选（null = 不按标签筛）
     seriesName: null          // 系列详情视图当前打开的系列名
   };
@@ -379,6 +380,67 @@
     if (snowCtx && els.snowCanvas) snowCtx.clearRect(0, 0, els.snowCanvas.width, els.snowCanvas.height);
   }
   function applySnow() { if (snowOn) startSnow(); else stopSnow(); }
+
+  // ---------- 魔法特效（phase 44）：星尘微光，默认关，尊重减少动态 ----------
+  let magicOn = false;
+  try { magicOn = window.localStorage.getItem('fanju-magic') === '1'; } catch (e) { magicOn = false; }
+  let magicRunning = false, magicRaf = 0, magicCtx = null, magicDots = [];
+  function reducedMotion() {
+    try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+    catch (e) { return false; }
+  }
+  function magicInitDots() {
+    magicDots = [];
+    const n = Math.max(14, Math.min(30, Math.floor(window.innerWidth / 48)));
+    for (let i = 0; i < n; i++) {
+      magicDots.push({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        r: 0.8 + Math.random() * 1.6,
+        s: 0.08 + Math.random() * 0.22,
+        ph: Math.random() * Math.PI * 2
+      });
+    }
+  }
+  function magicTick(t) {
+    if (!magicRunning || !magicCtx) return;
+    const W = window.innerWidth, H = window.innerHeight;
+    magicCtx.clearRect(0, 0, W, H);
+    for (const d of magicDots) {
+      d.y -= d.s;
+      d.x += Math.sin(t / 2400 + d.ph) * 0.12;
+      if (d.y < -4) { d.y = H + 4; d.x = Math.random() * W; }
+      const a = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(t / 900 + d.ph));
+      magicCtx.fillStyle = 'rgba(232, 160, 60, ' + a.toFixed(3) + ')';
+      magicCtx.shadowColor = 'rgba(232, 160, 60, 0.8)';
+      magicCtx.shadowBlur = 6;
+      magicCtx.beginPath();
+      magicCtx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+      magicCtx.fill();
+    }
+    magicRaf = window.requestAnimationFrame(magicTick);
+  }
+  function startMagic() {
+    if (!magicOn || reducedMotion() || magicRunning || !els.magicCanvas) return;
+    if (!els.magicCanvas.getContext) return;
+    magicCtx = els.magicCanvas.getContext('2d');
+    if (!magicCtx) return;
+    els.magicCanvas.width = window.innerWidth;
+    els.magicCanvas.height = window.innerHeight;
+    els.magicCanvas.classList.remove('hidden');
+    if (!magicDots.length) magicInitDots();
+    magicRunning = true;
+    magicRaf = window.requestAnimationFrame(magicTick);
+  }
+  function stopMagic() {
+    magicRunning = false;
+    if (magicRaf) window.cancelAnimationFrame(magicRaf);
+    if (els.magicCanvas) els.magicCanvas.classList.add('hidden');
+  }
+  function applyMagic() {
+    document.body.classList.toggle('magic-on', magicOn && !reducedMotion());
+    if (magicOn) startMagic(); else stopMagic();
+  }
   window.addEventListener('resize', () => { if (snowRunning) snowResize(); });
 
   // ---------- 设置面板（phase 27） ----------
@@ -413,6 +475,7 @@
     if (els.setLogin) els.setLogin.classList.toggle('hidden', !!currentUser || isPlaceholder);
     if (els.setLogout) els.setLogout.classList.toggle('hidden', !currentUser || isPlaceholder);
     setSwitchBtn(els.setSnow, snowOn);
+    setSwitchBtn(els.setMagic, magicOn);
     setSwitchBtn(els.setTheme, currentTheme() === 'dark');
     const sv = startViewSetting();
     if (els.setStartHome) {
@@ -433,7 +496,11 @@
           if (parsed && parsed.ts) snapText = '本地快照 ' + new Date(parsed.ts).toLocaleString('zh-CN', { hour12: false });
         }
       } catch (e) { /* 读不到就显示默认文案 */ }
-      els.setLocalInfo.textContent = '待传修改 ' + n + ' 处 · ' + snapText +
+      let syncText = '';
+      if (inShell()) {
+        syncText = syncedToday() ? ' · 今日已同步（每日第一次打开时同步）' : ' · 今日还没同步';
+      }
+      els.setLocalInfo.textContent = '待传修改 ' + n + ' 处 · ' + snapText + syncText +
         (n > 0 && !canEdit() ? '（登录本人账号后可上传）' : '');
     }
     if (els.setUploadNow) {
@@ -519,8 +586,10 @@
     } catch (e) { /* 忽略存储失败 */ }
   }
   function gateOpen() {
-    // 软件版永远先进内容，门禁不拦；网页版维持「选过登录方式或已登录」才放行
-    return isPlaceholder || inShell() || !!currentUser || accessChoice !== 'undecided';
+    // phase 45：登录门禁页已删除（用户觉得进站先撞一堵登录墙没用）——
+    // 任何平台打开都直接进内容，未登录 = 游客只读（网页）/ 本地模式（软件），
+    // 登录入口只留在主页面板、顶栏与设置里，不再拦路。
+    return true;
   }
 
   // ---------- 本地数据快照与离线待传队列 ----------
@@ -531,6 +600,7 @@
   const RECORDS_SNAPSHOT_KEY = 'fanju-records-snapshot-v1';
   const OUTBOX_KEY = 'fanju-outbox-v1';
   function saveRecordsSnapshot() {
+    markSyncedToday();   // 云端记录到达 = 今天已同步（phase 46）
     try {
       if (!window.localStorage) return;
       window.localStorage.setItem(RECORDS_SNAPSHOT_KEY, JSON.stringify({ ts: Date.now(), records }));
@@ -687,6 +757,45 @@
       return parsed && Array.isArray(parsed.items) && parsed.items.length ? parsed.items : null;
     } catch (e) { return null; }
   }
+  const MEDIA_SNAPSHOT_KEY = 'fanju-media-snapshot-v1';
+  function saveMediaSnapshot() {
+    try {
+      if (window.localStorage) {
+        window.localStorage.setItem(MEDIA_SNAPSHOT_KEY, JSON.stringify({ ts: Date.now(), items: mediaItems }));
+      }
+    } catch (e) { /* 存不下就跳过 */ }
+  }
+  function loadMediaSnapshot() {
+    try {
+      if (!window.localStorage) return null;
+      const parsed = JSON.parse(window.localStorage.getItem(MEDIA_SNAPSHOT_KEY) || 'null');
+      return parsed && Array.isArray(parsed.items) && parsed.items.length ? parsed.items : null;
+    } catch (e) { return null; }
+  }
+  const SEQMARKS_SNAPSHOT_KEY = 'fanju-seqmarks-snapshot-v1';
+  function saveSeqMarksSnapshot() {
+    try {
+      if (window.localStorage) {
+        window.localStorage.setItem(SEQMARKS_SNAPSHOT_KEY, JSON.stringify({ ts: Date.now(), marks: sequelMarks }));
+      }
+    } catch (e) { /* 存不下就跳过 */ }
+  }
+  function loadSeqMarksSnapshot() {
+    try {
+      if (!window.localStorage) return null;
+      const parsed = JSON.parse(window.localStorage.getItem(SEQMARKS_SNAPSHOT_KEY) || 'null');
+      return parsed && parsed.marks && typeof parsed.marks === 'object' ? parsed.marks : null;
+    } catch (e) { return null; }
+  }
+  // ---------- 每日只同步一次（phase 46，用户定）：软件版每天第一次打开才连云端 ----------
+  const SYNC_DAY_KEY = 'fanju-last-sync-day';
+  let cloudSkipped = false;   // 今天已同步过且身在软件版时为 true：本日后续打开纯本地
+  function markSyncedToday() {
+    try { window.localStorage.setItem(SYNC_DAY_KEY, todayStr()); } catch (e) { /* 忽略 */ }
+  }
+  function syncedToday() {
+    try { return window.localStorage.getItem(SYNC_DAY_KEY) === todayStr(); } catch (e) { return false; }
+  }
   function mergedWatchlist() {
     const base = (cloudWatchlist || []).map((w) => Object.assign({}, w));
     for (const op of loadPendingOps()) {
@@ -725,7 +834,7 @@
   }
   // 能直写云端的场合：主人本人 + 联网 + 队列里没有攒着的修改（保顺序）。
   function ownerDirect() {
-    return canEdit() && loadPendingOps().length === 0 &&
+    return canEdit() && !cloudSkipped && loadPendingOps().length === 0 &&
       !(typeof navigator !== 'undefined' && navigator.onLine === false);
   }
   let opsFlushing = false;
@@ -778,8 +887,8 @@
     uploadBanner: $('upload-banner'), uploadBannerText: $('upload-banner-text'),
     btnUploadNow: $('btn-upload-now'), btnUploadLater: $('btn-upload-later'),
     homeGuestSub: $('home-guest-sub'),
-    btnLogin: $('btn-login'), btnLogin2: $('btn-login-2'), btnLogout: $('btn-logout'),
-    viewLogin: $('view-login'), viewHome: $('view-home'),
+    btnLogin: $('btn-login'), btnLogout: $('btn-logout'),
+    viewHome: $('view-home'),
     viewCatalogue: $('view-catalogue'), viewStats: $('view-stats'),
     viewFavorites: $('view-favorites'), viewVisits: $('view-visits'),
     viewWatchlist: $('view-watchlist'),
@@ -791,6 +900,8 @@
     libSubbar: $('lib-subbar'), disSubbar: $('dis-subbar'),
     libChipCatalogue: $('lib-chip-catalogue'), libChipUnfinished: $('lib-chip-unfinished'),
     libChipSeries: $('lib-chip-series'), disChipAnniv: $('dis-chip-anniv'),
+    disChipOnThisDay: $('dis-chip-onthisday'), viewOnThisDay: $('view-onthisday'),
+    otdSub: $('otd-sub'), otdList: $('otd-list'), otdEmpty: $('otd-empty'),
     viewAnniv: $('view-anniv'), annivPage: $('anniv-page'),
     libChipFavorites: $('lib-chip-favorites'), libChipWatchlist: $('lib-chip-watchlist'),
     libChipMedia: $('lib-chip-media'),
@@ -802,6 +913,8 @@
     settingsBackdrop: $('settings-backdrop'), settingsClose: $('settings-close'),
     settingsClose2: $('settings-close-2'),
     setSnow: $('set-snow'), setTheme: $('set-theme'),
+    setMagic: $('set-magic'), magicCanvas: $('magic-canvas'),
+    setSyncNow: $('set-sync-now'),
     setAccountInfo: $('set-account-info'), setLogin: $('set-login'), setLogout: $('set-logout'),
     setResetLocal: $('set-reset-local'), btnTop: $('btn-top'),
     btnToolsToggle: $('btn-tools-toggle'), toolsBody: $('tools-body'),
@@ -979,7 +1092,7 @@
     const view = state.view;
     // phase 31：底部主导航高亮按大区算；二级标签条只在所属大区显示
     const LIB_VIEWS = ['catalogue', 'unfinished', 'favorites', 'watchlist', 'media', 'series'];
-    const DIS_VIEWS = ['seasons', 'sequels', 'anniv'];
+    const DIS_VIEWS = ['seasons', 'sequels', 'anniv', 'onthisday'];
     els.bnLib.classList.toggle('active', LIB_VIEWS.indexOf(view) !== -1);
     els.bnGuide.classList.toggle('active', DIS_VIEWS.indexOf(view) !== -1);
     els.bnStats.classList.toggle('active', view === 'stats');
@@ -992,13 +1105,13 @@
     els.disChipSeasons.classList.toggle('active', view === 'seasons');
     els.disChipSequels.classList.toggle('active', view === 'sequels');
     els.disChipAnniv.classList.toggle('active', view === 'anniv');
+    els.disChipOnThisDay.classList.toggle('active', view === 'onthisday');
     els.libChipSeries.classList.toggle('active', view === 'catalogue' && state.catalogueView === 'series');
     els.libChipCatalogue.classList.toggle('active', view === 'catalogue' && state.catalogueView !== 'series');
     els.mediaKindGame.classList.toggle('active', state.mediaKind === 'game');
     els.mediaKindNovel.classList.toggle('active', state.mediaKind === 'novel');
     els.mediaKindManga.classList.toggle('active', state.mediaKind === 'manga');
     const browse = canBrowse();
-    els.viewLogin.classList.toggle('hidden', browse);
     els.viewHome.classList.toggle('hidden', !browse || view !== 'home');
     els.viewCatalogue.classList.toggle('hidden', !browse || view !== 'catalogue');
     els.viewStats.classList.toggle('hidden', !browse || view !== 'stats');
@@ -1008,6 +1121,7 @@
     els.viewSequels.classList.toggle('hidden', !browse || view !== 'sequels');
     els.viewSeasons.classList.toggle('hidden', !browse || view !== 'seasons');
     els.viewAnniv.classList.toggle('hidden', !browse || view !== 'anniv');
+    els.viewOnThisDay.classList.toggle('hidden', !browse || view !== 'onthisday');
     els.viewSeries.classList.toggle('hidden', !browse || view !== 'series');
     els.viewMedia.classList.toggle('hidden', !browse || view !== 'media');
     // 访客记录视图双保险：不是主人本人就绝不显示（标签隐藏之外，视图本身再验一次）
@@ -1019,7 +1133,8 @@
     if (browse && view === 'watchlist') renderWatchlist();
     if (browse && view === 'unfinished') renderUnfinished();
     if (browse && view === 'sequels') renderSequels();
-    if (browse && view === 'seasons') renderSeasons();
+    if (browse && view === 'seasons') { refreshAutoSeason(); renderSeasons(); }
+    if (browse && view === 'onthisday') renderOnThisDay();
     if (browse && view === 'anniv') renderAnnivPage();
     if (browse && view === 'series') renderSeriesDetail();
     if (browse && view === 'media') renderMedia();
@@ -1109,7 +1224,7 @@
     closeSettings();
     // 门禁：还没选登录方式时，全部目录/统计/收藏/想看等进不去——留在主页并提示先选
     if ((view === 'catalogue' || view === 'stats' || view === 'favorites' || view === 'watchlist' ||
-         view === 'unfinished' || view === 'sequels' || view === 'seasons' || view === 'series' ||
+         view === 'unfinished' || view === 'sequels' || view === 'seasons' || view === 'series' || view === 'onthisday' ||
          view === 'media' || view === 'visits' || view === 'anniv') && !gateOpen()) {
       state.view = 'home';
       applyView();
@@ -1143,6 +1258,7 @@
   els.libChipWatchlist.addEventListener('click', () => setView('watchlist'));
   els.libChipMedia.addEventListener('click', () => setMediaKind(state.mediaKind || 'game'));
   els.disChipSeasons.addEventListener('click', () => setView('seasons'));
+  els.disChipOnThisDay.addEventListener('click', () => setView('onthisday'));
   els.disChipAnniv.addEventListener('click', () => setView('anniv'));
   els.libChipSeries.addEventListener('click', () => {
     setView('catalogue');
@@ -1167,11 +1283,20 @@
   if (els.setSnow) els.setSnow.addEventListener('click', () => {
     snowOn = !snowOn;
     try { if (window.localStorage) window.localStorage.setItem(SNOW_KEY, snowOn ? '1' : '0'); } catch (e) { /* 忽略 */ }
+    applySnow();
+    refreshSettingsUI();
+  });
+  if (els.setMagic) els.setMagic.addEventListener('click', () => {
+    magicOn = !magicOn;
+    try { window.localStorage.setItem('fanju-magic', magicOn ? '1' : '0'); } catch (e) { /* 忽略 */ }
+    applyMagic();
+    refreshSettingsUI();
+  });
     // 统计页收敛（phase 39）：次要分区默认收进「更多统计」
   (function setupStatsMore() {
     const statsView = $('view-stats');
     if (!statsView) return;
-    const EXTRA = ['最长篇', '首播最早', '首播最新', '集数区间', '各时期平均集数',
+    const EXTRA = ['首播最早', '首播最新', '集数区间', '各时期平均集数',
       '最爱首播年份', '标签排行', '最长情系列', '系列总集数'];
     let firstExtra = null;
     statsView.querySelectorAll('.stat-section').forEach((sec) => {
@@ -1195,8 +1320,7 @@
     }
   })();
   applySnow();
-    refreshSettingsUI();
-  });
+  applyMagic();
   if (els.setTheme) els.setTheme.addEventListener('click', () => {
     applyTheme(currentTheme() === 'dark' ? 'light' : 'dark');
     refreshSettingsUI();
@@ -1232,9 +1356,16 @@
     try {
       window.localStorage.removeItem(RECORDS_SNAPSHOT_KEY);
       window.localStorage.removeItem(WATCHLIST_SNAPSHOT_KEY);
+      window.localStorage.removeItem(MEDIA_SNAPSHOT_KEY);
+      window.localStorage.removeItem(SEQMARKS_SNAPSHOT_KEY);
+      window.localStorage.removeItem(SYNC_DAY_KEY);
       window.localStorage.removeItem(OPS_KEY);
     } catch (e) { /* 忽略 */ }
     window.location.reload();
+  });
+  if (els.setSyncNow) els.setSyncNow.addEventListener('click', () => {
+    try { window.localStorage.removeItem(SYNC_DAY_KEY); } catch (e) { /* 忽略 */ }
+    window.location.reload();   // 清掉今日已同步标记后重载 = 强制同步一次
   });
   // 吸顶工具栏的偏移 = 顶栏实际高度（导航展开/收起时跟着变）
   function syncToolsTop() {
@@ -1305,12 +1436,8 @@
   // 「重新选择登录方式」：清掉当前选择回到未选状态（全部目录/统计重新锁定）。
   // 已登录时顺带退出登录；游客时只清本地选择。
   function rechooseAccess() {
-    accessChoice = 'undecided';
+    accessChoice = 'guest';
     guestChosen = false;
-    if (inShell()) {
-      // 软件版没有「锁回去」这回事：重新选择后仍以本地访客身份先进内容
-      accessChoice = 'guest';
-    }
     persistAccessChoice();
     if (currentUser && auth) auth.signOut();
     state.view = 'home';
@@ -1318,7 +1445,7 @@
     applyView();
     showNotice(inShell()
       ? '已退出登录，现在是本地访客模式：可以继续浏览和记番（存本机）。'
-      : '已退出当前登录方式，请重新选择：主人用 Google 登录，或游客登录（可先在本地记番）。');
+      : '已退出登录，现在是游客模式：可以继续浏览；想记番、改记录时再用 Google 登录。');
   }
   els.btnRechooseGuest.addEventListener('click', rechooseAccess);
   els.btnRechooseUser.addEventListener('click', rechooseAccess);
@@ -1425,6 +1552,10 @@
 
   // 简介折叠块（记录卡片与导视卡片共用）：默认只露两行，点「简介 ▾」在卡片内展开全文，
   // 不弹窗。简介为空就不渲染任何东西。
+  // 统一线性图标（phase 42）：收藏星（实心版，与导航同一套 SVG 语言）
+  const SVG_STAR = '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" ' +
+    'stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px">' +
+    '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
   function summaryHTML(summary) {
     const text = String(summary || '').trim();
     if (!text) return '';
@@ -1466,17 +1597,10 @@
     if (r.date) meta.push('<span class="tag date">' + esc(r.date) + '</span>');
     if (watchNoOf(r) >= 2) meta.push('<span class="tag rewatch">' + watchBadgeText(watchNoOf(r)) + '</span>');
     if (r.unfinished) meta.push('<span class="tag unfinished">没看完</span>');
-    let favHTML = '';
-    if (canEditLocal()) {
-      favHTML = '<button class="btn-fav' + (r.favorite ? ' active' : '') + '" data-fav="' + esc(r.id) +
-        '" title="' + (r.favorite ? '取消收藏' : '收藏') + '">' + (r.favorite ? '★' : '☆') + '</button>';
-    } else if (r.favorite) {
-      favHTML = '<span class="fav-static" title="收藏">★</span>';
-    }
-    const editBtn = canEditLocal() ?
-      '<button class="btn-edit" data-edit="' + esc(r.id) + '">编辑 ✎</button>' : '';
-    const actions = (favHTML || editBtn) ?
-      '<div class="card-actions">' + favHTML + '<span class="spacer"></span>' + editBtn + '</div>' : '';
+    // phase 42：卡片不再放操作按钮（收藏/编辑/删除全进详情页操作栏），
+    // 收藏过的只留一颗静态星标作识别。
+    const actions = r.favorite ?
+      '<div class="card-actions"><span class="fav-static" title="已收藏">' + SVG_STAR + '</span></div>' : '';
     const cover = r.coverUrl ?
       '<div class="card-cover"><img src="' + esc(coverSrc(r.coverUrl)) + '" alt="" loading="lazy" ' +
       'onerror="this.parentNode.style.display=\'none\'"></div>' : '';
@@ -1500,12 +1624,6 @@
   function bindCards(container) {
     bindSummaryToggles(container);
     bindCardDetailClicks(container, 'data-detail-record', openRecordDetail);
-    container.querySelectorAll('[data-edit]').forEach((btn) => {
-      btn.addEventListener('click', () => openDialog(btn.getAttribute('data-edit')));
-    });
-    container.querySelectorAll('[data-fav]').forEach((btn) => {
-      btn.addEventListener('click', () => toggleFavorite(btn.getAttribute('data-fav')));
-    });
     // 点卡片上的标签 → 回到全部目录并按这个标签筛选
     container.querySelectorAll('[data-tag]').forEach((chip) => {
       chip.addEventListener('click', () => {
@@ -1719,7 +1837,7 @@
     let badges = '';
     if (wn >= 2) badges += '<span class="tag rewatch">' + watchBadgeText(wn) + '</span>';
     if (r.unfinished) badges += '<span class="tag unfinished">没看完</span>';
-    if (r.favorite) badges += '<span class="tag fav-badge">★ 已收藏</span>';
+    if (r.favorite) badges += '<span class="tag fav-badge">' + SVG_STAR + ' 已收藏</span>';
     let rows = '';
     rows += detailRow('系列', (r.series && String(r.series).trim()) ? r.series : '');
     rows += detailRow('集数', r.episodes != null ? r.episodes + ' 集' : '');
@@ -1730,10 +1848,14 @@
     rows += detailRow('时期', r.status || '');
     rows += detailRow('我的评价', r.verdict === 'like' ? '赞' : (r.verdict === 'dislike' ? '踩' : ''));
     rows += detailRow('观看次数', wn >= 2 ? '第 ' + wn + ' 遍（' + watchBadgeText(wn) + '）' : '第 1 遍');
-    rows += detailRow('收藏', r.favorite ? '★ 已收藏' : '未收藏');
+    rows += detailRow('收藏', r.favorite ? '已收藏' : '未收藏');
+    const inWl = !!findWatchlistMatch(r.name);
     const actions = canEditLocal() ?
-      '<button class="btn btn-primary" data-detail-act="edit">编辑 ✎</button>' +
-      '<button class="btn btn-ghost" data-detail-act="fav">' + (r.favorite ? '★ 取消收藏' : '☆ 收藏') + '</button>' +
+      '<button class="btn btn-ghost" data-detail-act="fav">' + (r.favorite ? '取消收藏' : '收藏') + '</button>' +
+      '<button class="btn btn-ghost" data-detail-act="wl">' + (inWl ? '✓ 已在想看' : '＋ 想看') + '</button>' +
+      '<button class="btn ' + (r.verdict === 'like' ? 'btn-primary' : 'btn-ghost') + '" data-detail-act="like">赞</button>' +
+      '<button class="btn ' + (r.verdict === 'dislike' ? 'btn-primary' : 'btn-ghost') + '" data-detail-act="dislike">踩</button>' +
+      '<button class="btn btn-primary" data-detail-act="edit">编辑</button>' +
       '<button class="btn btn-danger" data-detail-act="del">删除</button>' : '';
     return detailShell({
       coverUrl: r.coverUrl, name: r.name, badges: badges, rows: rows,
@@ -1797,10 +1919,10 @@
       rows += detailRow(kind.countLabel, m.count != null ? m.count + ' ' + kind.countUnit : '');
     }
     rows += detailRow('我的评分', m.rating != null ? '★ ' + Number(m.rating).toFixed(1) : '');
-    rows += detailRow('收藏', m.favorite ? '★ 已收藏' : '未收藏');
+    rows += detailRow('收藏', m.favorite ? '已收藏' : '未收藏');
     const actions = canEdit() ?
-      '<button class="btn btn-primary" data-detail-act="edit">编辑 ✎</button>' +
-      '<button class="btn btn-ghost" data-detail-act="fav">' + (m.favorite ? '★ 取消收藏' : '☆ 收藏') + '</button>' : '';
+      '<button class="btn btn-primary" data-detail-act="edit">编辑</button>' +
+      '<button class="btn btn-ghost" data-detail-act="fav">' + (m.favorite ? '取消收藏' : '收藏') + '</button>' : '';
     return detailShell({
       coverUrl: m.coverUrl, name: m.name, badges: badges, rows: rows,
       tags: null, summary: m.summary, note: m.note, actions: actions
@@ -1842,6 +1964,9 @@
       if (!r) { closeDetail(); return; }
       if (act === 'edit') { openDialog(r.id); return; }
       if (act === 'fav') { await toggleFavorite(r.id); renderDetail(); return; }
+      if (act === 'wl') { await toggleWatchlistByName(r.name, r); renderDetail(); return; }
+      if (act === 'like') { await setVerdict(r.id, r.verdict === 'like' ? '' : 'like'); renderDetail(); return; }
+      if (act === 'dislike') { await setVerdict(r.id, r.verdict === 'dislike' ? '' : 'dislike'); renderDetail(); return; }
       if (act === 'del') {
         if (!canEditLocal()) { showNotice('🔒 先选一种登录方式（Google 登录或游客登录）才能删除记录。'); return; }
         if (!db) return;
@@ -1953,12 +2078,31 @@
     els.favEmpty.classList.toggle('hidden', list.length > 0);
     if (!list.length) {
       els.favEmpty.textContent = canEditLocal()
-        ? '还没有收藏。在全部目录里点卡片上的 ☆，就能把喜欢的番收藏到这里。'
+        ? '还没有收藏。点开任意一部番，在详情里点「收藏」就能收进来。'
         : '暂无收藏。';
     }
     els.favCards.innerHTML = list.map(cardHTML).join('');
     bindCards(els.favCards);
     updateFavTab();
+  }
+
+  // 赞/踩（phase 41/42）：写法与 toggleFavorite 一致——主人直写云端，
+  // 其余场合进待传队列本地先行。
+  async function setVerdict(id, v) {
+    if (!canEditLocal()) { showNotice('🔒 只读模式下不能评价。'); return; }
+    if (!db) return;
+    const r = records.find((x) => x.id === id);
+    if (!r) return;
+    if (ownerDirect()) {
+      try {
+        await db.collection('records').doc(id).update({ verdict: v });
+      } catch (err) {
+        alert('评价失败：' + err.message);
+      }
+      return;
+    }
+    queueUpdate(id, { verdict: v });
+    applyLocalChange();
   }
 
   // 切换收藏（仅主人）：直接更新 Firestore 的 favorite 字段，界面等 onSnapshot 回刷。
@@ -2162,6 +2306,23 @@
   }
 
   // 开播纪念日专页（phase 39 从主页移入导视）：今天 + 未来 30 天内将到的
+  // ---------- 那年今天（phase 43）：往年同一天看完的番，按年份倒序分组 ----------
+  function renderOnThisDay() {
+    const md = todayStr().slice(5);   // 'MM-DD'
+    const hits = records.filter((r) => r.date && r.date.slice(5) === md);
+    const monthDay = todayStr().slice(5).replace('-', '月') + '日';
+    els.otdSub.textContent = hits.length
+      ? monthDay + '，你在往年这一天看完了这些番：'
+      : monthDay + '，往年的这一天你没有看完的番记录。';
+    els.otdEmpty.classList.toggle('hidden', hits.length > 0);
+    const years = [...new Set(hits.map((r) => r.date.slice(0, 4)))].sort().reverse();
+    els.otdList.innerHTML = years.map((y) =>
+      '<h3 class="otd-year">' + esc(y) + ' 年</h3><div class="cards">' +
+      hits.filter((r) => r.date.slice(0, 4) === y).map(cardHTML).join('') + '</div>'
+    ).join('');
+    bindCards(els.otdList);
+  }
+
   function renderAnnivPage() {
     if (!els.annivPage) return;
     const now = new Date();
@@ -3589,6 +3750,7 @@
       return db.collection('sequel_marks').onSnapshot((snap) => {
         sequelMarks = {};
         snap.docs.forEach((d) => { sequelMarks[d.id] = d.data(); });
+        saveSeqMarksSnapshot();
         renderSequels();
       }, () => {
         sequelMarks = {};
@@ -3609,10 +3771,39 @@
       const data = await resp.json();
       seasonsData = (data && Array.isArray(data.seasons)) ? data.seasons : [];
       if (!state.seasonId && seasonsData.length) {
-        state.seasonId = seasonsData[seasonsData.length - 1].id;   // 默认最新一季
+        state.seasonId = autoSeasonId();   // phase 43：默认当前季度
       }
       renderSeasons();
     } catch (e) { /* 没有导视文件时这一页就是空的 */ }
+  }
+
+  // phase 43：按本地时间算「当前季度」——月份落到 [1,4,7,10] 里不大于它的
+  // 最大值就是当季起始月；数据里没有这一季时退到不晚于它的最近一季。
+  const SEASON_KEYS = ['winter', 'spring', 'summer', 'fall'];
+  function seasonOrd(id) {
+    const m = /^(\d{4})-(winter|spring|summer|fall)$/.exec(id || '');
+    return m ? Number(m[1]) * 10 + SEASON_KEYS.indexOf(m[2]) : -1;
+  }
+  function autoSeasonId() {
+    if (!seasonsData.length) return null;
+    const now = new Date();
+    const month = now.getMonth() + 1;
+    const start = [1, 4, 7, 10].filter((x) => x <= month).pop() || 1;
+    const target = now.getFullYear() + '-' + SEASON_KEYS[(start - 1) / 3];
+    if (seasonsData.some((s) => s.id === target)) return target;
+    const tOrd = seasonOrd(target);
+    let best = null;
+    seasonsData.forEach((s) => {
+      const o = seasonOrd(s.id);
+      if (o >= 0 && o <= tOrd && (!best || o > seasonOrd(best))) best = s.id;
+    });
+    return best || seasonsData[seasonsData.length - 1].id;
+  }
+  // 进导视时（未手动切过季）按当前时间重新定位
+  function refreshAutoSeason() {
+    if (state.seasonUserPicked || !seasonsData.length) return;
+    const id = autoSeasonId();
+    if (id && id !== state.seasonId) { state.seasonId = id; renderSeasons(); }
   }
 
   function currentSeason() {
@@ -3728,6 +3919,7 @@
     const btn = e.target.closest('[data-season]');
     if (!btn) return;
     state.seasonId = btn.getAttribute('data-season');
+    state.seasonUserPicked = true;   // 手动切过季后不再自动定位
     state.guideTag = null;   // 换一季时标签筛选不跟着带过去
     renderSeasons();
   });
@@ -3826,17 +4018,8 @@
     if (m.finishedDate) {
       meta.push('<span class="tag date">' + kind.finishedLabel + ' ' + esc(m.finishedDate) + '</span>');
     }
-    let favHTML = '';
-    if (canEdit()) {
-      favHTML = '<button class="btn-fav' + (m.favorite ? ' active' : '') + '" data-mfav="' + esc(m.id) +
-        '" title="' + (m.favorite ? '取消收藏' : '收藏') + '">' + (m.favorite ? '★' : '☆') + '</button>';
-    } else if (m.favorite) {
-      favHTML = '<span class="fav-static" title="收藏">★</span>';
-    }
-    const editBtn = canEdit() ?
-      '<button class="btn-edit" data-medit="' + esc(m.id) + '">编辑 ✎</button>' : '';
-    const actions = (favHTML || editBtn) ?
-      '<div class="card-actions">' + favHTML + '<span class="spacer"></span>' + editBtn + '</div>' : '';
+    const actions = m.favorite ?
+      '<div class="card-actions"><span class="fav-static" title="已收藏">' + SVG_STAR + '</span></div>' : '';
     const cover = m.coverUrl ?
       '<div class="card-cover"><img src="' + esc(coverSrc(m.coverUrl)) + '" alt="" loading="lazy" ' +
       'onerror="this.parentNode.style.display=\'none\'"></div>' : '';
@@ -4044,6 +4227,7 @@
       return db.collection('media_items').onSnapshot((snap) => {
         mediaAvailable = true;
         mediaItems = snap.docs.map((d) => normalizeMediaItem(Object.assign({ id: d.id }, d.data())));
+        saveMediaSnapshot();
         renderMedia();
         if (detailCtx) renderDetail();   // 详情开着时跟着刷新（条目被删则自动关）
         maybeAutoMediaEnrich();   // 条目到位后，若媒体补全数据已取到则自动补全一次（仅主人）
@@ -4479,6 +4663,13 @@
     cloudWatchlist = bootWl;
     watchlist = mergedWatchlist();
   }
+  const bootMedia = loadMediaSnapshot();
+  if (bootMedia) mediaItems = bootMedia;
+  const bootMarks = loadSeqMarksSnapshot();
+  if (bootMarks) sequelMarks = bootMarks;
+  // 软件版每日只同步一次：今天已经同步过，本次打开就不再连云端拉数据，
+  // 全部用本地快照；显式登录或点「立即同步」会解除并强制同步一次。
+  cloudSkipped = inShell() && syncedToday();
   firebase.initializeApp(cfg);
   auth = firebase.auth();
   db = firebase.firestore();
@@ -4512,7 +4703,10 @@
     }
   } catch (e) { /* 不支持持久化的环境忽略 */ }
 
+  let explicitLogin = false;   // phase 46：显式点登录才置位，用于解除每日同步跳过
   function doLogin() {
+    explicitLogin = true;
+    try { window.localStorage.removeItem(SYNC_DAY_KEY); } catch (e) { /* 跳转登录回来后也要能同步 */ }
     const provider = new firebase.auth.GoogleAuthProvider();
     // iOS 把网站加到主屏幕后，独立模式会拦截登录弹窗 → 改走整页跳转登录；
     // 安卓应用壳（FanjuApp UA）里弹窗同样不可靠，一并走跳转。
@@ -4523,21 +4717,20 @@
     p.catch((err) => alert('登录失败：' + err.message));
   }
   els.btnLogin.addEventListener('click', doLogin);
-  els.btnLogin2.addEventListener('click', doLogin);
   els.btnLoginHome.addEventListener('click', doLogin);
   els.btnLoginHome2.addEventListener('click', doLogin);
   els.btnLogout.addEventListener('click', () => {
     // 退出登录 = 回到「未选登录方式」：清掉游客选择，全部目录/统计重新锁定
     // （软件版例外：退回本地访客模式，内容照常进）
-    accessChoice = 'undecided';
+    accessChoice = 'guest';
     guestChosen = false;
-    if (inShell()) accessChoice = 'guest';
     persistAccessChoice();
     auth.signOut();
   });
 
   auth.onAuthStateChanged((user) => {
     currentUser = user;
+    if (user && cloudSkipped && explicitLogin) { cloudSkipped = false; explicitLogin = false; }   // 只有显式登录才解除每日跳过；自动恢复的登录态不算
     if (user) {
       guestChosen = false;          // 登录后清掉游客选择
       accessChoice = 'signed-in';   // 登录本身即满足门禁
@@ -4567,6 +4760,7 @@
       // 登录了其他账号的人是 member：能浏览、能导出，但没有任何修改入口。
       accessMode = isOwner() ? 'owner' : 'member';
       hideNotice();
+      if (!cloudSkipped) {
       probeEnrich();
       probeMediaEnrich();
       probeRenames();
@@ -4594,18 +4788,17 @@
       wlUnsubscribe = subscribeWatchlist();
       seqUnsubscribe = subscribeSequelMarks();
       mediaUnsubscribe = subscribeMediaItems();
+      } else {
+        renderAll();
+      }
     } else {
       // 访客模式：未登录时也尝试公开读取 records 浏览全部目录与统计。
       // 若规则尚未放开公开读，监听会报错 → 回退到原来的登录提示页，不让页面崩。
       // 软件版例外：先进内容——身份直接算本地访客、数据先用本地快照顶着，
       // 公开读失败也不许把人赶回登录页。
-      accessMode = 'pending';
-      if (inShell()) {
-        accessMode = 'guest';
-      } else {
-        records = [];
-        renderAll();
-      }
+      accessMode = 'guest';
+      renderAll();
+      if (!cloudSkipped) {
       wlGuestUnsubscribe = subscribeWatchlist();
       seqGuestUnsubscribe = subscribeSequelMarks();
       mediaGuestUnsubscribe = subscribeMediaItems();
@@ -4619,12 +4812,14 @@
         setView(state.view);
         maybeLogOpenVisit();   // 访客会话开始：记一条「打开」
       }, () => {
-        accessMode = inShell() ? 'guest' : 'login';
-        if (!inShell()) records = [];
+        accessMode = 'guest';   // 公开读失败也不回登录墙：保留已有数据/快照继续浏览
         renderAll();
         setView(state.view);
         maybeLogOpenVisit();   // 公开读失败也算一次打开（身份记为未选择）
       });
+      } else {
+        renderAll();
+      }
     }
     applyAccessUI();
     setView(state.view);
