@@ -474,6 +474,12 @@
     novel: { label: '小说', releaseLabel: '出版日期', finishedLabel: '读完日期', countLabel: '卷数', countUnit: '卷' },
     manga: { label: '漫画', releaseLabel: '出版日期', finishedLabel: '读完日期', countLabel: '话数', countUnit: '话' }
   };
+  let formVerdict = '';   // 记番表单里的赞/踩选择（phase 41）：'' | 'like' | 'dislike'
+  function setFormVerdict(v) {
+    formVerdict = (v === 'like' || v === 'dislike') ? v : '';
+    if (els.fLike) els.fLike.classList.toggle('btn-primary', formVerdict === 'like');
+    if (els.fDislike) els.fDislike.classList.toggle('btn-primary', formVerdict === 'dislike');
+  }
   let mediaItems = [];           // [{id, kind, name, coverUrl, releaseDate, finishedDate, count, rating, note, favorite, series, createdAt}]
   let mediaAvailable = true;     // 集合/规则还没上线时置 false，界面优雅降级
   let mediaUnsubscribe = null;
@@ -861,7 +867,7 @@
     fName: $('f-name'), fEpisodes: $('f-episodes'), fDate: $('f-date'),
     fStatus: $('f-status'), fRewatch: $('f-rewatch'), fWatchNo: $('f-watchno'), fFavorite: $('f-favorite'),
     fUnfinished: $('f-unfinished'), fSeries: $('f-series'), seriesSuggestions: $('series-suggestions'),
-    fRating: $('f-rating'), fTags: $('f-tags'), tagPresets: $('tag-presets'),
+    fLike: $('f-like'), fDislike: $('f-dislike'), fTags: $('f-tags'), tagPresets: $('tag-presets'),
     fNote: $('f-note'), fSummary: $('f-summary'), fCover: $('f-cover'), fRelease: $('f-release'),
     btnDelete: $('btn-delete'), btnCancel: $('btn-cancel')
   };
@@ -1480,8 +1486,8 @@
       '<div class="card-release">首播 ' + esc(r.releaseDate) + '</div>' : '';
     const series = (r.series && String(r.series).trim()) ?
       '<div class="card-release">🗂 系列：' + esc(r.series) + '</div>' : '';
-    const rating = r.rating != null ?
-      '<div class="card-rating">★ ' + Number(r.rating).toFixed(1) + '</div>' : '';
+    const rating = r.verdict === 'like' ? '<div class="card-rating verdict-like">赞</div>' :
+      (r.verdict === 'dislike' ? '<div class="card-rating verdict-dislike">踩</div>' : '');
     const tags = (r.tags && r.tags.length) ?
       '<div class="card-tags">' + r.tags.map((t) =>
         '<button class="tag-chip" data-tag="' + esc(t) + '">' + esc(t) + '</button>').join('') + '</div>' : '';
@@ -1722,7 +1728,7 @@
     // 具体归属看紧跟其后的「时期」行。
     rows += detailRow('看完时间', r.date ? r.date + '（' + relWatched(r.date) + '）' : '未记日期');
     rows += detailRow('时期', r.status || '');
-    rows += detailRow('我的评分', r.rating != null ? '★ ' + Number(r.rating).toFixed(1) : '');
+    rows += detailRow('我的评价', r.verdict === 'like' ? '赞' : (r.verdict === 'dislike' ? '踩' : ''));
     rows += detailRow('观看次数', wn >= 2 ? '第 ' + wn + ' 遍（' + watchBadgeText(wn) + '）' : '第 1 遍');
     rows += detailRow('收藏', r.favorite ? '★ 已收藏' : '未收藏');
     const actions = canEditLocal() ?
@@ -2226,7 +2232,7 @@
     if (r.episodes != null) meta.push('📺 ' + r.episodes + ' 集');
     if (r.releaseDate) meta.push('首播 ' + esc(r.releaseDate));
     if (r.date) meta.push('上次看完 ' + esc(r.date) + '（' + relWatched(r.date) + '）');
-    if (r.rating != null) meta.push('★ 我的评分 ' + Number(r.rating).toFixed(1));
+    if (r.verdict === 'like') meta.push('赞'); else if (r.verdict === 'dislike') meta.push('踩');
     if (watchNoOf(r) >= 2) meta.push(watchBadgeText(watchNoOf(r)) + '过');
     const tagsHtml = (r.tags && r.tags.length) ?
       '<div class="card-tags random-tags">' + r.tags.map((t) =>
@@ -2307,11 +2313,11 @@
         };
       }
     });
-    // ---- 个人评分 ----
-    const rated = list.filter((r) => r.rating != null && !isNaN(Number(r.rating)));
-    const ratingTop = rated.slice().sort((a, b) => Number(b.rating) - Number(a.rating)).slice(0, 10);
-    const ratingAvg = rated.length ?
-      Math.round(rated.reduce((s, r) => s + Number(r.rating), 0) / rated.length * 10) / 10 : null;
+    // ---- 赞 / 踩（phase 41 取代个人评分） ----
+    const likedList = list.filter((r) => r.verdict === 'like')
+      .slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+    const likes = likedList.length;
+    const dislikes = list.filter((r) => r.verdict === 'dislike').length;
     // ---- 标签排行（Top 15） ----
     const tagCountMap = {};
     list.forEach((r) => (r.tags || []).forEach((t) => { tagCountMap[t] = (tagCountMap[t] || 0) + 1; }));
@@ -2348,7 +2354,7 @@
       earliest: byRelease.slice(0, 10),
       latest: byRelease.slice().reverse().slice(0, 10),
       releaseMissing: list.length - withRelease.length,
-      ratingTop, ratingAvg, ratingCount: rated.length,
+      likedList, likes, dislikes,
       tagCounts, seriesTop, seriesEpsTop
     };
   }
@@ -2411,8 +2417,8 @@
     countUp($('stat-episodes'), s.episodes, 0);
     countUp($('stat-rewatch'), s.rewatches, 0);
     countUp($('stat-favorites'), s.favorites, 0);
-    countUp($('stat-rating-avg'), s.ratingAvg, 1);
-    countUp($('stat-rating-count'), s.ratingCount, 0);
+    countUp($('stat-likes'), s.likes, 0);
+    countUp($('stat-dislikes'), s.dislikes, 0);
 
     const periodKeys = sortPeriods(Object.keys(s.perPeriod));
     const maxP = Math.max(1, ...periodKeys.map((p) => s.perPeriod[p]));
@@ -2532,12 +2538,11 @@
     $('top-years-stats').innerHTML = barRows(
       s.topYears.map((t) => ({ name: t.year + ' 年', value: t.count, num: t.count + ' 部' })), maxY);
 
-    // 我的评分 Top 10
-    $('rating-list').innerHTML = s.ratingTop.map((r, i) => rankLi(
-      esc(r.name) + '<span class="eps">★ ' + Number(r.rating).toFixed(1) + '</span>' +
-      (r.date ? '<span class="when">' + esc(r.date) + ' 看完</span>' : ''), i)
+    // 我赞过的番
+    $('rating-list').innerHTML = s.likedList.map((r, i) => rankLi(
+      esc(r.name) + (r.date ? '<span class="when">' + esc(r.date) + ' 看完</span>' : ''), i)
     ).join('');
-    $('rating-empty').classList.toggle('hidden', s.ratingCount > 0);
+    $('rating-empty').classList.toggle('hidden', s.likes > 0);
 
     // 标签排行 Top 15
     const maxT = Math.max(1, ...s.tagCounts.map((t) => t.count));
@@ -2674,7 +2679,7 @@
     els.fSeries.value = r ? (r.series || '') : '';
     refreshSeriesSuggestions();
     if (!r && prefillName) { autoFillSeriesField(); autoFillWatchNoField(); }
-    els.fRating.value = r && r.rating != null ? r.rating : '';
+    setFormVerdict(r && r.verdict ? r.verdict : '');
     els.fTags.value = r && r.tags ? r.tags.join('，') : '';
     renderTagPresets();
     els.fNote.value = r ? (r.note || '') : '';
@@ -2696,9 +2701,7 @@
 
   function formData() {
     const eps = els.fEpisodes.value === '' ? null : parseInt(els.fEpisodes.value, 10);
-    let rating = els.fRating.value === '' ? null : parseFloat(els.fRating.value);
-    if (rating != null && (isNaN(rating) || rating < 1 || rating > 10)) rating = null;
-    if (rating != null) rating = Math.round(rating * 10) / 10;
+    const verdict = formVerdict;
     // 观看次数：框里无效时按二刷勾选兜底；rewatch 始终与 watchNo ≥ 2 同步保存
     let watchNo = parseInt(els.fWatchNo.value, 10);
     if (isNaN(watchNo) || watchNo < 1) watchNo = els.fRewatch.checked ? 2 : 1;
@@ -2713,7 +2716,7 @@
       favorite: els.fFavorite.checked,
       unfinished: els.fUnfinished.checked,
       series: els.fSeries.value.trim(),
-      rating: rating,
+      verdict: verdict,
       tags: parseTags(els.fTags.value),
       note: els.fNote.value.trim(),
       summary: els.fSummary.value.trim(),
@@ -2722,6 +2725,12 @@
     };
   }
 
+  // 规范化标题键（phase 41 防重复）：NFKC 统一全半角、转小写、去空格与标点
+  function normTitleKey(name, series) {
+    const norm = (s) => String(s || '').normalize('NFKC').toLowerCase()
+      .replace(/[\s\p{P}\p{S}]+/gu, '');
+    return norm(name) + '|' + norm(series);
+  }
   els.form.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!canEditLocal()) {
@@ -2731,6 +2740,12 @@
     }
     const data = formData();
     if (!data.name) return;
+    if (!editingId) {
+      // 防重复（phase 41）：规范化标题+系列已存在时先确认，避免同名两条越攒越多
+      const key = normTitleKey(data.name, data.series);
+      const dup = records.find((r) => normTitleKey(r.name, r.series) === key);
+      if (dup && !confirm('《' + dup.name + '》已经记过了。再记一条会变成两条，确定要保留两条吗？')) return;
+    }
     try {
       if (editingId) {
         if (ownerDirect()) {
@@ -2780,6 +2795,10 @@
     }
   });
 
+  if (els.fLike) els.fLike.addEventListener('click', () =>
+    setFormVerdict(formVerdict === 'like' ? '' : 'like'));
+  if (els.fDislike) els.fDislike.addEventListener('click', () =>
+    setFormVerdict(formVerdict === 'dislike' ? '' : 'dislike'));
   els.btnDelete.addEventListener('click', async () => {
     if (!canEditLocal()) { showNotice('🔒 先选一种登录方式（Google 登录或游客登录）才能删除记录。'); return; }
     if (!editingId) return;
@@ -2806,7 +2825,7 @@
           name: r.name, episodes: r.episodes, date: r.date, status: r.status, rewatch: r.rewatch,
           watchNo: r.watchNo != null ? r.watchNo : (r.rewatch ? 2 : 1),
           favorite: !!r.favorite, unfinished: !!r.unfinished, series: r.series || '',
-          rating: r.rating != null ? r.rating : null,
+          verdict: r.verdict === 'like' || r.verdict === 'dislike' ? r.verdict : '',
           tags: Array.isArray(r.tags) ? r.tags : [],
           note: r.note || '', summary: r.summary || '',
           coverUrl: r.coverUrl || null, releaseDate: r.releaseDate || null
@@ -3011,6 +3030,50 @@
     }).catch(() => { /* 自动改名失败就静默 */ });
   }
 
+  // ---------- 一次性数据清理（cleanup.json，phase 41） ----------
+  // 按用户提供的原始表格核对出的清理包：deleteIds 删除真重复记录（同名同集数、
+  // 信息更全的一条已保留），updates 给二刷记录补 watchNo。仅本人登录后自动
+  // 跑一次；删的 id 不在了、watchNo 已有值就跳过，天然幂等。
+  let cleanupData = null;
+  let cleanupAutoDone = false;
+  async function probeCleanup() {
+    if (isPlaceholder) return;
+    try {
+      const resp = await fetch('./cleanup.json', { cache: 'no-store' });
+      if (!resp.ok) return;
+      cleanupData = await resp.json();
+      maybeAutoCleanup();
+    } catch (e) { /* 没有清理包就跳过 */ }
+  }
+  async function applyCleanupData() {
+    const batch = db.batch();
+    let changed = 0;
+    const del = new Set((cleanupData && cleanupData.deleteIds) || []);
+    records.forEach((r) => {
+      if (r && r.id && del.has(r.id)) {
+        batch.delete(db.collection('records').doc(r.id));
+        changed++;
+      }
+    });
+    ((cleanupData && cleanupData.updates) || []).forEach((u) => {
+      if (!u || !u.id) return;
+      const r = records.find((x) => x.id === u.id);
+      if (r && u.watchNo != null && Number(r.watchNo) !== Number(u.watchNo)) {
+        batch.update(db.collection('records').doc(u.id), { watchNo: u.watchNo });
+        changed++;
+      }
+    });
+    if (changed > 0) await batch.commit();
+    return changed;
+  }
+  function maybeAutoCleanup() {
+    if (cleanupAutoDone || !canEdit() || !db || !cleanupData || !records.length) return;
+    cleanupAutoDone = true;
+    applyCleanupData().then((changed) => {
+      if (changed > 0) showNotice('✅ 已按原始表格清理 ' + changed + ' 处重复/标记。');
+    }).catch(() => { /* 自动清理失败就静默 */ });
+  }
+
   // ---------- 批量补录（imports.json） ----------
   // 部署时若同目录存在 imports.json（条目 {name, watchedName, episodes, releaseDate,
   // coverUrl, summary, series, tags, status, date}），本人登录后自动跑一次：
@@ -3048,7 +3111,7 @@
         favorite: false,
         unfinished: false,
         series: e.series || '',
-        rating: null,
+        verdict: '',
         tags: Array.isArray(e.tags) ? e.tags : [],
         note: '',
         summary: e.summary || '',
@@ -3087,7 +3150,7 @@
       if (!b.date) return -1;
       return a.date < b.date ? -1 : a.date > b.date ? 1 : 0;
     });
-    const rows = [['名称', '集数', '看完时间', '备注', '评分', '标签']];
+    const rows = [['名称', '集数', '看完时间', '备注', '赞/踩', '标签']];
     sorted.forEach((r) => {
       // 与用户原始表格的约定一致：重看的记录在名称格里、片名下面单独一行写「二刷 / 三刷…」
       const wn = watchNoOf(r);
@@ -3096,7 +3159,7 @@
         r.episodes != null ? r.episodes : '',
         r.date || '',
         r.note || '',
-        r.rating != null ? r.rating : '',
+        r.verdict === 'like' ? '赞' : (r.verdict === 'dislike' ? '踩' : ''),
         (r.tags || []).join('、')
       ]);
     });
@@ -3492,7 +3555,7 @@
         favorite: false,
         unfinished: false,
         series: series,
-        rating: null,
+        verdict: '',
         tags: [],
         note: '',
         summary: e.summary || '',
@@ -3699,7 +3762,7 @@
       favorite: false,
       unfinished: false,
       series: suggestSeriesFor(it.name, records, null) || '',
-      rating: null,
+      verdict: '',
       tags: [],
       note: '',
       summary: it.summary || '',
@@ -4353,8 +4416,8 @@
   // 老数据兜底：云端早期记录可能没有 rating / tags / series 字段，进内存时补上默认值。
   // 注意 unfinished 不在这里兜底：补全逻辑要靠它「字段不存在（undefined）」来判断从未填过。
   function normalizeRecord(r) {
-    if (r.rating == null || isNaN(Number(r.rating))) r.rating = null;
-    else r.rating = Number(r.rating);
+    // 赞/踩（phase 41）：只认 like / dislike，其余一律视为未评
+    r.verdict = (r.verdict === 'like' || r.verdict === 'dislike') ? r.verdict : '';
     if (!Array.isArray(r.tags)) r.tags = [];
     if (typeof r.series !== 'string') r.series = '';
     if (typeof r.summary !== 'string') r.summary = '';
@@ -4507,6 +4570,7 @@
       probeEnrich();
       probeMediaEnrich();
       probeRenames();
+      probeCleanup();
       probeImports();
       // 访客记录：若本次会话开始时还没登录、现在才登录，补一条「登录」记录；
       // 若打开应用时就已是登录状态，下面这条只会记「打开」。
@@ -4524,6 +4588,7 @@
         refreshUploadBanner();   // 有本地修改攒着时，向主人征求上传同意（不自动传）
         maybeAutoEnrich();   // 记录到位后，若 enrich 已取到则自动补全一次（仅主人）
         maybeAutoRenames();  // 改名同理：renames 已取到则按 Bangumi 官方名改名一次（仅主人）
+        maybeAutoCleanup();  // 清理包同理：cleanup 已取到则按原始表格清理一次（仅本人）
         maybeAutoImports();  // 补录同理：imports 已取到则把清单里缺的记录建好（仅主人）
       }, (err) => showNotice('读取云端数据失败：' + esc(err.message)));
       wlUnsubscribe = subscribeWatchlist();

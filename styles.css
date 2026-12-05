@@ -1073,3 +1073,11 @@ body { padding-bottom: 64px; }
 /* 更多统计：默认收起 */
 #view-stats:not(.more-open) .stat-section.stats-extra { display: none; }
 .stats-more-toggle { display: block; margin: 14px auto 4px; }
+
+/* ---------- phase 41：可点性 + 赞/踩 ---------- */
+#btn-top { bottom: calc(84px + env(safe-area-inset-bottom)) !important; min-width: 44px; min-height: 44px; }
+.detail-close { top: calc(10px + env(safe-area-inset-top)) !important; right: calc(10px + env(safe-area-inset-right)) !important; }
+.verdict-field { display: flex; align-items: center; gap: 8px; }
+.verdict-label { color: var(--muted); font-size: 14px; }
+.card-rating.verdict-like { color: var(--accent); font-weight: 700; }
+.card-rating.verdict-dislike { color: var(--muted); font-weight: 700; }
