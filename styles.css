@@ -18,6 +18,7 @@
   --notice-border: #f0d48a;
   --notice-text: #7a5b12;
   --star: #f5a623;
+  --surface: #ffffff;
 }
 /* 深色模式：整套调色板换深，背景图压更暗的罩层保证可读 */
 [data-theme="dark"] {
@@ -33,6 +34,7 @@
   --input-bg: #2b231d;
   --track: #3a2f26;
   --cover-bg: #33291f;
+  --surface: #251e19;
   --hero-bg: rgba(30, 24, 20, .88);
   --login-bg: rgba(30, 24, 20, .94);
   --notice-bg: #3a2f16;
@@ -1051,3 +1053,23 @@ body { padding-bottom: 64px; }
   border-radius: 999px; padding: 6px 13px; font-size: 13px; cursor: pointer; font-family: inherit; }
 .subchip.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
 .bn-item.locked { opacity: .45; }
+
+/* ---------- phase 39（设计收敛，镜像先行）：字体/去彩虹/统一图标 ---------- */
+:root { --font-num: "Manrope", "PingFang SC", "Microsoft YaHei", sans-serif;
+        --font-display: "LXGW WenKai", "PingFang SC", "Microsoft YaHei", serif; }
+.brand h1, .section-title, .series-title { font-family: var(--font-display); letter-spacing: .02em; }
+.stat-num { font-family: var(--font-num); font-weight: 800; color: var(--accent); }
+.bn-svg { width: 24px; height: 24px; }
+.stat-svg { width: 22px; height: 22px; }
+.stat-ico { color: var(--accent); }
+/* 统计英雄卡去彩虹：统一中性底 */
+.stat-card:nth-child(1), .stat-card:nth-child(2), .stat-card:nth-child(3),
+.stat-card:nth-child(4), .stat-card:nth-child(5), .stat-card:nth-child(6),
+.stat-card:nth-child(7) { background: var(--card); }
+/* 统计分区去 tint 渐变：统一卡片底 */
+.stat-section { background: var(--card) !important; }
+/* 取消逐段入场延迟：整页一次淡入 */
+#view-stats .stat-section { animation-delay: 0s !important; }
+/* 更多统计：默认收起 */
+#view-stats:not(.more-open) .stat-section.stats-extra { display: none; }
+.stats-more-toggle { display: block; margin: 14px auto 4px; }

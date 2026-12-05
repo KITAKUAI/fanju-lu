@@ -312,10 +312,10 @@
 
   // ---------- 下雪特效（phase 27，设置里可开关） ----------
   const SNOW_KEY = 'fanju-snow';
-  let snowOn = true;
+  let snowOn = false;
   try {
-    if (window.localStorage && window.localStorage.getItem(SNOW_KEY) === '0') snowOn = false;
-  } catch (e) { /* localStorage 不可用时默认开 */ }
+    if (window.localStorage && window.localStorage.getItem(SNOW_KEY) === '1') snowOn = true;
+  } catch (e) { /* localStorage 不可用时默认关 */ }
   let snowCtx = null;
   let snowFlakes = [];
   let snowRaf = 0;
@@ -403,11 +403,11 @@
         els.setAccountInfo.textContent = '本地预览模式，无需登录';
       } else if (currentUser) {
         const who = currentUser.displayName || currentUser.email || '已登录账号';
-        els.setAccountInfo.textContent = '已登录：' + who + (isOwner() ? '（主人账号）' : '（普通账号）');
+        els.setAccountInfo.textContent = '已登录：' + who + (isOwner() ? '（本人账号）' : '（普通账号）');
       } else {
         els.setAccountInfo.textContent = inShell()
           ? '未登录：现在是本地模式，可以浏览、记番（都存本机）'
-          : '未登录：游客只能浏览，登录主人账号后可记番、改记录';
+          : '未登录：游客只能浏览，登录本人账号后可记番、改记录';
       }
     }
     if (els.setLogin) els.setLogin.classList.toggle('hidden', !!currentUser || isPlaceholder);
@@ -434,7 +434,7 @@
         }
       } catch (e) { /* 读不到就显示默认文案 */ }
       els.setLocalInfo.textContent = '待传修改 ' + n + ' 处 · ' + snapText +
-        (n > 0 && !canEdit() ? '（登录主人账号后可上传）' : '');
+        (n > 0 && !canEdit() ? '（登录本人账号后可上传）' : '');
     }
     if (els.setUploadNow) {
       els.setUploadNow.classList.toggle('hidden', !(canEdit() && loadPendingOps().length > 0));
@@ -520,7 +520,7 @@
   // ---------- 本地数据快照与离线待传队列 ----------
   // records 快照：每次云端数据到达就把全量记录存进 localStorage；下次打开
   // 先用快照把界面撑起来，不等登录恢复、不等云端——离线也能直接进软件看。
-  // 待传队列：离线时新增的记录先存这里并在界面上显示，联网且主人登录后
+  // 待传队列：离线时新增的记录先存这里并在界面上显示，联网且本人登录后
   // 自动逐条传上云端（同名已存在则跳过，避免慢网络下重复建档）。
   const RECORDS_SNAPSHOT_KEY = 'fanju-records-snapshot-v1';
   const OUTBOX_KEY = 'fanju-outbox-v1';
@@ -548,7 +548,7 @@
     } catch (e) { return null; }
   }
   // 待传操作队列（phase 24 本地优先）：所有人都能改本地数据（新增/编辑/
-  // 删除/收藏先落本地、立刻生效），只有主人能把这些修改上传云端。
+  // 删除/收藏先落本地、立刻生效），只有本人能把这些修改上传云端。
   // 队列里是按顺序排好的操作：create（带 tempId）/ update / delete。
   const OPS_KEY = 'fanju-pending-ops-v1';
   function loadPendingOps() {
@@ -780,10 +780,12 @@
     viewUnfinished: $('view-unfinished'), viewSequels: $('view-sequels'),
     viewSeasons: $('view-seasons'), viewSeries: $('view-series'), viewMedia: $('view-media'),
     tabVisits: $('tab-visits'), favTabCount: $('fav-tab-count'),
-    bottomNav: $('bottom-nav'), bnHome: $('bn-home'), bnLib: $('bn-lib'),
-    bnDis: $('bn-dis'), bnStats: $('bn-stats'),
+    bottomNav: $('bottom-nav'), bnLib: $('bn-lib'),
+    bnGuide: $('bn-guide'), bnStats: $('bn-stats'),
     libSubbar: $('lib-subbar'), disSubbar: $('dis-subbar'),
     libChipCatalogue: $('lib-chip-catalogue'), libChipUnfinished: $('lib-chip-unfinished'),
+    libChipSeries: $('lib-chip-series'), disChipAnniv: $('dis-chip-anniv'),
+    viewAnniv: $('view-anniv'), annivPage: $('anniv-page'),
     libChipFavorites: $('lib-chip-favorites'), libChipWatchlist: $('lib-chip-watchlist'),
     libChipMedia: $('lib-chip-media'),
     disChipSeasons: $('dis-chip-seasons'), disChipSequels: $('dis-chip-sequels'),
@@ -875,7 +877,7 @@
   function canBrowse() {
     return isPlaceholder || accessMode === 'owner' || accessMode === 'member' || accessMode === 'guest';
   }
-  // 可增删改：只有主人本人（登录账号的 uid === OWNER_UID）；
+  // 可增删改：只有本人本人（登录账号的 uid === OWNER_UID）；
   // 登录了其他账号的人与访客一样只读，不提供任何修改入口。
   function canEdit() {
     return !isPlaceholder && accessMode === 'owner' && isOwner();
@@ -885,8 +887,8 @@
   function inShell() {
     return typeof navigator !== 'undefined' && /FanjuApp\//.test(navigator.userAgent || '');
   }
-  // 本地可改（phase 25）：软件版不登录就能改本地数据；网页版只有主人能改
-  // （游客/普通账号只读）。上传云端始终只有主人、且要经主人点同意。
+  // 本地可改（phase 25）：软件版不登录就能改本地数据；网页版只有本人能改
+  // （游客/普通账号只读）。上传云端始终只有本人、且要经你点同意。
   function canEditLocal() {
     if (isPlaceholder) return false;
     if (inShell()) return true;
@@ -910,16 +912,16 @@
     // 门禁未开时，全部目录/统计/收藏/想看等标签呈锁定样式（点击会回到主页并提示先选登录方式）
     const locked = !gateOpen();
     els.bnLib.classList.toggle('locked', locked);
-    els.bnDis.classList.toggle('locked', locked);
+    els.bnGuide.classList.toggle('locked', locked);
     els.bnStats.classList.toggle('locked', locked);
     els.btnGoCatalogue.classList.toggle('locked', locked);
     els.btnGoStats.classList.toggle('locked', locked);
-    // 媒体新增按钮只有主人能用
+    // 媒体新增按钮只有本人能用
     els.btnMediaAdd.classList.toggle('hidden', !edit);
-    // 年度报告海报只有主人能生成；想看清单的新增框也只有主人能用
+    // 年度报告海报只有本人能生成；想看清单的新增框也只有本人能用
     els.posterControls.classList.toggle('hidden', !(isPlaceholder || isOwner()));
     els.wlAddBox.classList.toggle('hidden', !localEdit);
-    // 访客记录标签只有主人能看到（访客、登录了其他账号的人、未选登录方式时一律隐藏）
+    // 访客记录标签只有本人能看到（访客、登录了其他账号的人、未选登录方式时一律隐藏）
     if (els.tabVisits) els.tabVisits.classList.toggle('hidden', !(accessMode === 'owner' && isOwner()));
     // 身份标记：不是主人时显示。软件版是「本地模式」（能改、只存本机）；
     // 网页版非主人是真正的只读浏览。
@@ -949,15 +951,15 @@
       const member = accessMode === 'member';
       els.homeMemberBadge.classList.toggle('hidden', !member);
       els.homeAuthSub.textContent = member
-        ? '这个账号可以在本机新增、修改（只存本地），上传云端需主人账号。'
-        : '你是主人账号，可以记新番、修改和删除记录。';
+        ? '这个账号可以在本机新增、修改（只存本地），上传云端需本人账号。'
+        : '你是本人账号，可以记新番、修改和删除记录。';
     } else if (accessMode === 'guest' && (guestChosen || inShell())) {
       els.homeAuthSignedout.classList.add('hidden');
       els.homeAuthSignedin.classList.add('hidden');
       els.homeAuthGuest.classList.remove('hidden');
       if (els.homeGuestSub) {
         els.homeGuestSub.textContent = inShell()
-          ? '软件版可以不登录：直接浏览、记番、改记录，都存在本机；登录主人账号并经你同意后才会上传云端。'
+          ? '软件版可以不登录：直接浏览、记番、改记录，都存在本机；登录本人账号并经你同意后才会上传云端。'
           : '你正在以游客身份浏览，只能看全部目录和统计，不能新增或修改记录。';
       }
     } else {
@@ -971,20 +973,21 @@
     const view = state.view;
     // phase 31：底部主导航高亮按大区算；二级标签条只在所属大区显示
     const LIB_VIEWS = ['catalogue', 'unfinished', 'favorites', 'watchlist', 'media', 'series'];
-    const DIS_VIEWS = ['seasons', 'sequels'];
-    els.bnHome.classList.toggle('active', view === 'home');
+    const DIS_VIEWS = ['seasons', 'sequels', 'anniv'];
     els.bnLib.classList.toggle('active', LIB_VIEWS.indexOf(view) !== -1);
-    els.bnDis.classList.toggle('active', DIS_VIEWS.indexOf(view) !== -1);
+    els.bnGuide.classList.toggle('active', DIS_VIEWS.indexOf(view) !== -1);
     els.bnStats.classList.toggle('active', view === 'stats');
     els.libSubbar.classList.toggle('hidden', !(canBrowse() && LIB_VIEWS.indexOf(view) !== -1));
     els.disSubbar.classList.toggle('hidden', !(canBrowse() && DIS_VIEWS.indexOf(view) !== -1));
-    els.libChipCatalogue.classList.toggle('active', view === 'catalogue' || view === 'series');
     els.libChipUnfinished.classList.toggle('active', view === 'unfinished');
     els.libChipFavorites.classList.toggle('active', view === 'favorites');
     els.libChipWatchlist.classList.toggle('active', view === 'watchlist');
     els.libChipMedia.classList.toggle('active', view === 'media');
     els.disChipSeasons.classList.toggle('active', view === 'seasons');
     els.disChipSequels.classList.toggle('active', view === 'sequels');
+    els.disChipAnniv.classList.toggle('active', view === 'anniv');
+    els.libChipSeries.classList.toggle('active', view === 'catalogue' && state.catalogueView === 'series');
+    els.libChipCatalogue.classList.toggle('active', view === 'catalogue' && state.catalogueView !== 'series');
     els.mediaKindGame.classList.toggle('active', state.mediaKind === 'game');
     els.mediaKindNovel.classList.toggle('active', state.mediaKind === 'novel');
     els.mediaKindManga.classList.toggle('active', state.mediaKind === 'manga');
@@ -998,6 +1001,7 @@
     els.viewUnfinished.classList.toggle('hidden', !browse || view !== 'unfinished');
     els.viewSequels.classList.toggle('hidden', !browse || view !== 'sequels');
     els.viewSeasons.classList.toggle('hidden', !browse || view !== 'seasons');
+    els.viewAnniv.classList.toggle('hidden', !browse || view !== 'anniv');
     els.viewSeries.classList.toggle('hidden', !browse || view !== 'series');
     els.viewMedia.classList.toggle('hidden', !browse || view !== 'media');
     // 访客记录视图双保险：不是主人本人就绝不显示（标签隐藏之外，视图本身再验一次）
@@ -1010,6 +1014,7 @@
     if (browse && view === 'unfinished') renderUnfinished();
     if (browse && view === 'sequels') renderSequels();
     if (browse && view === 'seasons') renderSeasons();
+    if (browse && view === 'anniv') renderAnnivPage();
     if (browse && view === 'series') renderSeriesDetail();
     if (browse && view === 'media') renderMedia();
     if (browse && view === 'visits' && isOwner()) loadVisits();
@@ -1099,21 +1104,21 @@
     // 门禁：还没选登录方式时，全部目录/统计/收藏/想看等进不去——留在主页并提示先选
     if ((view === 'catalogue' || view === 'stats' || view === 'favorites' || view === 'watchlist' ||
          view === 'unfinished' || view === 'sequels' || view === 'seasons' || view === 'series' ||
-         view === 'media' || view === 'visits') && !gateOpen()) {
+         view === 'media' || view === 'visits' || view === 'anniv') && !gateOpen()) {
       state.view = 'home';
       applyView();
       applyAccessUI();
       pushNav();
-      showNotice('👆 先选择登录方式：主人点「用 Google 登录」，只看不动可以点「游客登录」，然后就能进全部目录和统计了。');
+      showNotice('👆 先选择登录方式：你点「用 Google 登录」，只看不动可以点「游客登录」，然后就能进全部目录和统计了。');
       return;
     }
-    // 访客记录只有主人能进（其他人标签根本看不到，这里再拦一道）
+    // 访客记录只有本人能进（其他人标签根本看不到，这里再拦一道）
     if (view === 'visits' && !isOwner()) {
       state.view = 'home';
       applyView();
       applyAccessUI();
       pushNav();
-      showNotice('🕵 访客记录只有主人能看。');
+      showNotice('🕵 访客记录只有本人能看。');
       return;
     }
     state.view = view;
@@ -1123,9 +1128,8 @@
   }
   // 点页眉的品牌名（番剧录）从任何视图回到主页
   els.brand.addEventListener('click', () => setView('home'));
-  els.bnHome.addEventListener('click', () => setView('home'));
   els.bnLib.addEventListener('click', () => setView('catalogue'));
-  els.bnDis.addEventListener('click', () => setView('seasons'));
+  els.bnGuide.addEventListener('click', () => setView('seasons'));
   els.bnStats.addEventListener('click', () => setView('stats'));
   els.libChipCatalogue.addEventListener('click', () => setView('catalogue'));
   els.libChipUnfinished.addEventListener('click', () => setView('unfinished'));
@@ -1133,6 +1137,11 @@
   els.libChipWatchlist.addEventListener('click', () => setView('watchlist'));
   els.libChipMedia.addEventListener('click', () => setMediaKind(state.mediaKind || 'game'));
   els.disChipSeasons.addEventListener('click', () => setView('seasons'));
+  els.disChipAnniv.addEventListener('click', () => setView('anniv'));
+  els.libChipSeries.addEventListener('click', () => {
+    setView('catalogue');
+    if (state.catalogueView !== 'series') els.btnViewSeries.click();
+  });
   els.disChipSequels.addEventListener('click', () => setView('sequels'));
   els.mediaKindGame.addEventListener('click', () => setMediaKind('game'));
   els.mediaKindNovel.addEventListener('click', () => setMediaKind('novel'));
@@ -1152,7 +1161,34 @@
   if (els.setSnow) els.setSnow.addEventListener('click', () => {
     snowOn = !snowOn;
     try { if (window.localStorage) window.localStorage.setItem(SNOW_KEY, snowOn ? '1' : '0'); } catch (e) { /* 忽略 */ }
-    applySnow();
+    // 统计页收敛（phase 39）：次要分区默认收进「更多统计」
+  (function setupStatsMore() {
+    const statsView = $('view-stats');
+    if (!statsView) return;
+    const EXTRA = ['最长篇', '首播最早', '首播最新', '集数区间', '各时期平均集数',
+      '最爱首播年份', '标签排行', '最长情系列', '系列总集数'];
+    let firstExtra = null;
+    statsView.querySelectorAll('.stat-section').forEach((sec) => {
+      const title = sec.querySelector('.section-title');
+      if (!title) return;
+      if (EXTRA.some((t) => title.textContent.indexOf(t) !== -1)) {
+        sec.classList.add('stats-extra');
+        if (!firstExtra) firstExtra = sec;
+      }
+    });
+    if (firstExtra) {
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-ghost stats-more-toggle';
+      btn.id = 'btn-stats-more';
+      btn.textContent = '更多统计 ▾';
+      firstExtra.parentNode.insertBefore(btn, firstExtra);
+      btn.addEventListener('click', () => {
+        const open = statsView.classList.toggle('more-open');
+        btn.textContent = open ? '收起更多统计 ▴' : '更多统计 ▾';
+      });
+    }
+  })();
+  applySnow();
     refreshSettingsUI();
   });
   if (els.setTheme) els.setTheme.addEventListener('click', () => {
@@ -1816,7 +1852,7 @@
       if (!w) { closeDetail(); return; }
       if (act === 'done') { closeDetail(); watchlistDone(w.id); return; }
       if (act === 'del') {
-        if (!canEditLocal()) { showNotice('🔒 只读浏览模式下不能删除想看条目（只有主人账号可以编辑）。'); return; }
+        if (!canEditLocal()) { showNotice('🔒 只读浏览模式下不能删除想看条目（只有本人账号可以编辑）。'); return; }
         if (!db) return;
         if (!confirm('把《' + w.name + '》从想看清单删除？')) return;
         try {
@@ -2117,6 +2153,49 @@
     }
     html += '</div>';
     els.homeAnniversaries.innerHTML = html;
+  }
+
+  // 开播纪念日专页（phase 39 从主页移入导视）：今天 + 未来 30 天内将到的
+  function renderAnnivPage() {
+    if (!els.annivPage) return;
+    const now = new Date();
+    const info = anniversaryInfo(now);
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const upcoming = [];
+    records.forEach((r) => {
+      if (!r.releaseDate) return;
+      const parts = r.releaseDate.split('-');
+      if (parts.length !== 3) return;
+      const y = parseInt(parts[0], 10), m = parseInt(parts[1], 10), d = parseInt(parts[2], 10);
+      if (isNaN(y) || isNaN(m) || isNaN(d)) return;
+      let next = new Date(now.getFullYear(), m - 1, d);
+      if (next < startOfToday) next = new Date(now.getFullYear() + 1, m - 1, d);
+      const days = Math.round((next - startOfToday) / 86400000);
+      if (days >= 1 && days <= 30) upcoming.push({ record: r, years: next.getFullYear() - y, days, date: next });
+    });
+    upcoming.sort((a, b) => a.days - b.days);
+    let html = '';
+    if (info.todayList.length) {
+      html += '<div class="anniv-wrap">';
+      info.todayList.forEach((a) => {
+        const r = a.record;
+        html += '<div class="anniv-card">' +
+          (r.coverUrl ? '<img class="anniv-cover" src="' + esc(coverSrc(r.coverUrl)) + '" alt="" loading="lazy" ' +
+            'onerror="this.style.display=\'none\'">' : '') +
+          '<div class="anniv-text">今天是《<span class="anniv-title">' + esc(r.name) +
+          '</span>》首播 ' + a.years + ' 周年<span class="when">（' + esc(r.releaseDate) + ' 首播）</span></div></div>';
+      });
+      html += '</div>';
+    }
+    if (upcoming.length) {
+      html += '<div class="anniv-list"><h4>未来 30 天</h4><ul>' + upcoming.map((a) => {
+        const r = a.record;
+        const when = (a.date.getMonth() + 1) + '月' + a.date.getDate() + '日';
+        return '<li>《' + esc(r.name) + '》首播 ' + a.years + ' 周年 · ' + when + '（还有 ' + a.days + ' 天）</li>';
+      }).join('') + '</ul></div>';
+    }
+    els.annivPage.innerHTML = html ||
+      '<p class="empty-tip">今天和未来 30 天内都没有开播纪念日。</p>';
   }
 
   // ---------- 随机重温 ----------
@@ -2660,7 +2739,7 @@
           // 本地先行：修改折进待传队列，界面立刻生效，等主人上传
           queueUpdate(editingId, data);
           applyLocalChange();
-          showNotice('💾 已存到本机；上传云端需主人登录并点同意。');
+          showNotice('💾 已存到本机；上传云端需本人登录并点同意。');
         }
       } else {
         // 新增：主人直写场合先试直接存云端，8 秒没存上（网络太差）就转本地；
@@ -2682,7 +2761,7 @@
           pendingWatchlistId = null;   // 想看条目等上传成功时由 flushPendingOps 按名同步移除
           await syncWatchlistOnRecordCreate(data.name, null);   // 本地也立刻把匹配的想看条目移出
           applyLocalChange();
-          showNotice('💾 已存到本机；主人登录后经你同意才会上传云端。');
+          showNotice('💾 已存到本机；本人登录后经你同意才会上传云端。');
         } else {
           // 从想看清单「看完了」进来的：新记录保存成功后，把那条想看条目自动移除
           let fromWlId = null;
@@ -2716,7 +2795,7 @@
 
   // ---------- 导入种子数据 ----------
   els.btnSeed.addEventListener('click', async () => {
-    if (!canEdit()) { showNotice('🔒 只读浏览模式下不能导入数据（只有主人账号可以编辑）。'); return; }
+    if (!canEdit()) { showNotice('🔒 只读浏览模式下不能导入数据（只有本人账号可以编辑）。'); return; }
     if (!db) return;
     els.btnSeed.disabled = true;
     els.btnSeed.textContent = '导入中…';
@@ -2780,7 +2859,7 @@
   }
 
   // 部署时若同目录存在 enrich.json（条目 {name, status, episodes, coverUrl, note?}），
-  // 主人登录后显示「应用补全数据」按钮：按 片名+时期 匹配记录，只填补当前为空的字段。
+  // 本人登录后显示「应用补全数据」按钮：按 片名+时期 匹配记录，只填补当前为空的字段。
   // 文件不存在（404）时按钮保持隐藏，不打扰用户。
   let enrichData = null;
   let enrichAutoDone = false;   // 本次登录是否已自动补全过（每次重新登录重置）
@@ -2792,7 +2871,7 @@
       if (!resp.ok) { els.btnEnrich.classList.add('hidden'); return; }
       const data = await resp.json();
       enrichData = Array.isArray(data) ? data : (data && data.records) || [];
-      // 只有主人本人能看到并使用这个按钮；其他登录用户与访客保持隐藏
+      // 只有本人本人能看到并使用这个按钮；其他登录用户与访客保持隐藏
       if (canEdit()) els.btnEnrich.classList.remove('hidden');
       maybeAutoEnrich();
     } catch (e) {
@@ -2844,7 +2923,7 @@
     return updated;
   }
 
-  // 主人登录后自动补全一次：enrich.json 已取到、记录已加载、且本次登录还没跑过时触发。
+  // 本人登录后自动补全一次：enrich.json 已取到、记录已加载、且本次登录还没跑过时触发。
   // 静默执行；真有更新才在提示条里说一声。非主人永远不会走到这里（canEdit 为假）。
   function maybeAutoEnrich() {
     if (enrichAutoDone || !canEdit() || !db || !enrichData || !records.length) return;
@@ -2857,7 +2936,7 @@
   }
 
   els.btnEnrich.addEventListener('click', async () => {
-    if (!canEdit()) { showNotice('🔒 只读浏览模式下不能应用补全数据（只有主人账号可以编辑）。'); return; }
+    if (!canEdit()) { showNotice('🔒 只读浏览模式下不能应用补全数据（只有本人账号可以编辑）。'); return; }
     if (!db || !enrichData) return;
     els.btnEnrich.disabled = true;
     els.btnEnrich.textContent = '补全中…';
@@ -2874,7 +2953,7 @@
 
   // ---------- 按 Bangumi 官方名改名（renames.json） ----------
   // 部署时若同目录存在 renames.json（条目 {oldName, newName, oldSeries, newSeries}），
-  // 主人登录后自动跑一次：片名与 oldName 完全一致的记录，片名改成 newName、系列改成
+  // 本人登录后自动跑一次：片名与 oldName 完全一致的记录，片名改成 newName、系列改成
   // newSeries。查找表在跑之前按「原始片名」一次性建好，单趟扫完已加载记录，
   // 所以改名不会链式传递（新名恰好是另一条 oldName 时也不会被二次改名）。
   // 改完再登录时已无记录能对上 oldName，天然幂等（第二次跑更新 0 条）。
@@ -2921,7 +3000,7 @@
     return updated;
   }
 
-  // 主人登录后自动改名一次：renames.json 已取到、记录已加载、且本次登录还没跑过时触发。
+  // 本人登录后自动改名一次：renames.json 已取到、记录已加载、且本次登录还没跑过时触发。
   function maybeAutoRenames() {
     if (renamesAutoDone || !canEdit() || !db || !renamesData || !records.length) return;
     renamesAutoDone = true;
@@ -2934,7 +3013,7 @@
 
   // ---------- 批量补录（imports.json） ----------
   // 部署时若同目录存在 imports.json（条目 {name, watchedName, episodes, releaseDate,
-  // coverUrl, summary, series, tags, status, date}），主人登录后自动跑一次：
+  // coverUrl, summary, series, tags, status, date}），本人登录后自动跑一次：
   // 清单里还没有同名记录的条目，逐条建为正式记录（时期 / 看完日期按条目自带
   // 值——本批是「2019~2023 + 不填日期」的早期续作补录），并给对应的续集条目
   // 写 watched 标记，让它们从「续集待看」里消失；顺带走一遍想看同步。
@@ -2986,7 +3065,7 @@
     return added;
   }
 
-  // 主人登录后自动补录一次：imports.json 已取到、记录已加载、且本次登录还没跑过时触发。
+  // 本人登录后自动补录一次：imports.json 已取到、记录已加载、且本次登录还没跑过时触发。
   function maybeAutoImports() {
     if (importsAutoDone || !canEdit() || !db || !importsData || !records.length) return;
     importsAutoDone = true;
@@ -3053,7 +3132,7 @@
   }
   async function doExport() {
     if (!isPlaceholder && !isOwner()) {
-      showNotice('🔒 导出 Excel 只有主人账号可以使用（只读浏览不可导出）。');
+      showNotice('🔒 导出 Excel 只有本人账号可以使用（只读浏览不可导出）。');
       return;
     }
     if (!records.length) { alert('现在还没有可导出的记录。'); return; }
@@ -3071,7 +3150,7 @@
   // ---------- 想看清单（watchlist 集合） ----------
   // 结构：{name, note, coverUrl, releaseDate, summary, createdAt}——封面 / 首播 /
   // 简介只在从导视或续集条目加入时带上，手动输入的条目没有。所有人可读（规则 allow read），
-  // 只有主人能新增 / 删除 / 点「看完了」。集合或规则还没上线时，
+  // 只有本人能新增 / 删除 / 点「看完了」。集合或规则还没上线时，
   // 监听会报错 → 标记不可用并显示空清单，绝不弄坏其他功能。
   function sortWatchlist() {
     const tsVal = (w) => {
@@ -3110,7 +3189,7 @@
   // 想看开关（导视与续集待看共用）：不在清单里 → 加入（带上封面 / 首播日期）；
   // 已在清单里 → 点一下移出。仅主人可用；写完顺手刷新导视与续集两页的开关状态。
   async function toggleWatchlistByName(name, extra) {
-    if (!canEditLocal()) { showNotice('🔒 只读浏览模式下不能修改想看清单（只有主人账号可以编辑）。'); return; }
+    if (!canEditLocal()) { showNotice('🔒 只读浏览模式下不能修改想看清单（只有本人账号可以编辑）。'); return; }
     if (!db || !name) return;
     const hit = findWatchlistMatch(name);
     if (!ownerDirect()) {
@@ -3210,7 +3289,7 @@
   }
 
   async function addWatchlistItem() {
-    if (!canEditLocal()) { showNotice('🔒 只读浏览模式下不能修改想看清单（只有主人账号可以编辑）。'); return; }
+    if (!canEditLocal()) { showNotice('🔒 只读浏览模式下不能修改想看清单（只有本人账号可以编辑）。'); return; }
     if (!db) return;
     const name = els.wlName.value.trim();
     if (!name) { els.wlName.focus(); return; }
@@ -3241,7 +3320,7 @@
   els.wlNote.addEventListener('keydown', (e) => { if (e.key === 'Enter') addWatchlistItem(); });
 
   async function deleteWatchlistItem(id) {
-    if (!canEditLocal()) { showNotice('🔒 只读浏览模式下不能删除想看条目（只有主人账号可以编辑）。'); return; }
+    if (!canEditLocal()) { showNotice('🔒 只读浏览模式下不能删除想看条目（只有本人账号可以编辑）。'); return; }
     if (!db || !id) return;
     const w = watchlist.find((x) => x.id === id);
     if (!confirm('把《' + (w ? w.name : '') + '》从想看清单删除？')) return;
@@ -3255,7 +3334,7 @@
   // 「看完了」：打开新增记录弹窗并预填片名；保存成功后那条想看条目会被自动移除
   // （见表单提交处理里的 pendingWatchlistId）。取消弹窗则什么都不动。
   function watchlistDone(id) {
-    if (!canEditLocal()) { showNotice('🔒 只读浏览模式下不能操作想看清单（只有主人账号可以编辑）。'); return; }
+    if (!canEditLocal()) { showNotice('🔒 只读浏览模式下不能操作想看清单（只有本人账号可以编辑）。'); return; }
     const w = watchlist.find((x) => x.id === id);
     if (!w) return;
     pendingWatchlistId = id;
@@ -3294,7 +3373,7 @@
   // ---------- 续集待看（sequels.json + sequel_marks 集合） ----------
   // sequels.json 是随部署打包的静态清单（200 条）；处理状态（看过 / 删除）写进
   // sequel_marks 集合：文档 id 是「已看名|续集名」的稳定哈希。有标记的条目对所有人隐藏，
-  // 只有主人能点「✓ 看过了」（= 导入全部目录 + 写 watched 标记）与「删除」（= 只写 dismissed 标记）。
+  // 只有本人能点「✓ 看过了」（= 导入全部目录 + 写 watched 标记）与「删除」（= 只写 dismissed 标记）。
   function sequelMarkId(watchedName, sequelName) {
     const s = String(watchedName) + '|' + String(sequelName);
     let h1 = 0x811c9dc5, h2 = 0x01000193;
@@ -3391,7 +3470,7 @@
   // 2027 年导入的 2026 年番也进 2027 时期），再写 watched 标记把条目藏起来。
   // 系列：优先用已看那条记录的系列；它没填系列时用它的基底标题当系列名。
   async function sequelWatched(mid) {
-    if (!canEdit()) { showNotice('🔒 只读浏览模式下不能导入记录（只有主人账号可以编辑）。'); return; }
+    if (!canEdit()) { showNotice('🔒 只读浏览模式下不能导入记录（只有本人账号可以编辑）。'); return; }
     if (!db) return;
     const e = seqEntryByMark[mid];
     if (!e) return;
@@ -3431,7 +3510,7 @@
 
   // 「删除」：只写 dismissed 标记把条目藏起来，不动全部目录。
   async function sequelDismiss(mid) {
-    if (!canEdit()) { showNotice('🔒 只读浏览模式下不能删除条目（只有主人账号可以编辑）。'); return; }
+    if (!canEdit()) { showNotice('🔒 只读浏览模式下不能删除条目（只有本人账号可以编辑）。'); return; }
     if (!db || !seqEntryByMark[mid]) return;
     try {
       await db.collection('sequel_marks').doc(mid).set({ action: 'dismissed', ts: visitTimestamp() });
@@ -3602,7 +3681,7 @@
   // 导视里的「✓ 看过了」：与续集导入同一套规则——看完日期 = 今天，
   // 时期由今天推导（跨年导入不进旧年份）；系列按基底自动匹配（见 suggestSeriesFor）。
   async function seasonWatched(name) {
-    if (!canEditLocal()) { showNotice('🔒 只读浏览模式下不能导入记录（只有主人账号可以编辑）。'); return; }
+    if (!canEditLocal()) { showNotice('🔒 只读浏览模式下不能导入记录（只有本人账号可以编辑）。'); return; }
     if (!db) return;
     const season = currentSeason();
     const it = season ? season.items.find((x) => x.name === name) : null;
@@ -3633,7 +3712,7 @@
       queueOp({ op: 'create', tempId: 'local-' + Date.now(), data });
       await syncWatchlistOnRecordCreate(it.name);
       applyLocalChange();
-      showNotice('💾 已在本机把《' + esc(it.name) + '》记为看过；主人登录并点同意后上传云端。');
+      showNotice('💾 已在本机把《' + esc(it.name) + '》记为看过；本人登录并点同意后上传云端。');
       return;
     }
     try {
@@ -3772,7 +3851,7 @@
   els.btnMediaSeriesBack.addEventListener('click', () => { state.mediaSeriesName = null; renderMedia(); pushNav(); });
 
   async function toggleMediaFavorite(id) {
-    if (!canEdit()) { showNotice('🔒 只读浏览模式下不能收藏（只有主人账号可以编辑）。'); return; }
+    if (!canEdit()) { showNotice('🔒 只读浏览模式下不能收藏（只有本人账号可以编辑）。'); return; }
     if (!db) return;
     const m = mediaItems.find((x) => x.id === id);
     if (!m) return;
@@ -3803,7 +3882,7 @@
   els.mName.addEventListener('change', autoFillMediaSeriesField);
 
   function openMediaDialog(id) {
-    if (!canEdit()) { showNotice('🔒 只读浏览模式下不能新增或修改（只有主人账号可以编辑）。'); return; }
+    if (!canEdit()) { showNotice('🔒 只读浏览模式下不能新增或修改（只有本人账号可以编辑）。'); return; }
     editingMediaId = id || null;
     const m = id ? mediaItems.find((x) => x.id === id) : null;
     const kindKey = m ? m.kind : state.mediaKind;
@@ -3863,7 +3942,7 @@
   els.mediaForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!canEdit()) {
-      showNotice('🔒 只读浏览模式下不能保存修改（只有主人账号可以编辑）。');
+      showNotice('🔒 只读浏览模式下不能保存修改（只有本人账号可以编辑）。');
       if (els.mediaDialog.open) els.mediaDialog.close();
       return;
     }
@@ -3883,7 +3962,7 @@
   });
 
   els.btnMediaDelete.addEventListener('click', async () => {
-    if (!canEdit()) { showNotice('🔒 只读浏览模式下不能删除（只有主人账号可以编辑）。'); return; }
+    if (!canEdit()) { showNotice('🔒 只读浏览模式下不能删除（只有本人账号可以编辑）。'); return; }
     if (!editingMediaId) return;
     const m = mediaItems.find((x) => x.id === editingMediaId);
     if (!confirm('删除《' + (m ? m.name : '') + '》这条记录？')) return;
@@ -3920,7 +3999,7 @@
 
   // ---------- 媒体补全数据（media-enrich.json） ----------
   // 与番剧 enrich 同一套语义：按 (kind, name) 匹配，只填条目里还空着的
-  // 封面 / 发布日期 / 计数 / 简介。主人登录后自动跑一次；文件不存在就什么都不做。
+  // 封面 / 发布日期 / 计数 / 简介。本人登录后自动跑一次；文件不存在就什么都不做。
   async function probeMediaEnrich() {
     if (isPlaceholder) return;
     try {
@@ -4110,7 +4189,7 @@
   }
 
   els.btnClearVisits.addEventListener('click', async () => {
-    if (!isOwner() || !db) { showNotice('🔒 访客记录只有主人能清空。'); return; }
+    if (!isOwner() || !db) { showNotice('🔒 访客记录只有本人能清空。'); return; }
     if (!confirm('清空全部访客记录？此操作不可恢复。')) return;
     try {
       // 分批删：每轮最多取 500 条批删，直到删完（上限 5 轮防死循环）
@@ -4160,7 +4239,7 @@
 
   function generatePoster() {
     if (!isPlaceholder && !isOwner()) {
-      showNotice('🔒 年度报告只有主人账号可以生成。');
+      showNotice('🔒 年度报告只有本人账号可以生成。');
       return;
     }
     const period = els.posterPeriod.value || 'all';
@@ -4421,7 +4500,7 @@
     if (mediaUnsubscribe) { mediaUnsubscribe(); mediaUnsubscribe = null; }
     if (mediaGuestUnsubscribe) { mediaGuestUnsubscribe(); mediaGuestUnsubscribe = null; }
     if (user) {
-      // 只有主人本人（uid === OWNER_UID）进入可写模式；
+      // 只有本人本人（uid === OWNER_UID）进入可写模式；
       // 登录了其他账号的人是 member：能浏览、能导出，但没有任何修改入口。
       accessMode = isOwner() ? 'owner' : 'member';
       hideNotice();

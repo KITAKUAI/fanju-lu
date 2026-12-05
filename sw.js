@@ -1,5 +1,5 @@
 // 番剧录 Service Worker：缓存应用外壳，离线也能打开（数据同步仍需联网）。
-const CACHE_NAME = 'zhuifan-v38';
+const CACHE_NAME = 'zhuifan-v40';
 const SHELL = [
   './',
   './index.html',
@@ -7,22 +7,13 @@ const SHELL = [
   './app.js',
   './seed-data.js',
   './firebase-config.js',
+  './firebase-app-compat.js',
+  './firebase-auth-compat.js',
+  './firebase-firestore-compat.js',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
   './bg.jpg',
-  './nav-home.png',
-  './nav-catalogue.png',
-  './nav-fav.png',
-  './nav-watchlist.png',
-  './nav-unfinished.png',
-  './nav-sequels.png',
-  './nav-guide.png',
-  './nav-game.png',
-  './nav-novel.png',
-  './nav-manga.png',
-  './nav-stats.png',
-  './nav-visits.png'
 ];
 
 self.addEventListener('install', (event) => {
