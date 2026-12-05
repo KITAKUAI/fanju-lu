@@ -779,9 +779,17 @@
     viewWatchlist: $('view-watchlist'),
     viewUnfinished: $('view-unfinished'), viewSequels: $('view-sequels'),
     viewSeasons: $('view-seasons'), viewSeries: $('view-series'), viewMedia: $('view-media'),
-    tabHome: $('tab-home'), tabCatalogue: $('tab-catalogue'), tabStats: $('tab-stats'),
-    tabFavorites: $('tab-favorites'), tabVisits: $('tab-visits'), favTabCount: $('fav-tab-count'),
-    tabWatchlist: $('tab-watchlist'), btnTheme: $('btn-theme'),
+    tabVisits: $('tab-visits'), favTabCount: $('fav-tab-count'),
+    bottomNav: $('bottom-nav'), bnHome: $('bn-home'), bnLib: $('bn-lib'),
+    bnDis: $('bn-dis'), bnStats: $('bn-stats'),
+    libSubbar: $('lib-subbar'), disSubbar: $('dis-subbar'),
+    libChipCatalogue: $('lib-chip-catalogue'), libChipUnfinished: $('lib-chip-unfinished'),
+    libChipFavorites: $('lib-chip-favorites'), libChipWatchlist: $('lib-chip-watchlist'),
+    libChipMedia: $('lib-chip-media'),
+    disChipSeasons: $('dis-chip-seasons'), disChipSequels: $('dis-chip-sequels'),
+    mediaKindGame: $('media-kind-game'), mediaKindNovel: $('media-kind-novel'),
+    mediaKindManga: $('media-kind-manga'),
+    btnTheme: $('btn-theme'),
     btnSettings: $('btn-settings'), settingsOverlay: $('settings-overlay'),
     settingsBackdrop: $('settings-backdrop'), settingsClose: $('settings-close'),
     settingsClose2: $('settings-close-2'),
@@ -794,10 +802,7 @@
     setStartHome: $('set-start-home'), setStartCatalogue: $('set-start-catalogue'),
     setLocalInfo: $('set-local-info'), setUploadNow: $('set-upload-now'),
     snowCanvas: $('snow-canvas'), btnGuideTagsToggle: $('btn-guide-tags-toggle'),
-    tabUnfinished: $('tab-unfinished'), unfTabCount: $('unf-tab-count'),
-    tabSequels: $('tab-sequels'), seqTabCount: $('seq-tab-count'),
-    tabSeasons: $('tab-seasons'),
-    tabGames: $('tab-games'), tabNovels: $('tab-novels'), tabManga: $('tab-manga'),
+    unfTabCount: $('unf-tab-count'), seqTabCount: $('seq-tab-count'),
     unfCountText: $('unf-count-text'), unfCards: $('unf-cards'), unfEmpty: $('unf-empty'),
     seqCountText: $('seq-count-text'), seqGroups: $('seq-groups'), seqEmpty: $('seq-empty'),
     seasonPills: $('season-pills'), seasonCountText: $('season-count-text'),
@@ -823,7 +828,6 @@
     btnViewList: $('btn-view-list'), btnViewWall: $('btn-view-wall'), btnViewSeries: $('btn-view-series'),
     tagFilters: $('tag-filters'), wall: $('wall'),
     homeAnniversaries: $('home-anniversaries'),
-    tabsNav: $('tabs-nav'), btnNavToggle: $('btn-nav-toggle'),
     randomHint: $('random-hint'),
     btnRandom: $('btn-random'), randomResult: $('random-result'),
     btnFiltersToggle: $('btn-filters-toggle'), filtersBody: $('filters-body'),
@@ -905,16 +909,9 @@
     if (els.btnExportHome) els.btnExportHome.classList.toggle('hidden', !exportOk);
     // 门禁未开时，全部目录/统计/收藏/想看等标签呈锁定样式（点击会回到主页并提示先选登录方式）
     const locked = !gateOpen();
-    els.tabCatalogue.classList.toggle('locked', locked);
-    els.tabStats.classList.toggle('locked', locked);
-    els.tabFavorites.classList.toggle('locked', locked);
-    els.tabWatchlist.classList.toggle('locked', locked);
-    els.tabUnfinished.classList.toggle('locked', locked);
-    els.tabSequels.classList.toggle('locked', locked);
-    els.tabSeasons.classList.toggle('locked', locked);
-    els.tabGames.classList.toggle('locked', locked);
-    els.tabNovels.classList.toggle('locked', locked);
-    els.tabManga.classList.toggle('locked', locked);
+    els.bnLib.classList.toggle('locked', locked);
+    els.bnDis.classList.toggle('locked', locked);
+    els.bnStats.classList.toggle('locked', locked);
     els.btnGoCatalogue.classList.toggle('locked', locked);
     els.btnGoStats.classList.toggle('locked', locked);
     // 媒体新增按钮只有主人能用
@@ -972,18 +969,25 @@
 
   function applyView() {
     const view = state.view;
-    els.tabHome.classList.toggle('active', view === 'home');
-    els.tabCatalogue.classList.toggle('active', view === 'catalogue');
-    els.tabStats.classList.toggle('active', view === 'stats');
-    els.tabFavorites.classList.toggle('active', view === 'favorites');
-    els.tabWatchlist.classList.toggle('active', view === 'watchlist');
-    els.tabUnfinished.classList.toggle('active', view === 'unfinished');
-    els.tabSequels.classList.toggle('active', view === 'sequels');
-    els.tabSeasons.classList.toggle('active', view === 'seasons');
-    els.tabGames.classList.toggle('active', view === 'media' && state.mediaKind === 'game');
-    els.tabNovels.classList.toggle('active', view === 'media' && state.mediaKind === 'novel');
-    els.tabManga.classList.toggle('active', view === 'media' && state.mediaKind === 'manga');
-    if (els.tabVisits) els.tabVisits.classList.toggle('active', view === 'visits');
+    // phase 31：底部主导航高亮按大区算；二级标签条只在所属大区显示
+    const LIB_VIEWS = ['catalogue', 'unfinished', 'favorites', 'watchlist', 'media', 'series'];
+    const DIS_VIEWS = ['seasons', 'sequels'];
+    els.bnHome.classList.toggle('active', view === 'home');
+    els.bnLib.classList.toggle('active', LIB_VIEWS.indexOf(view) !== -1);
+    els.bnDis.classList.toggle('active', DIS_VIEWS.indexOf(view) !== -1);
+    els.bnStats.classList.toggle('active', view === 'stats');
+    els.libSubbar.classList.toggle('hidden', !(canBrowse() && LIB_VIEWS.indexOf(view) !== -1));
+    els.disSubbar.classList.toggle('hidden', !(canBrowse() && DIS_VIEWS.indexOf(view) !== -1));
+    els.libChipCatalogue.classList.toggle('active', view === 'catalogue' || view === 'series');
+    els.libChipUnfinished.classList.toggle('active', view === 'unfinished');
+    els.libChipFavorites.classList.toggle('active', view === 'favorites');
+    els.libChipWatchlist.classList.toggle('active', view === 'watchlist');
+    els.libChipMedia.classList.toggle('active', view === 'media');
+    els.disChipSeasons.classList.toggle('active', view === 'seasons');
+    els.disChipSequels.classList.toggle('active', view === 'sequels');
+    els.mediaKindGame.classList.toggle('active', state.mediaKind === 'game');
+    els.mediaKindNovel.classList.toggle('active', state.mediaKind === 'novel');
+    els.mediaKindManga.classList.toggle('active', state.mediaKind === 'manga');
     const browse = canBrowse();
     els.viewLogin.classList.toggle('hidden', browse);
     els.viewHome.classList.toggle('hidden', !browse || view !== 'home');
@@ -1089,6 +1093,9 @@
   });
 
   function setView(view) {
+    // phase 31 补：设置面板开着时点底部导航/二级条切换栏目，设置自动关掉，
+    // 不用先手动关设置再切换（用户在镜像站试用时提出）。
+    closeSettings();
     // 门禁：还没选登录方式时，全部目录/统计/收藏/想看等进不去——留在主页并提示先选
     if ((view === 'catalogue' || view === 'stats' || view === 'favorites' || view === 'watchlist' ||
          view === 'unfinished' || view === 'sequels' || view === 'seasons' || view === 'series' ||
@@ -1116,17 +1123,20 @@
   }
   // 点页眉的品牌名（番剧录）从任何视图回到主页
   els.brand.addEventListener('click', () => setView('home'));
-  els.tabHome.addEventListener('click', () => setView('home'));
-  els.tabCatalogue.addEventListener('click', () => setView('catalogue'));
-  els.tabStats.addEventListener('click', () => setView('stats'));
-  els.tabFavorites.addEventListener('click', () => setView('favorites'));
-  els.tabWatchlist.addEventListener('click', () => setView('watchlist'));
-  els.tabUnfinished.addEventListener('click', () => setView('unfinished'));
-  els.tabSequels.addEventListener('click', () => setView('sequels'));
-  els.tabSeasons.addEventListener('click', () => setView('seasons'));
-  els.tabGames.addEventListener('click', () => setMediaKind('game'));
-  els.tabNovels.addEventListener('click', () => setMediaKind('novel'));
-  els.tabManga.addEventListener('click', () => setMediaKind('manga'));
+  els.bnHome.addEventListener('click', () => setView('home'));
+  els.bnLib.addEventListener('click', () => setView('catalogue'));
+  els.bnDis.addEventListener('click', () => setView('seasons'));
+  els.bnStats.addEventListener('click', () => setView('stats'));
+  els.libChipCatalogue.addEventListener('click', () => setView('catalogue'));
+  els.libChipUnfinished.addEventListener('click', () => setView('unfinished'));
+  els.libChipFavorites.addEventListener('click', () => setView('favorites'));
+  els.libChipWatchlist.addEventListener('click', () => setView('watchlist'));
+  els.libChipMedia.addEventListener('click', () => setMediaKind(state.mediaKind || 'game'));
+  els.disChipSeasons.addEventListener('click', () => setView('seasons'));
+  els.disChipSequels.addEventListener('click', () => setView('sequels'));
+  els.mediaKindGame.addEventListener('click', () => setMediaKind('game'));
+  els.mediaKindNovel.addEventListener('click', () => setMediaKind('novel'));
+  els.mediaKindManga.addEventListener('click', () => setMediaKind('manga'));
   if (els.tabVisits) els.tabVisits.addEventListener('click', () => setView('visits'));
   // 深色模式切换（选择会记到 localStorage，下次打开保持）
   els.btnTheme.addEventListener('click', () => {
@@ -1229,13 +1239,6 @@
     if (y > lastScrollY + 8 && y > 180) {
       if (!toolsCollapsed) { toolsCollapsed = true; applyToolsCollapsed(); }
       if (!seasonToolsCollapsed) { seasonToolsCollapsed = true; applyToolsCollapsed(); }
-      if (!navCollapsed && state.view !== 'home' && els.tabsNav && !els.tabsNav.classList.contains('hidden')) {
-        navCollapsed = true;
-        try {
-          if (window.localStorage) window.localStorage.setItem(NAV_COLLAPSED_KEY, '1');
-        } catch (e) { /* 忽略 */ }
-        applyNavVisibility();
-      }
     }
     lastScrollY = y;
   }, { passive: true });
@@ -1975,35 +1978,12 @@
   // 点跳转进了任何分区，顶部导航才出现。导航出现后，页眉的「☰」开关可以
   // 随时把它收起 / 展开，选择记在 localStorage 里。主页（及未选登录方式的
   // 登录卡）上开关本身也不显示。
-  const NAV_COLLAPSED_KEY = 'fanju-nav-collapsed';
-  let navCollapsed = false;
-  try {
-    if (window.localStorage && window.localStorage.getItem(NAV_COLLAPSED_KEY) === '1') {
-      navCollapsed = true;
-    }
-  } catch (e) { /* localStorage 不可用时默认展开 */ }
+  // phase 31：主导航改为底部常驻栏——选定登录方式（或软件版本地模式）
+  // 之后一直显示，不再随主页/滚动收起。
   function applyNavVisibility() {
-    if (!els.tabsNav) return;
-    const onHome = !canBrowse() || state.view === 'home';
-    const show = !onHome && !navCollapsed;
-    els.tabsNav.classList.toggle('hidden', !show);
-    if (els.btnNavToggle) {
-      els.btnNavToggle.classList.toggle('hidden', onHome);
-      els.btnNavToggle.textContent = navCollapsed ? '☰ 展开' : '☰ 收起';
-      els.btnNavToggle.setAttribute('aria-expanded', show ? 'true' : 'false');
-    }
+    if (!els.bottomNav) return;
+    els.bottomNav.classList.toggle('hidden', !canBrowse());
     syncToolsTop();
-  }
-  if (els.btnNavToggle) {
-    els.btnNavToggle.addEventListener('click', () => {
-      navCollapsed = !navCollapsed;
-      try {
-        if (window.localStorage) {
-          window.localStorage.setItem(NAV_COLLAPSED_KEY, navCollapsed ? '1' : '0');
-        }
-      } catch (e) { /* 存不下就只在本次会话内生效 */ }
-      applyNavVisibility();
-    });
   }
 
   // ---------- 全部目录筛选折叠 ----------

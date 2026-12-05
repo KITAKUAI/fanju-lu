@@ -1033,3 +1033,21 @@ body { padding-bottom: env(safe-area-inset-bottom, 0px); }
 .tools-slim .result-count { margin: 0; white-space: nowrap; }
 .tools-slim-title { font-weight: 700; white-space: nowrap; }
 .settings-version { text-align: center; color: var(--muted); font-size: 11px; margin: 10px 0 0; }
+
+/* ---------- phase 31：底部主导航 + 二级导航 ---------- */
+.bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 80; display: flex;
+  background: var(--header-bg, rgba(255,248,241,.96)); border-top: 1px solid var(--border);
+  padding-bottom: env(safe-area-inset-bottom); backdrop-filter: blur(8px); }
+.bn-item { flex: 1; background: none; border: none; padding: 6px 0 7px; display: flex;
+  flex-direction: column; align-items: center; gap: 1px; font-size: 11px; color: var(--muted);
+  cursor: pointer; font-family: inherit; }
+.bn-item .bn-icon { width: 24px; height: 24px; }
+.bn-item .bn-emoji { font-size: 19px; line-height: 24px; }
+.bn-item.active { color: var(--accent); font-weight: 700; }
+body { padding-bottom: 64px; }
+.subbar { display: flex; gap: 6px; flex-wrap: wrap; padding: 8px 2px 2px; }
+.subbar-in { padding-top: 0; }
+.subchip { border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  border-radius: 999px; padding: 6px 13px; font-size: 13px; cursor: pointer; font-family: inherit; }
+.subchip.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+.bn-item.locked { opacity: .45; }

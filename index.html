@@ -26,7 +26,6 @@
   <div class="header-inner">
     <div class="brand" id="brand-home" title="回到主页"><img class="brand-icon-img" src="icon-192.png" alt=""><h1>番剧录</h1><span class="brand-spark">✦</span></div>
     <div class="auth-area">
-      <button id="btn-nav-toggle" class="btn btn-ghost btn-nav-toggle hidden" title="展开 / 收起顶部导航" aria-expanded="true">☰ 收起</button>
       <button id="btn-theme" class="btn btn-ghost btn-theme" title="切换深色 / 浅色模式">🌙</button>
       <span id="readonly-badge" class="readonly-badge hidden">本地模式</span>
       <span id="user-info" class="user-info hidden"></span>
@@ -34,19 +33,6 @@
       <button id="btn-logout" class="btn btn-ghost hidden">退出</button>
     </div>
   </div>
-  <nav class="tabs" id="tabs-nav">
-    <button id="tab-home" class="tab active"><img class="tab-icon" src="nav-home.png" alt=""><span class="tab-label">主页</span></button>
-    <button id="tab-catalogue" class="tab"><img class="tab-icon" src="nav-catalogue.png" alt=""><span class="tab-label">全部目录</span></button>
-    <button id="tab-favorites" class="tab"><img class="tab-icon" src="nav-fav.png" alt=""><span class="tab-label">收藏<span id="fav-tab-count"></span></span></button>
-    <button id="tab-watchlist" class="tab"><img class="tab-icon" src="nav-watchlist.png" alt=""><span class="tab-label">想看</span></button>
-    <button id="tab-unfinished" class="tab"><img class="tab-icon" src="nav-unfinished.png" alt=""><span class="tab-label">没看完<span id="unf-tab-count"></span></span></button>
-    <button id="tab-sequels" class="tab"><img class="tab-icon" src="nav-sequels.png" alt=""><span class="tab-label">续集待看<span id="seq-tab-count"></span></span></button>
-    <button id="tab-seasons" class="tab"><img class="tab-icon" src="nav-guide.png" alt=""><span class="tab-label">新番导视</span></button>
-    <button id="tab-games" class="tab"><img class="tab-icon" src="nav-game.png" alt=""><span class="tab-label">GalGame</span></button>
-    <button id="tab-novels" class="tab"><img class="tab-icon" src="nav-novel.png" alt=""><span class="tab-label">小说</span></button>
-    <button id="tab-manga" class="tab"><img class="tab-icon" src="nav-manga.png" alt=""><span class="tab-label">漫画</span></button>
-    <button id="tab-stats" class="tab"><img class="tab-icon" src="nav-stats.png" alt=""><span class="tab-label">统计</span></button>
-  </nav>
 </header>
 
 <div id="notice-bar" class="notice hidden"></div>
@@ -59,6 +45,18 @@
 </div>
 
 <main>
+  <!-- 二级导航（phase 31 重构）：收藏库 / 发现 各一组，只在对应大区显示 -->
+  <div id="lib-subbar" class="subbar hidden">
+    <button id="lib-chip-catalogue" class="subchip">全部</button>
+    <button id="lib-chip-unfinished" class="subchip">没看完<span id="unf-tab-count"></span></button>
+    <button id="lib-chip-favorites" class="subchip">收藏<span id="fav-tab-count"></span></button>
+    <button id="lib-chip-watchlist" class="subchip">想看</button>
+    <button id="lib-chip-media" class="subchip">其他收藏</button>
+  </div>
+  <div id="dis-subbar" class="subbar hidden">
+    <button id="dis-chip-seasons" class="subchip">新番导视</button>
+    <button id="dis-chip-sequels" class="subchip">续集待看<span id="seq-tab-count"></span></button>
+  </div>
   <!-- 未登录时（仅云端模式显示） -->
   <section id="view-login" class="login-view hidden">
     <div class="login-card">
@@ -225,6 +223,11 @@
 
   <!-- 媒体（GalGame / 小说 / 漫画共用一个视图，按当前页签的 kind 渲染） -->
   <section id="view-media" class="hidden">
+    <div class="subbar subbar-in">
+      <button id="media-kind-game" class="subchip">GalGame</button>
+      <button id="media-kind-novel" class="subchip">小说</button>
+      <button id="media-kind-manga" class="subchip">漫画</button>
+    </div>
     <div class="toolbar">
       <input id="media-search" type="search" placeholder="搜索名称…" autocomplete="off">
       <button id="btn-media-add" class="btn btn-primary">＋ 记一条</button>
@@ -353,8 +356,17 @@
     <p id="visits-empty" class="empty-tip hidden">暂无访客记录。</p>
   </section>
 </main>
+<!-- 底部主导航（phase 31 重构）：5 个大区 -->
+<nav id="bottom-nav" class="bottom-nav hidden">
+  <button id="bn-home" class="bn-item"><img class="bn-icon" src="nav-home.png" alt=""><span>首页</span></button>
+  <button id="bn-lib" class="bn-item"><img class="bn-icon" src="nav-catalogue.png" alt=""><span>收藏库</span></button>
+  <button id="bn-dis" class="bn-item"><img class="bn-icon" src="nav-guide.png" alt=""><span>发现</span></button>
+  <button id="bn-stats" class="bn-item"><img class="bn-icon" src="nav-stats.png" alt=""><span>统计</span></button>
+  <button id="btn-settings" class="bn-item"><span class="bn-emoji">⚙️</span><span>设置</span></button>
+</nav>
 
-<footer class="app-footer"><button id="btn-settings" class="btn btn-ghost">⚙ 设置</button><div class="footer-note">番剧录 · 个人小应用</div></footer>
+
+<footer class="app-footer"><div class="footer-note">番剧录 · 个人小应用</div></footer>
 
 <!-- 详情面板：点任意卡片打开的全屏 sheet（不是新页面），内容由 app.js 渲染 -->
 <div id="detail-overlay" class="detail-overlay hidden">
@@ -425,7 +437,7 @@
         </span>
       </div>
       <button id="settings-close-2" class="btn btn-primary settings-close-bottom">关闭</button>
-      <p class="settings-version">番剧录 v36</p>
+      <p class="settings-version">番剧录 v38</p>
     </div>
   </div>
 </div>
