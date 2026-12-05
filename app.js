@@ -3673,11 +3673,19 @@
   firebase.initializeApp(cfg);
   auth = firebase.auth();
   db = firebase.firestore();
-  // 离线持久化：断网也能看上次同步到本机的数据（只读），联网后自动更新。
-  // 多标签页冲突等场景会失败，忽略即可，不影响正常使用。
+  // 离线持久化：断网也能看上次同步到本机的数据，离线新增先排队、联网自动上传。
+  // 先试多标签同步版；某些 WebView（安卓应用壳）缺 Web Locks 等能力会失败，
+  // 失败就退回单标签版——壳里本来也只有一个标签，别让离线能力整个丢掉。
   try {
-    const pp = db.enablePersistence && db.enablePersistence({ synchronizeTabs: true });
-    if (pp && pp.catch) pp.catch(() => { /* 忽略 */ });
+    const firstTry = db.enablePersistence && db.enablePersistence({ synchronizeTabs: true });
+    if (firstTry && firstTry.catch) {
+      firstTry.catch(() => {
+        try {
+          const secondTry = db.enablePersistence && db.enablePersistence();
+          if (secondTry && secondTry.catch) secondTry.catch(() => { /* 忽略 */ });
+        } catch (e) { /* 不支持持久化的环境忽略 */ }
+      });
+    }
   } catch (e) { /* 不支持持久化的环境忽略 */ }
 
   function doLogin() {
