@@ -912,12 +912,12 @@ main > section:not(.hidden) { animation: viewIn .3s ease both; }
 .detail-close {
   position: sticky; top: 0;
   display: block; margin-left: auto;
-  width: 34px; height: 34px;
+  width: 44px; height: 44px;
   border-radius: 50%;
   border: 1px solid var(--border);
   background: var(--card);
   color: var(--muted);
-  font-size: 15px; line-height: 1;
+  font-size: 18px; line-height: 1;
   cursor: pointer;
   box-shadow: var(--shadow);
   z-index: 2;
@@ -1022,3 +1022,7 @@ body { padding-bottom: env(safe-area-inset-bottom, 0px); }
   box-shadow: 0 4px 14px rgba(160, 60, 40, .35);
   cursor: pointer;
 }
+
+/* ---------- phase 29：设置入口移到底部 + 设置面板大关闭按钮 ---------- */
+.app-footer .footer-note { margin-top: 8px; }
+.settings-close-bottom { width: 100%; margin-top: 16px; padding: 12px; font-size: 15px; }

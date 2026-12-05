@@ -28,7 +28,6 @@
     <div class="auth-area">
       <button id="btn-nav-toggle" class="btn btn-ghost btn-nav-toggle hidden" title="展开 / 收起顶部导航" aria-expanded="true">☰ 收起</button>
       <button id="btn-theme" class="btn btn-ghost btn-theme" title="切换深色 / 浅色模式">🌙</button>
-      <button id="btn-settings" class="btn btn-ghost" title="设置">⚙ 设置</button>
       <span id="readonly-badge" class="readonly-badge hidden">本地模式</span>
       <span id="user-info" class="user-info hidden"></span>
       <button id="btn-login" class="btn btn-primary hidden">用 Google 登录</button>
@@ -348,7 +347,7 @@
   </section>
 </main>
 
-<footer class="app-footer">番剧录 · 个人小应用</footer>
+<footer class="app-footer"><button id="btn-settings" class="btn btn-ghost">⚙ 设置</button><div class="footer-note">番剧录 · 个人小应用</div></footer>
 
 <!-- 详情面板：点任意卡片打开的全屏 sheet（不是新页面），内容由 app.js 渲染 -->
 <div id="detail-overlay" class="detail-overlay hidden">
@@ -400,6 +399,7 @@
           <button id="set-reset-local" class="btn btn-ghost">重置</button>
         </span>
       </div>
+      <button id="settings-close-2" class="btn btn-primary settings-close-bottom">关闭</button>
     </div>
   </div>
 </div>

@@ -781,6 +781,7 @@
     tabWatchlist: $('tab-watchlist'), btnTheme: $('btn-theme'),
     btnSettings: $('btn-settings'), settingsOverlay: $('settings-overlay'),
     settingsBackdrop: $('settings-backdrop'), settingsClose: $('settings-close'),
+    settingsClose2: $('settings-close-2'),
     setSnow: $('set-snow'), setTheme: $('set-theme'),
     setAccountInfo: $('set-account-info'), setLogin: $('set-login'), setLogout: $('set-logout'),
     setResetLocal: $('set-reset-local'), btnTop: $('btn-top'),
@@ -1130,6 +1131,7 @@
   // 设置面板接线（phase 27）
   if (els.btnSettings) els.btnSettings.addEventListener('click', openSettings);
   if (els.settingsClose) els.settingsClose.addEventListener('click', closeSettings);
+  if (els.settingsClose2) els.settingsClose2.addEventListener('click', closeSettings);
   if (els.settingsBackdrop) els.settingsBackdrop.addEventListener('click', closeSettings);
   if (els.setSnow) els.setSnow.addEventListener('click', () => {
     snowOn = !snowOn;
