@@ -505,6 +505,61 @@
     renderAll();
     refreshUploadBanner();
   }
+  // 想看清单的本地层（phase 26）：和记录同一套待传队列（wl-add / wl-del
+  // 操作），云端快照打底、本地操作叠加；快照存 localStorage，离线打开时
+  // 导视卡上的想看状态也完整。上传仍走主人同意的 flushPendingOps。
+  let cloudWatchlist = null;
+  const WATCHLIST_SNAPSHOT_KEY = 'fanju-watchlist-snapshot-v1';
+  function saveWatchlistSnapshot() {
+    try {
+      if (window.localStorage) {
+        window.localStorage.setItem(WATCHLIST_SNAPSHOT_KEY, JSON.stringify({ ts: Date.now(), items: watchlist }));
+      }
+    } catch (e) { /* 存不下就跳过 */ }
+  }
+  function loadWatchlistSnapshot() {
+    try {
+      if (!window.localStorage) return null;
+      const parsed = JSON.parse(window.localStorage.getItem(WATCHLIST_SNAPSHOT_KEY) || 'null');
+      return parsed && Array.isArray(parsed.items) && parsed.items.length ? parsed.items : null;
+    } catch (e) { return null; }
+  }
+  function mergedWatchlist() {
+    const base = (cloudWatchlist || []).map((w) => Object.assign({}, w));
+    for (const op of loadPendingOps()) {
+      if (op.op === 'wl-add') {
+        if (!base.some((w) => w.id === op.tempId)) base.push(Object.assign({ id: op.tempId }, op.data));
+      } else if (op.op === 'wl-del') {
+        const i = base.findIndex((w) => w.id === op.id);
+        if (i !== -1) base.splice(i, 1);
+      }
+    }
+    return base;
+  }
+  function applyLocalWatchlistChange() {
+    watchlist = mergedWatchlist();
+    sortWatchlist();
+    saveWatchlistSnapshot();
+    renderWatchlist();
+    renderSequels();
+    renderSeasons();
+    refreshUploadBanner();
+  }
+  // 删一条想看：本地加的撤掉它的 wl-add；云端条目在主人直写场合直删，
+  // 其余排一条 wl-del 等主人同意上传。
+  async function deleteWatchlistSmart(id) {
+    if (String(id).indexOf('local-') === 0) {
+      savePendingOps(loadPendingOps().filter((o) => o.tempId !== id));
+      applyLocalWatchlistChange();
+      return;
+    }
+    if (ownerDirect()) {
+      await db.collection('watchlist').doc(id).delete();
+      return;
+    }
+    queueOp({ op: 'wl-del', id });
+    applyLocalWatchlistChange();
+  }
   // 能直写云端的场合：主人本人 + 联网 + 队列里没有攒着的修改（保顺序）。
   function ownerDirect() {
     return canEdit() && loadPendingOps().length === 0 &&
@@ -529,6 +584,12 @@
             await db.collection('records').doc(op.id).update(op.data);
           } else if (op.op === 'delete') {
             await db.collection('records').doc(op.id).delete();
+          } else if (op.op === 'wl-add') {
+            if (!(cloudWatchlist || []).some((w) => w.name === op.data.name)) {
+              await db.collection('watchlist').add(op.data);
+            }
+          } else if (op.op === 'wl-del') {
+            await db.collection('watchlist').doc(op.id).delete();
           }
         } catch (e) {
           if (e && e.code === 'not-found') {
@@ -691,7 +752,7 @@
     els.btnMediaAdd.classList.toggle('hidden', !edit);
     // 年度报告海报只有主人能生成；想看清单的新增框也只有主人能用
     els.posterControls.classList.toggle('hidden', !(isPlaceholder || isOwner()));
-    els.wlAddBox.classList.toggle('hidden', !edit);
+    els.wlAddBox.classList.toggle('hidden', !localEdit);
     // 访客记录标签只有主人能看到（访客、登录了其他账号的人、未选登录方式时一律隐藏）
     els.tabVisits.classList.toggle('hidden', !(accessMode === 'owner' && isOwner()));
     // 身份标记：不是主人时显示。软件版是「本地模式」（能改、只存本机）；
@@ -1351,7 +1412,7 @@
     let rows = '';
     rows += detailRow('首播日期', w.releaseDate || '');
     rows += detailRow('加入时间', w.createdAt ? fmtVisitTime(w.createdAt) : '');
-    const actions = canEdit() ?
+    const actions = canEditLocal() ?
       '<button class="btn btn-primary" data-detail-act="done">看完了</button>' +
       '<button class="btn btn-danger" data-detail-act="del">删除</button>' : '';
     return detailShell({
@@ -1382,7 +1443,7 @@
     rows += detailRow('集数', it.episodes != null ? it.episodes + ' 集' : '');
     rows += detailRow('首播日期', it.releaseDate || '');
     const inWl = !!findWatchlistMatch(it.name);
-    const actions = canEdit() ?
+    const actions = canEditLocal() ?
       '<button class="btn btn-ghost" data-detail-act="wl">' + (inWl ? '✓ 已在想看' : '＋ 想看') + '</button>' +
       '<button class="btn btn-primary" data-detail-act="done">✓ 看过了</button>' : '';
     return detailShell({
@@ -1464,11 +1525,11 @@
       if (!w) { closeDetail(); return; }
       if (act === 'done') { closeDetail(); watchlistDone(w.id); return; }
       if (act === 'del') {
-        if (!canEdit()) { showNotice('🔒 只读浏览模式下不能删除想看条目（只有主人账号可以编辑）。'); return; }
+        if (!canEditLocal()) { showNotice('🔒 只读浏览模式下不能删除想看条目（只有主人账号可以编辑）。'); return; }
         if (!db) return;
         if (!confirm('把《' + w.name + '》从想看清单删除？')) return;
         try {
-          await db.collection('watchlist').doc(w.id).delete();
+          await deleteWatchlistSmart(w.id);
           closeDetail();
         } catch (err) { alert('删除失败：' + err.message); }
         return;
@@ -2324,6 +2385,7 @@
         if (!saved) {
           queueOp({ op: 'create', tempId: 'local-' + Date.now(), data });
           pendingWatchlistId = null;   // 想看条目等上传成功时由 flushPendingOps 按名同步移除
+          await syncWatchlistOnRecordCreate(data.name, null);   // 本地也立刻把匹配的想看条目移出
           applyLocalChange();
           showNotice('💾 已存到本机；主人登录后经你同意才会上传云端。');
         } else {
@@ -2753,9 +2815,30 @@
   // 想看开关（导视与续集待看共用）：不在清单里 → 加入（带上封面 / 首播日期）；
   // 已在清单里 → 点一下移出。仅主人可用；写完顺手刷新导视与续集两页的开关状态。
   async function toggleWatchlistByName(name, extra) {
-    if (!canEdit()) { showNotice('🔒 只读浏览模式下不能修改想看清单（只有主人账号可以编辑）。'); return; }
+    if (!canEditLocal()) { showNotice('🔒 只读浏览模式下不能修改想看清单（只有主人账号可以编辑）。'); return; }
     if (!db || !name) return;
     const hit = findWatchlistMatch(name);
+    if (!ownerDirect()) {
+      // 本地先行（软件版离线/未登录、或队列里有攒着的修改）：先落本地排队
+      if (hit) {
+        await deleteWatchlistSmart(hit.id);
+        showNotice('已把《' + name + '》移出想看清单（本机）。');
+      } else {
+        queueOp({ op: 'wl-add', tempId: 'local-wl-' + Date.now(), data: {
+          name: name,
+          note: '',
+          coverUrl: (extra && extra.coverUrl) || null,
+          releaseDate: (extra && extra.releaseDate) || null,
+          summary: (extra && extra.summary) || '',
+          createdAt: visitTimestamp()
+        } });
+        applyLocalWatchlistChange();
+        showNotice('✅ 已把《' + esc(name) + '》加入想看清单（本机）。');
+      }
+      renderSequels();
+      renderSeasons();
+      return;
+    }
     try {
       if (hit) {
         await db.collection('watchlist').doc(hit.id).delete();
@@ -2782,14 +2865,26 @@
   // 想看页「看完了」），想看清单里有匹配条目就静默移除——看完的番不该还躺在想看里。
   // 仅主人会走到写入；同步失败不影响记录本身的保存结果。
   async function syncWatchlistOnRecordCreate(name, excludeId) {
-    if (!canEdit() || !db) return;
+    if (!db) return;
     const hit = findWatchlistMatch(name, excludeId);
     if (!hit) return;
-    try { await db.collection('watchlist').doc(hit.id).delete(); } catch (e) { /* 同步失败就留着那条想看 */ }
+    if (String(hit.id).indexOf('local-') === 0) {
+      // 匹配到的是本地还没上传的想看条目：直接撤掉它的 wl-add 操作
+      savePendingOps(loadPendingOps().filter((o) => o.tempId !== hit.id));
+      applyLocalWatchlistChange();
+      return;
+    }
+    if (canEdit()) {
+      try { await db.collection('watchlist').doc(hit.id).delete(); } catch (e) { /* 同步失败就留着那条想看 */ }
+      return;
+    }
+    // 非主人/离线：排一条 wl-del，主人同意上传时一并处理
+    queueOp({ op: 'wl-del', id: hit.id });
+    applyLocalWatchlistChange();
   }
 
   function renderWatchlist() {
-    const edit = canEdit();
+    const edit = canEditLocal();
     els.wlCountText.textContent = '共 ' + watchlist.length + ' 部想看';
     els.wlEmpty.classList.toggle('hidden', watchlist.length > 0);
     if (!watchlist.length) {
@@ -2820,14 +2915,24 @@
   }
 
   async function addWatchlistItem() {
-    if (!canEdit()) { showNotice('🔒 只读浏览模式下不能修改想看清单（只有主人账号可以编辑）。'); return; }
+    if (!canEditLocal()) { showNotice('🔒 只读浏览模式下不能修改想看清单（只有主人账号可以编辑）。'); return; }
     if (!db) return;
     const name = els.wlName.value.trim();
     if (!name) { els.wlName.focus(); return; }
+    const note = els.wlNote.value.trim();
+    if (!ownerDirect()) {
+      queueOp({ op: 'wl-add', tempId: 'local-wl-' + Date.now(), data: {
+        name: name, note: note, coverUrl: null, releaseDate: null, summary: '', createdAt: visitTimestamp()
+      } });
+      els.wlName.value = '';
+      els.wlNote.value = '';
+      applyLocalWatchlistChange();
+      return;
+    }
     try {
       await db.collection('watchlist').add({
         name: name,
-        note: els.wlNote.value.trim(),
+        note: note,
         createdAt: visitTimestamp()
       });
       els.wlName.value = '';
@@ -2841,12 +2946,12 @@
   els.wlNote.addEventListener('keydown', (e) => { if (e.key === 'Enter') addWatchlistItem(); });
 
   async function deleteWatchlistItem(id) {
-    if (!canEdit()) { showNotice('🔒 只读浏览模式下不能删除想看条目（只有主人账号可以编辑）。'); return; }
+    if (!canEditLocal()) { showNotice('🔒 只读浏览模式下不能删除想看条目（只有主人账号可以编辑）。'); return; }
     if (!db || !id) return;
     const w = watchlist.find((x) => x.id === id);
     if (!confirm('把《' + (w ? w.name : '') + '》从想看清单删除？')) return;
     try {
-      await db.collection('watchlist').doc(id).delete();
+      await deleteWatchlistSmart(id);
     } catch (err) {
       alert('删除失败：' + err.message);
     }
@@ -2855,7 +2960,7 @@
   // 「看完了」：打开新增记录弹窗并预填片名；保存成功后那条想看条目会被自动移除
   // （见表单提交处理里的 pendingWatchlistId）。取消弹窗则什么都不动。
   function watchlistDone(id) {
-    if (!canEdit()) { showNotice('🔒 只读浏览模式下不能操作想看清单（只有主人账号可以编辑）。'); return; }
+    if (!canEditLocal()) { showNotice('🔒 只读浏览模式下不能操作想看清单（只有主人账号可以编辑）。'); return; }
     const w = watchlist.find((x) => x.id === id);
     if (!w) return;
     pendingWatchlistId = id;
@@ -2870,20 +2975,22 @@
     try {
       return db.collection('watchlist').onSnapshot((snap) => {
         wlAvailable = true;
-        watchlist = snap.docs.map((d) => Object.assign({ id: d.id }, d.data()));
+        cloudWatchlist = snap.docs.map((d) => Object.assign({ id: d.id }, d.data()));
+        watchlist = mergedWatchlist();
         sortWatchlist();
+        saveWatchlistSnapshot();
         renderWatchlist();
         renderSequels();   // 续集卡上的「想看」开关状态跟着清单走
         renderSeasons();   // 导视卡同理
         if (detailCtx) renderDetail();   // 详情开着时跟着刷新（条目被删则自动关）
       }, () => {
         wlAvailable = false;
-        watchlist = [];
+        watchlist = mergedWatchlist();   // 云端读不到时保留本地清单（离线可用）
         renderWatchlist();
       });
     } catch (e) {
       wlAvailable = false;
-      watchlist = [];
+      watchlist = mergedWatchlist();
       renderWatchlist();
       return null;
     }
@@ -3112,7 +3219,7 @@
     let foot = '';
     if (watched) {
       foot = '<div class="seq-actions"><span class="tag watched-badge">✓ 已看过</span></div>';
-    } else if (canEdit()) {
+    } else if (canEditLocal()) {
       // 未看过才给动作：✓ 看过了导入；＋ 想看是开关——已在想看清单里时显示
       // 「✓ 已在想看」，再点一下移出清单。已看过的条目不给想看开关（看过了就不用想看）。
       const inWl = !!findWatchlistMatch(it.name);
@@ -3200,7 +3307,7 @@
   // 导视里的「✓ 看过了」：与续集导入同一套规则——看完日期 = 今天，
   // 时期由今天推导（跨年导入不进旧年份）；系列按基底自动匹配（见 suggestSeriesFor）。
   async function seasonWatched(name) {
-    if (!canEdit()) { showNotice('🔒 只读浏览模式下不能导入记录（只有主人账号可以编辑）。'); return; }
+    if (!canEditLocal()) { showNotice('🔒 只读浏览模式下不能导入记录（只有主人账号可以编辑）。'); return; }
     if (!db) return;
     const season = currentSeason();
     const it = season ? season.items.find((x) => x.name === name) : null;
@@ -3208,24 +3315,34 @@
     const today = todayStr();
     // 观看次数：与已有记录同名（完整标题相同）才递增，否则 1
     const seasonWatchNo = nextWatchNoFor(it.name);
+    const data = {
+      name: it.name,
+      episodes: it.episodes != null ? it.episodes : null,
+      date: today,
+      status: periodFromDate(today),
+      rewatch: seasonWatchNo >= 2,
+      watchNo: seasonWatchNo,
+      favorite: false,
+      unfinished: false,
+      series: suggestSeriesFor(it.name, records, null) || '',
+      rating: null,
+      tags: [],
+      note: '',
+      summary: it.summary || '',
+      coverUrl: it.coverUrl || null,
+      releaseDate: it.releaseDate || null
+    };
+    if (!ownerDirect()) {
+      // 本地先行（软件版离线/未登录）：记成本地记录排队，导视卡立刻变已看过；
+      // 在想看清单里的话本地同步移除。上传等主人同意。
+      queueOp({ op: 'create', tempId: 'local-' + Date.now(), data });
+      await syncWatchlistOnRecordCreate(it.name);
+      applyLocalChange();
+      showNotice('💾 已在本机把《' + esc(it.name) + '》记为看过；主人登录并点同意后上传云端。');
+      return;
+    }
     try {
-      await db.collection('records').add({
-        name: it.name,
-        episodes: it.episodes != null ? it.episodes : null,
-        date: today,
-        status: periodFromDate(today),
-        rewatch: seasonWatchNo >= 2,
-        watchNo: seasonWatchNo,
-        favorite: false,
-        unfinished: false,
-        series: suggestSeriesFor(it.name, records, null) || '',
-        rating: null,
-        tags: [],
-        note: '',
-        summary: it.summary || '',
-        coverUrl: it.coverUrl || null,
-        releaseDate: it.releaseDate || null
-      });
+      await db.collection('records').add(data);
       // 想看同步：从导视记成看过的番，若在想看清单里就自动移除
       await syncWatchlistOnRecordCreate(it.name);
       showNotice('✅ 已把《' + esc(it.name) + '》记入全部目录（看完日期 ' + today + '）。');
@@ -3919,6 +4036,11 @@
   if (bootSnapshot) {
     cloudRecords = bootSnapshot.map((r) => normalizeRecord(r));
     records = mergedRecords();
+  }
+  const bootWl = loadWatchlistSnapshot();
+  if (bootWl) {
+    cloudWatchlist = bootWl;
+    watchlist = mergedWatchlist();
   }
   firebase.initializeApp(cfg);
   auth = firebase.auth();
