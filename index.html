@@ -412,6 +412,12 @@
           <button id="btn-enrich" class="btn btn-ghost hidden">应用补全数据</button>
         </span>
       </div>
+      <div class="settings-row" id="set-row-dedupe">
+        <div class="settings-label"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px;vertical-align:-3px"><path d="M12 3v3m0 12v3M3 12h3m12 0h3"/><circle cx="12" cy="12" r="3.2"/></svg> 数据去重<span class="settings-desc">找出同名同系列的重复记录，预览确认后才合并，不会自动删任何东西</span></div>
+        <span class="settings-actions">
+          <button id="set-dedupe" class="btn btn-ghost">检查</button>
+        </span>
+      </div>
       <div class="settings-row" id="set-row-visits">
         <div class="settings-label"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px;vertical-align:-3px"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg> 访客记录<span class="settings-desc">谁在什么时候、用什么设备打开过番剧录（仅本人）</span></div>
         <span class="settings-actions">
@@ -451,7 +457,7 @@
         </span>
       </div>
       <button id="settings-close-2" class="btn btn-primary settings-close-bottom">关闭</button>
-      <p class="settings-version">番剧录 v54</p>
+      <p class="settings-version">番剧录 v55</p>
     </div>
   </div>
 </div>
@@ -492,6 +498,16 @@
       <button type="submit" class="btn btn-primary">保存</button>
     </div>
   </form>
+</dialog>
+
+<!-- 数据去重（设置里打开）：分组预览，人工选保留条目后才合并 -->
+<dialog id="dedupe-dialog">
+  <h3>数据去重</h3>
+  <div id="dedupe-body"></div>
+  <div class="dialog-actions">
+    <span class="spacer"></span>
+    <button type="button" id="dedupe-close" class="btn btn-ghost">关闭</button>
+  </div>
 </dialog>
 
 <!-- 媒体（GalGame / 小说 / 漫画）新增 / 编辑 -->

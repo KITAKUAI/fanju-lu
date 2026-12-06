@@ -1119,3 +1119,14 @@ button, a, input, select, textarea, [tabindex], .chip, .subchip, .card { outline
 }
 [data-theme="dark"] .tools-sticky { background: rgba(26, 21, 17, .88); }
 .tools-sticky .fold-inner > :first-child { margin-top: 8px; }
+
+/* ---------- 数据去重（v55） ---------- */
+#dedupe-dialog { max-width: 560px; }
+.dedupe-tip { color: var(--muted); font-size: 13px; line-height: 1.7; margin: 4px 0 14px; }
+.dedupe-group { border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; background: var(--card); }
+.dedupe-group-title { font-weight: 700; margin-bottom: 8px; }
+.dedupe-rec { display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-radius: 10px; cursor: pointer; }
+.dedupe-rec:hover { background: var(--accent-soft); }
+.dedupe-meta { display: block; color: var(--muted); font-size: 12px; margin-top: 1px; }
+.dedupe-rec-tag { margin-left: auto; flex: none; font-size: 11px; color: var(--accent-dark); background: var(--accent-soft); border-radius: 999px; padding: 2px 8px; }
+.dedupe-group .btn { margin-top: 8px; }

@@ -495,6 +495,7 @@
     if (els.setRowVisits) {
       els.setRowVisits.classList.toggle('hidden', !isOwner());
     }
+    if (els.setRowDedupe) els.setRowDedupe.classList.toggle('hidden', !canEditLocal());
   }
   function openSettings() {
     if (detailCtx) hideDetail();   // v54：详情开着时点底部「设置」，先关详情再开设置
@@ -517,6 +518,8 @@
   let sequelMarks = {};          // markId -> {action: 'watched'|'dismissed', ts}，有标记的续集对所有人隐藏
   let seqEntryByMark = {};       // 每次渲染时重建：markId -> 续集条目（按钮回调按它查）
   let seqUnsubscribe = null;
+  let gmUnsubscribe = null;
+  let gmGuestUnsubscribe = null;
   let seqGuestUnsubscribe = null;
 
   // ---------- 新番导视（seasons.json） ----------
@@ -943,6 +946,8 @@
     setResetLocal: $('set-reset-local'), btnTop: $('btn-top'),
     btnSeasonToolsToggle: $('btn-season-tools-toggle'), seasonToolsBody: $('season-tools-body'),
     setVisits: $('set-visits'), setRowVisits: $('set-row-visits'),
+    setDedupe: $('set-dedupe'), setRowDedupe: $('set-row-dedupe'),
+    dedupeDialog: $('dedupe-dialog'), dedupeBody: $('dedupe-body'), dedupeClose: $('dedupe-close'),
     setStartHome: $('set-start-home'), setStartCatalogue: $('set-start-catalogue'),
     setLocalInfo: $('set-local-info'), setUploadNow: $('set-upload-now'),
     snowCanvas: $('snow-canvas'), btnGuideTagsToggle: $('btn-guide-tags-toggle'),
@@ -1229,11 +1234,12 @@
       lastNavJSON = JSON.stringify(navSnapshot());
       return;
     }
-    const dlgOpen = (els.dialog && els.dialog.open) || (els.mediaDialog && els.mediaDialog.open);
+    const dlgOpen = (els.dialog && els.dialog.open) || (els.mediaDialog && els.mediaDialog.open) || (els.dedupeDialog && els.dedupeDialog.open);
     if (dlgOpen) {
       // 后退先关弹窗：关掉后把当前视图再推一条，这次后退就只用来关弹窗
       if (els.dialog && els.dialog.open) els.dialog.close();
       if (els.mediaDialog && els.mediaDialog.open) els.mediaDialog.close();
+      if (els.dedupeDialog && els.dedupeDialog.open) els.dedupeDialog.close();
       forcePushNav();
       return;
     }
@@ -1450,6 +1456,103 @@
     closeSettings();
     setView('visits');
   });
+
+  // ---------- 数据去重（设置内工具，v55）：同名+同系列分组列出，人工选保留哪条，
+  // 合并 = 把其他条的空缺字段补进保留条，再删掉其他条。绝不自动执行；
+  // 集数/日期不同的多半是不同季，界面里写明提醒，最终由人决定。 ----------
+  function dedupeGroups() {
+    const map = new Map();
+    records.forEach((r) => {
+      const k = normTitleKey(r.name, r.series);
+      if (!map.has(k)) map.set(k, []);
+      map.get(k).push(r);
+    });
+    return [...map.values()].filter((g) => g.length >= 2);
+  }
+  function recordCompleteness(r) {
+    let n = 0;
+    if (r.episodes != null) n++;
+    if (r.date) n++;
+    if (r.releaseDate) n++;
+    if (r.coverUrl) n++;
+    if (r.summary && String(r.summary).trim()) n++;
+    if (r.note && String(r.note).trim()) n++;
+    if (r.series && String(r.series).trim()) n++;
+    if (Array.isArray(r.tags) && r.tags.length) n++;
+    if (r.verdict) n++;
+    if (r.favorite) n++;
+    return n;
+  }
+  function renderDedupe() {
+    if (!els.dedupeBody) return;
+    const groups = dedupeGroups();
+    if (!groups.length) {
+      els.dedupeBody.innerHTML = '<p class="dedupe-tip">没有发现同名同系列的重复记录，数据很干净。</p>';
+      return;
+    }
+    let html = '<p class="dedupe-tip">共 ' + groups.length + ' 组疑似重复。合并 = 保留选中的一条，把其他条里它缺的字段补过来，再删掉其他条。<br>注意：集数、看完日期不同的，通常是不同季，不要合并。</p>';
+    groups.forEach((g, gi) => {
+      const sorted = g.slice().sort((a, b) => recordCompleteness(b) - recordCompleteness(a));
+      const keeperId = sorted[0].id;
+      html += '<div class="dedupe-group"><div class="dedupe-group-title">' + esc(g[0].name) + '（' + g.length + ' 条）</div>';
+      g.forEach((r) => {
+        const meta = [];
+        meta.push(r.episodes != null ? r.episodes + ' 集' : '集数未填');
+        meta.push(r.date ? '看完 ' + r.date : '无看完日期');
+        meta.push('时期 ' + (r.status || '—'));
+        meta.push('完整度 ' + recordCompleteness(r));
+        html += '<label class="dedupe-rec"><input type="radio" name="dedupe-' + gi + '" value="' + esc(r.id) + '"' + (r.id === keeperId ? ' checked' : '') + '><span>' + esc(r.name) + '<span class="dedupe-meta">' + esc(meta.join(' · ')) + '</span></span>' + (r.id === keeperId ? '<span class="dedupe-rec-tag">推荐保留</span>' : '') + '</label>';
+      });
+      html += '<button type="button" class="btn btn-primary" data-merge-group="' + gi + '">合并到所选</button></div>';
+    });
+    els.dedupeBody.innerHTML = html;
+    els.dedupeBody.querySelectorAll('[data-merge-group]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const gi = Number(btn.getAttribute('data-merge-group'));
+        const sel = els.dedupeBody.querySelector('input[name="dedupe-' + gi + '"]:checked');
+        if (sel) mergeDedupeGroup(dedupeGroups()[gi], sel.value);
+      });
+    });
+  }
+  const DEDUPE_FILL_FIELDS = ['episodes', 'date', 'releaseDate', 'coverUrl', 'summary', 'note', 'series', 'status', 'tags', 'verdict', 'favorite', 'unfinished'];
+  function dedupeFieldEmpty(v) { return v == null || v === '' || (Array.isArray(v) && !v.length) || v === false; }
+  async function mergeDedupeGroup(group, keeperId) {
+    if (!group) return;
+    const keeper = group.find((r) => r.id === keeperId);
+    if (!keeper) return;
+    const others = group.filter((r) => r.id !== keeperId);
+    if (!others.length) return;
+    if (!window.confirm('把 ' + others.length + ' 条合并进《' + keeper.name + '》并删除它们吗？删除后无法恢复。')) return;
+    const merged = {};
+    DEDUPE_FILL_FIELDS.forEach((f) => {
+      if (dedupeFieldEmpty(keeper[f])) {
+        const donor = others.find((o) => !dedupeFieldEmpty(o[f]));
+        if (donor) merged[f] = Array.isArray(donor[f]) ? donor[f].slice() : donor[f];
+      }
+    });
+    const maxWatch = Math.max.apply(null, group.map((r) => watchNoOf(r)));
+    if (maxWatch > watchNoOf(keeper)) merged.watchNo = maxWatch;
+    if (Object.keys(merged).length) {
+      if (ownerDirect()) {
+        try { await db.collection('records').doc(keeper.id).update(merged); }
+        catch (e) { showNotice('合并写入失败：' + e.message); return; }
+      } else {
+        queueUpdate(keeper.id, merged);
+        applyLocalChange();
+      }
+    }
+    for (const o of others) { await deleteRecordSmart(o.id); }
+    renderAll();
+    renderDedupe();
+    showNotice('已合并《' + keeper.name + '》：保留 1 条，删除 ' + others.length + ' 条。');
+  }
+  if (els.setDedupe) els.setDedupe.addEventListener('click', () => {
+    if (!canEditLocal()) { showNotice('🔒 当前模式不能改记录，去重工具用不了。'); return; }
+    closeSettings();
+    renderDedupe();
+    if (els.dedupeDialog && !els.dedupeDialog.open) els.dedupeDialog.showModal();
+  });
+  if (els.dedupeClose) els.dedupeClose.addEventListener('click', () => { if (els.dedupeDialog) els.dedupeDialog.close(); });
   // 回到顶部 + 工具栏单向自动收起（v50）：下滑超过阈值就收起当前页的工具栏，
   // 回滚不自动展开（展开只能点各自的展开按钮）——单向切换不会来回振荡；
   // 且折叠的是普通文档流里的部分，吸顶行本身高度不变，不会抽搐。
@@ -3891,28 +3994,84 @@
     return !!findSeasonMatchRecord(it);
   }
 
-  // ---------- 导视新番的赞/踩/收藏（v48）：先存本机（fanju-guide-marks-v1），
-  // 按片名记 {verdict, favorite}；与想看清单是两个动作，互不影响。 ----------
+  // ---------- 导视新番的赞/踩/收藏：本机保存（fanju-guide-marks-v1）+ 云端同步（guide_marks 集合，v55） ----------
+  // 本机那份永远是兜底：离线、未登录、云端还没放行时都靠它；云端快照按 updatedAt 取新合并，
+  // 本人登录时把本机标记顺带推上云，换设备/重装也能找回。云端读写失败一律静默，不打扰浏览。
+  // 与想看清单是两个动作，互不影响。
   const GUIDE_MARKS_KEY = 'fanju-guide-marks-v1';
   let guideMarks = {};
   try { guideMarks = JSON.parse(window.localStorage.getItem(GUIDE_MARKS_KEY) || '{}') || {}; } catch (e) { guideMarks = {}; }
+  let cloudGuideMarks = {};   // 最近一次云端快照（片名 -> {verdict, favorite, updatedAt}）
   function saveGuideMarks() {
     try { window.localStorage.setItem(GUIDE_MARKS_KEY, JSON.stringify(guideMarks)); } catch (e) { /* 忽略 */ }
   }
+  function guideMarkId(name) {
+    const s = 'guide|' + String(name);
+    let h1 = 0x811c9dc5, h2 = 0x01000193;
+    for (let i = 0; i < s.length; i++) {
+      const c = s.charCodeAt(i);
+      h1 = Math.imul(h1 ^ c, 0x01000193);
+      h2 = Math.imul(h2 ^ (c + i), 0x85ebca6b);
+    }
+    return 'gm' + (h1 >>> 0).toString(36) + (h2 >>> 0).toString(36);
+  }
   function guideMarkOf(name) { return guideMarks[name] || { verdict: '', favorite: false }; }
+  function pushGuideMark(name) {
+    if (!db || !canEdit()) return;
+    const m = guideMarkOf(name);
+    if (!m.updatedAt) { m.updatedAt = Date.now(); guideMarks[name] = m; saveGuideMarks(); }
+    try {
+      db.collection('guide_marks').doc(guideMarkId(name)).set({
+        name: name, verdict: m.verdict || '', favorite: !!m.favorite, updatedAt: m.updatedAt
+      }).catch(() => { /* 云端还没放行/离线：本机已存，下次登录再同步 */ });
+    } catch (e) { /* 同上 */ }
+  }
   function setGuideVerdict(name, v) {
     const m = guideMarkOf(name);
     m.verdict = m.verdict === v ? '' : v;
+    m.updatedAt = Date.now();
     guideMarks[name] = m;
     saveGuideMarks();
+    pushGuideMark(name);
     renderSeasons();
   }
   function toggleGuideFavorite(name) {
     const m = guideMarkOf(name);
     m.favorite = !m.favorite;
+    m.updatedAt = Date.now();
     guideMarks[name] = m;
     saveGuideMarks();
+    pushGuideMark(name);
     renderSeasons();
+  }
+  // 云端快照到达：逐条按 updatedAt 取新合并进本机；本人登录时再把本机更新的推上云。
+  function mergeCloudGuideMarks() {
+    let changed = false;
+    Object.keys(cloudGuideMarks).forEach((name) => {
+      const c = cloudGuideMarks[name];
+      const l = guideMarks[name];
+      if (!l || (c.updatedAt || 0) > (l.updatedAt || 0)) {
+        guideMarks[name] = { verdict: c.verdict || '', favorite: !!c.favorite, updatedAt: c.updatedAt || 0 };
+        changed = true;
+      }
+    });
+    if (changed) { saveGuideMarks(); renderSeasons(); }
+    if (canEdit()) {
+      Object.keys(guideMarks).forEach((name) => {
+        const l = guideMarks[name], c = cloudGuideMarks[name];
+        if (!c || (l.updatedAt || 0) > (c.updatedAt || 0)) pushGuideMark(name);
+      });
+    }
+  }
+  function subscribeGuideMarks() {
+    if (!db) return null;
+    try {
+      return db.collection('guide_marks').onSnapshot((snap) => {
+        cloudGuideMarks = {};
+        snap.docs.forEach((d) => { const data = d.data(); if (data && data.name) cloudGuideMarks[data.name] = data; });
+        mergeCloudGuideMarks();
+      }, () => { /* 读不到云端标记（规则未放行等）：只用本机那份，不报错 */ });
+    } catch (e) { return null; }
   }
 
   function seasonCardHTML(it, watched) {
@@ -4852,6 +5011,8 @@
     if (wlGuestUnsubscribe) { wlGuestUnsubscribe(); wlGuestUnsubscribe = null; }
     if (seqUnsubscribe) { seqUnsubscribe(); seqUnsubscribe = null; }
     if (seqGuestUnsubscribe) { seqGuestUnsubscribe(); seqGuestUnsubscribe = null; }
+    if (gmUnsubscribe) { gmUnsubscribe(); gmUnsubscribe = null; }
+    if (gmGuestUnsubscribe) { gmGuestUnsubscribe(); gmGuestUnsubscribe = null; }
     if (mediaUnsubscribe) { mediaUnsubscribe(); mediaUnsubscribe = null; }
     if (mediaGuestUnsubscribe) { mediaGuestUnsubscribe(); mediaGuestUnsubscribe = null; }
     if (user) {
@@ -4886,6 +5047,7 @@
       }, (err) => showNotice('读取云端数据失败：' + esc(err.message)));
       wlUnsubscribe = subscribeWatchlist();
       seqUnsubscribe = subscribeSequelMarks();
+      gmUnsubscribe = subscribeGuideMarks();
       mediaUnsubscribe = subscribeMediaItems();
       } else {
         renderAll();
@@ -4900,6 +5062,7 @@
       if (!cloudSkipped) {
       wlGuestUnsubscribe = subscribeWatchlist();
       seqGuestUnsubscribe = subscribeSequelMarks();
+      gmGuestUnsubscribe = subscribeGuideMarks();
       mediaGuestUnsubscribe = subscribeMediaItems();
       guestUnsubscribe = db.collection('records').onSnapshot((snap) => {
         accessMode = 'guest';
