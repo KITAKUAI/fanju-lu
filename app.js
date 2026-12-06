@@ -430,13 +430,7 @@
   window.addEventListener('resize', () => { if (snowRunning) snowResize(); });
 
   // ---------- 设置面板（phase 27） ----------
-  const START_VIEW_KEY = 'fanju-start-view';
-  function startViewSetting() {
-    try {
-      return window.localStorage && window.localStorage.getItem(START_VIEW_KEY) === 'catalogue'
-        ? 'catalogue' : 'home';
-    } catch (e) { return 'home'; }
-  }
+  // phase 59：冷启动固定回主页，「打开时默认进入」设置已删除（旧 fanju-start-view 键不再读）
   function setSwitchBtn(btn, on) {
     if (!btn) return;
     btn.textContent = on ? '开' : '关';
@@ -463,15 +457,6 @@
     setSwitchBtn(els.setSnow, snowOn);
     setSwitchBtn(els.setMagic, magicOn);
     setSwitchBtn(els.setTheme, currentTheme() === 'dark');
-    const sv = startViewSetting();
-    if (els.setStartHome) {
-      els.setStartHome.classList.toggle('btn-primary', sv === 'home');
-      els.setStartHome.classList.toggle('btn-ghost', sv !== 'home');
-    }
-    if (els.setStartCatalogue) {
-      els.setStartCatalogue.classList.toggle('btn-primary', sv === 'catalogue');
-      els.setStartCatalogue.classList.toggle('btn-ghost', sv !== 'catalogue');
-    }
     if (els.setLocalInfo) {
       const n = loadPendingOps().length;
       let snapText = '暂无本地快照';
@@ -948,7 +933,7 @@
     setVisits: $('set-visits'), setRowVisits: $('set-row-visits'),
     setDedupe: $('set-dedupe'), setRowDedupe: $('set-row-dedupe'),
     dedupeDialog: $('dedupe-dialog'), dedupeBody: $('dedupe-body'), dedupeClose: $('dedupe-close'),
-    setStartHome: $('set-start-home'), setStartCatalogue: $('set-start-catalogue'),
+
     setLocalInfo: $('set-local-info'), setUploadNow: $('set-upload-now'),
     snowCanvas: $('snow-canvas'), btnGuideTagsToggle: $('btn-guide-tags-toggle'),
     unfTabCount: $('unf-tab-count'), seqTabCount: $('seq-tab-count'),
@@ -979,7 +964,9 @@
     homeAnniversaries: $('home-anniversaries'),
     homeOnThisDay: $('home-onthisday'),
     randomHint: $('random-hint'),
-    btnRandom: $('btn-random'), randomResult: $('random-result'),
+    btnRandom: $('btn-random'),
+    randomOverlay: $('random-overlay'), randomModalBody: $('random-modal-body'),
+    btnRandomClose: $('btn-random-close'), btnRandomAgain2: $('btn-random-again2'),
     btnFiltersToggle: $('btn-filters-toggle'), filtersBody: $('filters-body'),
     wlAddBox: $('wl-add-box'), wlName: $('wl-name'), wlNote: $('wl-note'), wlCover: $('wl-cover'),
     wlTabCount: $('wl-tab-count'), btnToolsToggle: $('btn-tools-toggle'), toolsFold: $('tools-fold'),
@@ -1256,6 +1243,7 @@
     // v54：详情面板开着时点底部导航/二级条（导航在面板之上、点得到），先关详情再跳转，
     // 不再切了栏目还被详情盖住。所有栏目入口都走 setView，一处生效。
     if (detailCtx) hideDetail();
+    closeRandomModal();   // phase 59：随机弹窗开着时切栏目，一并关掉
     // 门禁：还没选登录方式时，全部目录/统计/收藏/想看等进不去——留在主页并提示先选
     if ((view === 'catalogue' || view === 'stats' || view === 'favorites' || view === 'watchlist' ||
          view === 'unfinished' || view === 'sequels' || view === 'seasons' || view === 'series' || view === 'onthisday' ||
@@ -1382,16 +1370,6 @@
   if (els.setTheme) els.setTheme.addEventListener('click', () => {
     applyTheme(currentTheme() === 'dark' ? 'light' : 'dark');
     refreshSettingsUI();
-  });
-  if (els.setStartHome) els.setStartHome.addEventListener('click', () => {
-    try { if (window.localStorage) window.localStorage.setItem(START_VIEW_KEY, 'home'); } catch (e) { /* 忽略 */ }
-    refreshSettingsUI();
-    showNotice('下次打开时默认进入主页。');
-  });
-  if (els.setStartCatalogue) els.setStartCatalogue.addEventListener('click', () => {
-    try { if (window.localStorage) window.localStorage.setItem(START_VIEW_KEY, 'catalogue'); } catch (e) { /* 忽略 */ }
-    refreshSettingsUI();
-    showNotice('下次打开时默认进入全部目录。');
   });
   if (els.setUploadNow) els.setUploadNow.addEventListener('click', async () => {
     await flushPendingOps();
@@ -2438,7 +2416,7 @@
     const signed = isSignedIn();
     els.btnRandom.disabled = !signed;
     if (els.randomHint) els.randomHint.classList.toggle('hidden', signed);
-    if (!signed) els.randomResult.innerHTML = '';
+    if (!signed) closeRandomModal();
     renderAnniversaries();
     renderHomeOnThisDay();
   }
@@ -2605,15 +2583,18 @@
     const rest = months % 12;
     return '约 ' + years + ' 年' + (rest ? ' ' + rest + ' 个月' : '') + '前';
   }
-  function pickRandom() {
-    if (!isSignedIn()) return;   // 未登录不可用（按钮已禁用，这里再兜底拦一次）
-    if (!records.length) {
-      els.randomResult.innerHTML = '<p class="stats-note">还没有记录可以抽，先记几部再来。</p>';
-      return;
-    }
+  // ---------- 随机重温（phase 59：改居中弹窗 + 魔法阵动画） ----------
+  let randomTimer = null;
+  function closeRandomModal() {
+    if (randomTimer) { clearTimeout(randomTimer); randomTimer = null; }
+    if (!els.randomOverlay) return;
+    els.randomOverlay.classList.add('hidden');
+    els.randomOverlay.classList.remove('played', 'revealed', 'instant');
+  }
+  function renderRandomPick() {
     const r = records[Math.floor(Math.random() * records.length)];
     const meta = [];
-    if (r.episodes != null) meta.push('📺 ' + r.episodes + ' 集');
+    if (r.episodes != null) meta.push(r.episodes + ' 集');
     if (r.releaseDate) meta.push('首播 ' + esc(r.releaseDate));
     if (r.date) meta.push('上次看完 ' + esc(r.date) + '（' + relWatched(r.date) + '）');
     if (r.verdict === 'like') meta.push('赞'); else if (r.verdict === 'dislike') meta.push('踩');
@@ -2625,16 +2606,37 @@
       '<div class="random-cover"><img class="cover-fade" src="' + esc(coverSrc(r.coverUrl)) + '" alt="" loading="lazy" decoding="async" ' +
       'onerror="this.parentNode.style.display=\'none\'"></div>' :
       '<div class="random-cover"><div class="random-cover-empty">' + esc(r.name) + '</div></div>';
-    els.randomResult.innerHTML =
-      '<div class="random-card">' + cover +
-      '<div class="random-info"><h4>' + esc(r.name) + '</h4>' +
-      '<div class="random-meta">' + meta.join('<br>') + '</div>' + tagsHtml +
-      '<button id="btn-random-again" class="btn btn-ghost random-again">🎲 再抽一次</button>' +
-      '</div></div>';
-    const again = document.getElementById('btn-random-again');
-    if (again) again.addEventListener('click', pickRandom);
+    els.randomModalBody.innerHTML =
+      '<div class="random-modal-card">' + cover +
+      '<h3 class="random-name">' + esc(r.name) + '</h3>' +
+      '<div class="random-meta">' + meta.join('<br>') + '</div>' + tagsHtml + '</div>';
   }
-  els.btnRandom.addEventListener('click', pickRandom);
+  function openRandom() {
+    if (!isSignedIn()) return;   // 未登录不可用（按钮已禁用，这里再兜底拦一次）
+    const ov = els.randomOverlay;
+    if (!ov) return;
+    if (!records.length) {
+      els.randomModalBody.innerHTML = '<p class="stats-note">还没有记录可以抽，先记几部再来。</p>';
+      if (els.btnRandomAgain2) els.btnRandomAgain2.classList.add('hidden');
+      ov.classList.remove('hidden');
+      ov.classList.add('instant');
+      return;
+    }
+    if (els.btnRandomAgain2) els.btnRandomAgain2.classList.remove('hidden');
+    renderRandomPick();
+    ov.classList.remove('hidden', 'instant', 'played', 'revealed');
+    if (reducedMotion()) { ov.classList.add('instant'); return; }   // 系统减少动态效果：跳过魔法阵，直接出卡
+    void ov.offsetWidth;   // 强制重排，保证动画从头播
+    ov.classList.add('played');
+    if (randomTimer) clearTimeout(randomTimer);
+    randomTimer = setTimeout(() => { ov.classList.add('revealed'); }, 880);
+  }
+  els.btnRandom.addEventListener('click', openRandom);
+  if (els.btnRandomAgain2) els.btnRandomAgain2.addEventListener('click', openRandom);
+  if (els.btnRandomClose) els.btnRandomClose.addEventListener('click', closeRandomModal);
+  if (els.randomOverlay) els.randomOverlay.addEventListener('click', (e) => {
+    if (e.target === els.randomOverlay) closeRandomModal();
+  });
 
   // ---------- 统计 ----------
   function computeStats(list) {
@@ -5300,5 +5302,5 @@
     setView(state.view);
   });
 
-  setView(startViewSetting());
+  setView('home');   // phase 59：冷启动永远回主页，不恢复上次标签页
 })();

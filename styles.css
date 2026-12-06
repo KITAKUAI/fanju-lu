@@ -181,23 +181,23 @@ main { flex: 1; width: 100%; max-width: 1024px; margin: 0 auto; padding: 16px; }
   border: 1px solid var(--border);
   border-radius: 20px;
   box-shadow: var(--shadow);
-  padding: 36px 28px 32px;
+  padding: 20px 18px 20px;
   text-align: center;
   max-width: 640px;
-  margin: 24px auto 0;
+  margin: 16px auto 0;
 }
-.home-title { font-size: 26px; margin: 18px 0 6px; letter-spacing: 1px; }
-.home-sub { color: var(--muted); line-height: 1.7; margin: 0 0 22px; }
+.home-title { font-size: 21px; margin: 4px 0 4px; letter-spacing: 1px; }
+.home-sub { color: var(--muted); line-height: 1.7; margin: 0 0 14px; }
 .home-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
 .home-actions .btn-ghost { border-color: var(--border); color: var(--text); }
 .home-auth {
-  margin: 26px auto 0;
+  margin: 14px auto 0;
   max-width: 520px;
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
-  padding: 18px 20px;
+  padding: 14px 16px;
   text-align: center;
 }
 .home-auth-title { font-size: 16px; font-weight: 700; margin: 0 0 6px; }
@@ -586,23 +586,12 @@ dialog::backdrop { background: rgba(60, 30, 10, .35); }
 .anniv-list h4 { margin: 0 0 6px; font-size: 14px; color: var(--muted); }
 .anniv-list ul { margin: 0; padding-left: 20px; line-height: 1.9; font-size: 14px; }
 
-/* ---------- 主页：随机重温 ---------- */
+/* ---------- 主页：随机重温（phase 59：居中弹窗 + 魔法阵动画） ---------- */
 .home-random { max-width: 640px; margin: 20px auto 0; text-align: center; }
-.random-card {
-  margin-top: 14px;
-  background: var(--hero-bg);
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  box-shadow: var(--shadow);
-  padding: 16px;
-  display: flex;
-  gap: 16px;
-  text-align: left;
-}
 .random-cover {
-  width: 110px;
-  flex: 0 0 110px;
-  border-radius: 10px;
+  width: 148px;
+  margin: 0 auto;
+  border-radius: 12px;
   overflow: hidden;
   aspect-ratio: 3 / 4;
   background: var(--cover-bg);
@@ -614,11 +603,47 @@ dialog::backdrop { background: rgba(60, 30, 10, .35); }
   padding: 10px; text-align: center;
   background: var(--accent-soft); color: var(--accent-dark); font-weight: 600; font-size: 13px;
 }
-.random-info { flex: 1; min-width: 0; }
-.random-info h4 { margin: 0 0 8px; font-size: 18px; line-height: 1.4; word-break: break-all; }
+.random-name { font-family: "LXGW WenKai", serif; font-size: 22px; margin: 12px 0 6px; line-height: 1.4; word-break: break-all; }
 .random-meta { color: var(--muted); font-size: 13.5px; line-height: 1.85; }
-.random-tags { margin-top: 8px; }
-.random-again { margin-top: 10px; }
+.random-tags { margin-top: 8px; justify-content: center; }
+.random-overlay {
+  position: fixed; inset: 0; z-index: 96;
+  background: rgba(35, 20, 12, .48);
+  backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 18px;
+  opacity: 0; transition: opacity .25s ease;
+}
+.random-overlay.played, .random-overlay.instant { opacity: 1; }
+.magic-circle {
+  position: absolute; left: 50%; top: 50%;
+  width: min(74vw, 330px); aspect-ratio: 1;
+  transform: translate(-50%, -50%) scale(.3) rotate(-160deg);
+  opacity: 0; pointer-events: none;
+  filter: drop-shadow(0 0 18px rgba(232, 160, 60, .55));
+}
+.magic-svg { width: 100%; height: auto; display: block; }
+.random-overlay.played .magic-circle { animation: magicIn .88s cubic-bezier(.22, .9, .28, 1) forwards; }
+@keyframes magicIn {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.3) rotate(-160deg); }
+  55% { opacity: 1; }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(360deg); }
+}
+.random-overlay.revealed .magic-circle { animation: none; opacity: 0; transition: opacity .3s ease; }
+.random-modal {
+  position: relative;
+  width: min(92vw, 380px); max-height: 86vh; overflow-y: auto;
+  background: var(--card);
+  border: 1px solid var(--border); border-radius: 20px;
+  box-shadow: var(--shadow);
+  padding: 20px 18px 16px; text-align: center;
+  opacity: 0; transform: scale(.92) translateY(10px);
+}
+.random-overlay.revealed .random-modal { opacity: 1; transform: none; transition: opacity .3s ease, transform .32s cubic-bezier(.22, .9, .3, 1.15); }
+.random-modal-actions { display: flex; gap: 10px; justify-content: center; margin-top: 16px; }
+.random-overlay.instant { transition: none; }
+.random-overlay.instant .magic-circle { display: none; }
+.random-overlay.instant .random-modal { opacity: 1; transform: none; transition: none; }
 
 /* ---------- 想看清单 ---------- */
 .wl-add { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
@@ -660,8 +685,6 @@ dialog::backdrop { background: rgba(60, 30, 10, .35); }
 
 @media (max-width: 560px) {
   .wall { grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 8px; }
-  .random-card { flex-direction: column; align-items: center; text-align: center; }
-  .random-info { text-align: center; }
 }
 
 /* ---------- 没看完 / 续集状态徽标 ---------- */
@@ -1137,7 +1160,7 @@ button, a, input, select, textarea, [tabindex], .chip, .subchip, .card { outline
 .heatmap-tip { color: var(--muted); font-size: 13px; margin: 2px 0 0; }
 .heatmap-legend { display: flex; align-items: center; gap: 4px; color: var(--muted); font-size: 12px; margin-top: 8px; }
 .heatmap-year { font: inherit; font-size: 13px; margin-left: 8px; padding: 2px 6px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); vertical-align: middle; }
-.onthisday-card { max-width: 560px; margin: 16px auto 4px; padding: 20px 22px 16px; text-align: center; border-radius: 18px; background: var(--card); border: 1px solid var(--border); box-shadow: 0 8px 28px rgba(180, 90, 40, .10); }
+.onthisday-card { max-width: 560px; margin: 12px auto 4px; padding: 20px 22px 16px; text-align: center; border-radius: 18px; background: var(--card); border: 1px solid var(--border); box-shadow: 0 8px 28px rgba(180, 90, 40, .10); }
 .otd-eyebrow { color: var(--muted); font-size: 13px; letter-spacing: .1em; }
 .otd-name { font-family: 'LXGW WenKai', serif; font-size: 25px; line-height: 1.4; margin-top: 6px; }
 .otd-quote { font-family: 'LXGW WenKai', serif; font-size: 19px; line-height: 1.75; position: relative; margin: 14px auto 4px; padding: 0 30px; }

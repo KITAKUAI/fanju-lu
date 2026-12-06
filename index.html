@@ -71,6 +71,11 @@
         <button id="btn-go-stats" class="btn btn-ghost btn-large"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="width:19px;height:19px"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg> 查看统计</button>
         <button id="btn-add-home" class="btn btn-ghost btn-large hidden">＋ 记一部</button>
       </div>
+    </div>
+
+    <!-- 那年今日台词卡（有匹配才显示，紧贴 hero 下方） -->
+    <div id="home-onthisday" class="onthisday-card hidden"></div>
+
       <!-- 登录方式（仅云端模式、按登录状态切换内容） -->
       <div id="home-auth-panel" class="home-auth hidden">
         <div id="home-auth-signedout">
@@ -97,17 +102,14 @@
           </div>
         </div>
       </div>
-    </div>
 
     <!-- 开播纪念日（有匹配才显示，内容由 app.js 渲染） -->
     <div id="home-anniversaries"></div>
-    <div id="home-onthisday" class="onthisday-card hidden"></div>
 
     <!-- 随机重温（未登录不可用，按钮禁用与提示由 app.js 按登录状态切换） -->
     <div class="home-random">
       <button id="btn-random" class="btn btn-ghost btn-large"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="width:19px;height:19px"><path d="M2 18h4l10-12h4"/><path d="m16 2 4 4-4 4"/><path d="M2 6h4l2.5 3"/><path d="m14.5 15 2.5 3h3"/><path d="m18 22 4-4-4-4"/></svg> 随机抽一部重温</button>
       <p id="random-hint" class="random-hint hidden"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> 登录后可用（游客模式不能用随机重温）</p>
-      <div id="random-result"></div>
     </div>
   </section>
 
@@ -397,7 +399,34 @@
   </div>
 </div>
 
-<!-- 设置面板：外观（下雪/深色）、默认进入页、本地数据（待传修改与上传） -->
+<!-- 随机重温弹窗：魔法阵动画 + 结果卡（phase 59） -->
+<div id="random-overlay" class="random-overlay hidden">
+  <div class="magic-circle" aria-hidden="true">
+    <svg viewBox="0 0 240 240" class="magic-svg">
+      <defs>
+        <linearGradient id="gradMagic" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" style="stop-color:var(--accent)"/>
+          <stop offset="1" style="stop-color:#e8a03c"/>
+        </linearGradient>
+      </defs>
+      <circle cx="120" cy="120" r="112" fill="none" stroke="url(#gradMagic)" stroke-width="1.5"/>
+      <circle cx="120" cy="120" r="100" fill="none" stroke="url(#gradMagic)" stroke-width="7" stroke-dasharray="2.5 8.2" opacity=".8"/>
+      <circle cx="120" cy="120" r="88" fill="none" stroke="url(#gradMagic)" stroke-width="5"/>
+      <polygon points="120,56 175.4,152 64.6,152" fill="none" stroke="url(#gradMagic)" stroke-width="2.5"/>
+      <polygon points="120,184 64.6,88 175.4,88" fill="none" stroke="url(#gradMagic)" stroke-width="2.5"/>
+      <circle cx="120" cy="120" r="7" fill="url(#gradMagic)"/>
+    </svg>
+  </div>
+  <div class="random-modal" role="dialog" aria-modal="true" aria-label="随机重温">
+    <div id="random-modal-body"></div>
+    <div class="random-modal-actions">
+      <button id="btn-random-close" class="btn btn-ghost">关闭</button>
+      <button id="btn-random-again2" class="btn btn-primary">再抽一次</button>
+    </div>
+  </div>
+</div>
+
+<!-- 设置面板：外观（下雪/深色）、本地数据（待传修改与上传） -->
 <div id="settings-overlay" class="detail-overlay hidden">
   <div id="settings-backdrop" class="detail-backdrop"></div>
   <div class="detail-sheet" role="dialog" aria-modal="true" aria-label="设置">
@@ -447,14 +476,7 @@
         <div class="settings-label"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px;vertical-align:-3px"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg> 深色模式<span class="settings-desc">和顶栏的月亮按钮是同一个开关</span></div>
         <button id="set-theme" class="btn btn-ghost" role="switch">关</button>
       </div>
-      <div class="settings-row">
-        <div class="settings-label"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px;vertical-align:-3px"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg> 打开时默认进入<span class="settings-desc">下次打开应用先显示的页面</span></div>
-        <span class="settings-actions">
-          <button id="set-start-home" class="btn btn-ghost">主页</button>
-          <button id="set-start-catalogue" class="btn btn-ghost">全部目录</button>
-        </span>
-      </div>
-      <div class="settings-row">
+            <div class="settings-row">
         <div class="settings-label"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px;vertical-align:-3px"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg> 本地数据<span class="settings-desc" id="set-local-info">—</span></div>
         <span class="settings-actions">
           <button id="set-upload-now" class="btn btn-primary hidden">上传到云端</button>
@@ -468,7 +490,7 @@
         </span>
       </div>
       <button id="settings-close-2" class="btn btn-primary settings-close-bottom">关闭</button>
-      <p class="settings-version">番剧录 v58</p>
+      <p class="settings-version">番剧录 v59</p>
     </div>
   </div>
 </div>
