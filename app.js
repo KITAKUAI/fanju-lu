@@ -2714,6 +2714,9 @@
     countUp($('stat-dislikes'), s.dislikes, 0);
     const statMediaEl = $('stat-media');
     if (statMediaEl) statMediaEl.textContent = String(mediaItems.length);
+    // 想看只报数量：清单条目不进任何集数/作品统计（v56，用户要求数据不重复统计）
+    const statWlEl = $('stat-watchlist');
+    if (statWlEl) statWlEl.textContent = String(watchlist.length);
 
     const periodKeys = sortPeriods(Object.keys(s.perPeriod));
     const maxP = Math.max(1, ...periodKeys.map((p) => s.perPeriod[p]));
@@ -4733,8 +4736,8 @@
       favorites: s.favorites,
       longest: longestOne ? { name: longestOne.name, episodes: longestOne.episodes } : null,
       favDecade: favDecade,
-      ratingAvg: s.ratingAvg,
-      ratingCount: s.ratingCount,
+      likes: s.likes,
+      dislikes: s.dislikes,
       top3: s.longest.slice(0, 3).map((r) => ({ name: r.name, episodes: r.episodes })),
       filename: '番剧录-年度报告-' + (period === 'all' ? '全部' : period) + '.png'
     };
@@ -4800,7 +4803,7 @@
       const misc = [];
       misc.push('二刷 ' + d.rewatches + ' 部');
       misc.push('收藏 ' + d.favorites + ' 部');
-      if (d.ratingCount > 0) misc.push('平均评分 ' + d.ratingAvg.toFixed(1));
+      if (d.likes > 0 || d.dislikes > 0) misc.push('赞 ' + d.likes + ' · 踩 ' + d.dislikes);
       ctx.font = '400 36px "PingFang SC", "Microsoft YaHei", sans-serif';
       ctx.fillStyle = '#33302c';
       ctx.fillText(misc.join('  ·  '), W / 2, y);
