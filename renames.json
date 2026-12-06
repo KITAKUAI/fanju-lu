@@ -720,22 +720,10 @@
   "newSeries": "漆黑的子弹"
  },
  {
-  "oldName": "灰色三部曲",
-  "newName": "灰色的果实",
-  "oldSeries": "灰色三部曲",
-  "newSeries": "灰色的果实"
- },
- {
   "oldName": "物理魔法使马修 第二季",
   "newName": "物理魔法使马修 神觉者候补选拔试验篇",
   "oldSeries": "物理魔法使马修",
   "newSeries": "物理魔法使马修"
- },
- {
-  "oldName": "物语系列",
-  "newName": "化物语",
-  "oldSeries": "物语系列",
-  "newSeries": "物语系列"
  },
  {
   "oldName": "铃音",
@@ -946,5 +934,29 @@
   "newName": "龙王的工作！",
   "oldSeries": "龙王的工作",
   "newSeries": "龙王的工作！"
+ },
+ {
+  "oldName": "化物语",
+  "newName": "物语系列",
+  "oldSeries": "物语系列",
+  "newSeries": "物语系列"
+ },
+ {
+  "oldName": "灰色的果实",
+  "newName": "灰色三部曲",
+  "oldSeries": "灰色的果实",
+  "newSeries": "灰色三部曲"
+ },
+ {
+  "oldName": "灰色的迷宫",
+  "newName": "灰色的迷宫",
+  "oldSeries": "灰色的果实",
+  "newSeries": "灰色三部曲"
+ },
+ {
+  "oldName": "灰色的乐园",
+  "newName": "灰色的乐园",
+  "oldSeries": "灰色的果实",
+  "newSeries": "灰色三部曲"
  }
 ]
