@@ -236,7 +236,7 @@
     const cover = seriesCoverMember(members, dateField);
     const body = '<div class="tile-placeholder">' + esc(name) + '</div>' +
       (cover.coverUrl ?
-        '<img src="' + esc(coverSrc(cover.coverUrl)) + '" alt="" loading="lazy" ' +
+        '<img class="cover-fade" src="' + esc(coverSrc(cover.coverUrl)) + '" alt="" loading="lazy" decoding="async" ' +
         'onerror="this.style.display=\'none\'">' : '');
     return '<div class="tile series-tile" ' + dataAttr + '="' + esc(name) + '">' + body +
       (members.length >= 2 ? '<span class="tile-badge">全 ' + members.length + ' 部</span>' : '') +
@@ -977,6 +977,7 @@
     btnViewList: $('btn-view-list'), btnViewWall: $('btn-view-wall'), btnViewSeries: $('btn-view-series'),
     tagFilters: $('tag-filters'), wall: $('wall'),
     homeAnniversaries: $('home-anniversaries'),
+    homeOnThisDay: $('home-onthisday'),
     randomHint: $('random-hint'),
     btnRandom: $('btn-random'), randomResult: $('random-result'),
     btnFiltersToggle: $('btn-filters-toggle'), filtersBody: $('filters-body'),
@@ -1365,6 +1366,17 @@
       });
     }
   })();
+  // 热力图年份切换 + 点格看当天集数（phase 57）
+  (function setupHeatmap() {
+    const sel = $('heatmap-year');
+    if (sel) sel.addEventListener('change', () => { heatmapYear = Number(sel.value); renderStats(); });
+    const wrap = $('heatmap');
+    if (wrap) wrap.addEventListener('click', (ev) => {
+      const cell = ev.target && ev.target.closest ? ev.target.closest('.hm-cell[data-date]') : null;
+      const tip = $('heatmap-tip');
+      if (cell && tip) tip.textContent = cell.getAttribute('data-date') + ' · ' + cell.getAttribute('data-eps') + ' 集';
+    });
+  })();
   applySnow();
   applyMagic();
   if (els.setTheme) els.setTheme.addEventListener('click', () => {
@@ -1623,6 +1635,59 @@
   }
 
   // ---------- 全部目录 ----------
+  // ---------- 片库搜索：拼音首字母 + 一字容错（phase 57） ----------
+  // PINYIN_INITIALS 只收录片库片名 / 系列里出现过的汉字，值是可能的声母
+  // （多音字多个），匹配时取第一个（常用读音）。不引任何拼音大库。
+  const PINYIN_INITIALS = {"一":"y","七":"q","万":"wm","三":"s","上":"s","下":"x","不":"bf","与":"y","且":"qjc","世":"s","业":"y","东":"d","丝":"s","丧":"s","个":"g","中":"z","临":"l","为":"w","主":"z","丽":"l","乃":"na","么":"my","义":"y","之":"z","乌":"w","乐":"ly","乔":"q","乙":"yj","也":"y","习":"x","书":"s","乱":"l","了":"l","事":"sz","二":"e","于":"ywx","五":"w","亚":"y","亡":"w","京":"j","人":"r","什":"s","仇":"cqj","仍":"r","从":"cz","他":"t","令":"l","以":"ys","们":"m","件":"jm","任":"rl","企":"q","伍":"w","伐":"f","伙":"h","会":"hk","传":"cz","伤":"s","伦":"l","伪":"w","伴":"bp","伽":"gjq","但":"dty","低":"d","体":"tbc","作":"z","你":"n","使":"s","依":"y","侦":"z","侵":"q","信":"xs","修":"x","候":"h","借":"j","值":"z","倾":"q","做":"z","偶":"o","像":"x","儿":"er","元":"y","先":"x","光":"g","兔":"tc","党":"d","入":"r","全":"q","公":"g","兰":"l","关":"g","其":"qj","典":"dt","养":"y","兽":"s","内":"nr","再":"z","冒":"m","冠":"g","冰":"bn","决":"j","准":"z","凉":"l","凭":"p","出":"c","击":"j","刀":"d","刃":"r","分":"f","切":"q","刑":"x","列":"l","则":"z","初":"c","别":"b","到":"d","刻":"k","剃":"t","前":"qj","剑":"j","剧":"j","力":"l","劣":"l","动":"d","助":"zc","勇":"y","包":"bpf","北":"b","十":"s","千":"q","升":"s","午":"w","半":"bp","华":"h","卒":"zc","南":"n","却":"q","厅":"t","厌":"y","厘":"lc","原":"y","又":"y","友":"y","双":"s","反":"f","叔":"s","受":"sd","变":"b","叛":"p","口":"k","古":"gk","只":"z","召":"zs","可":"kg","史":"s","号":"hx","叹":"ty","吃":"cq","各":"g","同":"t","名":"m","后":"h","向":"x","吗":"m","君":"j","否":"fp","吧":"bp","启":"q","吸":"x","吹":"c","吻":"w","告":"gj","呐":"n","员":"y","味":"wm","呼":"hx","命":"m","和":"h","咏":"y","咒":"z","咖":"kgj","响":"x","哥":"g","哪":"n","唤":"h","唱":"c","啡":"fpb","喊":"hkj","喜":"xc","喰":"csq","噬":"s","囚":"q","四":"s","回":"h","因":"y","园":"yw","国":"g","圆":"y","圣":"sk","在":"z","地":"d","场":"c","均":"jy","埃":"az","城":"c","域":"y","堀":"k","堕":"dh","塑":"s","境":"j","士":"s","声":"sq","处":"c","复":"f","夏":"xj","夕":"xy","外":"w","夜":"y","大":"dt","天":"t","太":"t","失":"sy","头":"t","夺":"d","奇":"qjay","奈":"n","奏":"zc","契":"qxj","女":"nr","奴":"n","好":"h","如":"r","妈":"m","妖":"yj","妨":"f","妹":"m","姆":"m","始":"s","姐":"jxz","姬":"jy","娇":"j","娘":"n","娜":"n","婆":"p","婚":"h","嫌":"x","子":"z","字":"z","存":"c","孙":"s","季":"j","孤":"g","学":"x","孩":"h","宇":"y","宗":"z","定":"d","实":"s","宠":"c","室":"s","宫":"g","宵":"x","家":"jg","寄":"j","密":"m","寒":"h","对":"d","寻":"x","射":"sy","将":"jq","小":"x","少":"s","尔":"e","尖":"j","就":"j","尸":"s","尼":"n","尽":"j","尾":"wy","局":"j","屋":"w","展":"z","岛":"d","岩":"y","崎":"qy","工":"g","巧":"q","巨":"jq","差":"cj","己":"jq","巴":"b","市":"sf","布":"b","师":"s","希":"x","带":"d","常":"c","幕":"m","平":"pb","年":"n","幻":"h","幼":"y","庄":"zp","序":"x","废":"f","座":"z","开":"k","异":"y","弃":"q","弑":"s","弒":"s","弥":"m","弱":"r","弹":"dt","强":"qj","当":"d","录":"l","形":"x","影":"y","彼":"b","往":"w","很":"h","律":"l","徒":"t","得":"d","御":"y","德":"d","心":"x","忆":"y","忌":"j","忧":"y","快":"k","怀":"hf","态":"t","怎":"z","怕":"pb","怜":"l","性":"x","怪":"g","总":"z","恋":"l","恒":"h","恶":"ew","悠":"y","悲":"b","情":"q","惊":"jl","惑":"h","惨":"c","惯":"g","想":"x","意":"y","感":"gh","愿":"y","慎":"sz","戏":"xh","成":"c","我":"w","战":"z","戮":"l","所":"s","手":"s","才":"cz","打":"d","扭":"ncz","找":"zh","承":"cz","技":"jq","把":"bp","折":"zst","拉":"l","拔":"bf","拖":"tc","拯":"z","拿":"n","挂":"g","指":"z","捡":"j","掉":"dn","探":"tx","接":"jxsc","推":"t","提":"tdcs","搞":"gqk","摇":"y","支":"zq","改":"g","攻":"g","政":"z","故":"g","敌":"dh","救":"j","教":"j","散":"s","数":"s","文":"w","斑":"b","斗":"dz","斩":"z","断":"d","斯":"s","新":"x","方":"fpw","旅":"l","旋":"x","族":"zsc","无":"wm","既":"jx","日":"r","时":"s","明":"m","星":"x","春":"c","是":"st","普":"p","智":"z","暗":"a","曲":"q","最":"zc","月":"yr","有":"yw","朋":"p","服":"fb","朝":"cz","未":"w","末":"m","本":"b","术":"sz","机":"jw","杀":"s","村":"c","杖":"z","束":"s","来":"l","板":"b","极":"j","林":"l","果":"gl","架":"j","柑":"gq","柯":"k","柱":"z","树":"s","校":"xjq","样":"y","格":"glh","档":"d","梅":"m","梦":"m","棱":"lc","樱":"y","橘":"j","次":"cz","欢":"h","欧":"o","欺":"q","止":"z","正":"z","步":"b","武":"w","死":"s","母":"mw","比":"bp","氏":"szj","民":"m","气":"q","水":"s","永":"y","求":"q","池":"ct","沌":"dztc","没":"m","油":"y","治":"zc","法":"f","波":"b","泣":"qls","洛":"l","活":"hg","派":"pmb","流":"l","测":"c","海":"h","消":"x","涩":"s","深":"s","混":"hgk","渊":"y","渣":"z","游":"yl","滚":"g","满":"m","漆":"q","灭":"m","灰":"h","灵":"l","灼":"z","点":"d","炼":"l","炽":"c","烈":"l","然":"r","煌":"h","照":"z","爆":"b","爱":"a","版":"b","牙":"y","物":"w","特":"t","犬":"q","犯":"f","状":"z","狂":"kj","狗":"g","狩":"s","独":"d","狱":"y","猗":"yjew","猪":"z","献":"x","玉":"y","王":"wy","玛":"m","玩":"w","现":"x","玲":"l","珈":"j","班":"b","理":"l","琪":"q","璃":"l","瓶":"p","甘":"gh","生":"s","田":"t","电":"d","男":"n","界":"j","畜":"cx","病":"b","痕":"hg","痛":"t","白":"b","百":"bm","的":"d","监":"j","目":"m","直":"z","相":"x","盾":"dsy","眈":"dc","看":"k","真":"z","眼":"yw","着":"z","瞳":"t","知":"z","石":"sd","破":"p","碍":"a","碧":"b","碰":"p","示":"sqz","礼":"l","社":"s","祖":"zj","祝":"zc","神":"s","禁":"j","福":"f","离":"lc","种":"zc","科":"k","秒":"m","秘":"mb","租":"zj","秩":"z","程":"c","穷":"q","空":"k","穿":"cy","窝":"w","立":"lw","站":"z","章":"z","童":"tz","竹":"z","笔":"b","第":"d","笼":"l","等":"d","篇":"p","簿":"b","米":"m","精":"jq","系":"xj","紫":"z","红":"hg","约":"y","级":"j","纪":"j","纳":"n","纹":"w","线":"x","练":"l","终":"z","经":"j","结":"j","给":"gj","绝":"j","统":"t","继":"j","续":"x","绯":"f","缘":"y","网":"w","罗":"l","罪":"z","美":"m","老":"l","者":"z","而":"en","职":"z","肝":"g","胆":"dt","胰":"y","能":"ntx","脏":"z","脑":"n","自":"z","至":"zd","舞":"w","航":"h","良":"l","色":"s","芒":"mhw","芙":"f","花":"h","芽":"y","英":"y","荡":"d","荷":"h","莉":"lc","莱":"l","莲":"l","获":"h","菓":"g","落":"l","葬":"z","蓝":"l","蔷":"q","薇":"w","藏":"cz","虎":"h","虫":"ch","蛋":"d","蛛":"z","蜘":"z","蝉":"c","血":"x","行":"xh","补":"b","被":"bp","袭":"x","装":"z","西":"x","要":"y","见":"jx","视":"s","觉":"j","角":"jlg","解":"jx","触":"c","言":"y","誓":"s","计":"j","认":"r","讨":"t","让":"r","训":"x","记":"j","讲":"j","诈":"z","试":"s","话":"h","诞":"d","语":"y","诱":"y","说":"sy","诸":"z","读":"d","调":"dt","谈":"t","谍":"d","谎":"h","谭":"t","谷":"gly","豪":"h","负":"f","贤":"x","贵":"g","赌":"d","赐":"c","赖":"l","赤":"c","走":"z","起":"q","超":"ct","越":"yh","路":"l","跳":"td","蹂":"r","躏":"l","身":"sj","转":"z","轮":"l","轻":"q","辅":"f","辉":"h","边":"b","达":"dt","过":"g","迎":"y","运":"y","还":"hf","这":"z","进":"j","远":"y","违":"w","连":"l","迷":"m","退":"t","送":"s","适":"sk","逅":"h","逆":"n","选":"x","逐":"zdt","通":"t","逝":"s","速":"s","道":"d","遣":"q","邂":"x","那":"n","邪":"xys","邻":"l","郁":"y","郎":"l","部":"bp","都":"d","酱":"j","里":"l","重":"zct","野":"ys","量":"l","金":"j","铃":"l","链":"l","错":"c","锯":"j","镜":"j","长":"zc","门":"m","问":"w","闯":"c","闲":"x","间":"j","闻":"w","队":"d","防":"f","阳":"y","阴":"y","阿":"ae","降":"jx","限":"xw","院":"y","险":"x","随":"s","隐":"y","隧":"sz","隶":"ldy","雀":"q","雄":"x","集":"j","零":"l","霸":"bp","青":"qj","非":"f","靠":"k","面":"m","革":"gj","音":"y","顶":"d","项":"x","顺":"s","须":"x","领":"l","题":"t","风":"f","香":"x","马":"m","验":"y","骑":"q","骨":"g","骸":"hg","高":"g","鬼":"g","魔":"m","鱼":"y","鸟":"nd","鸣":"m","鸦":"y","鹿":"l","黑":"h","默":"m","鼎":"dz","龙":"l"};
+  function initialsOf(str) {
+    let out = '';
+    const s = String(str || '');
+    for (let i = 0; i < s.length; i++) {
+      const ini = PINYIN_INITIALS[s[i]];
+      if (ini) out += ini[0];
+      else if (/[a-z0-9]/i.test(s[i])) out += s[i].toLowerCase();
+    }
+    return out;
+  }
+  // 编辑距离是否 ≤1（替换 / 插入 / 删除各算一步）
+  function editDistLe1(a, b) {
+    if (a === b) return true;
+    const la = a.length, lb = b.length;
+    if (Math.abs(la - lb) > 1) return false;
+    let i = 0, j = 0, edits = 0;
+    while (i < la && j < lb) {
+      if (a[i] === b[j]) { i++; j++; continue; }
+      if (++edits > 1) return false;
+      if (la === lb) { i++; j++; } else if (la > lb) i++; else j++;
+    }
+    if (i < la || j < lb) edits++;
+    return edits <= 1;
+  }
+  // q 能否在 text 里找到一段「差不超过一个字」的子串
+  function fuzzyIncludes(text, q) {
+    if (!q) return false;
+    if (text.indexOf(q) !== -1) return true;
+    if (q.length < 2) return false;
+    for (let len = Math.max(1, q.length - 1); len <= q.length + 1; len++) {
+      for (let i = 0; i + len <= text.length; i++) {
+        if (editDistLe1(text.slice(i, i + len), q)) return true;
+      }
+    }
+    return false;
+  }
+  function recordMatchesQuery(r, q) {
+    const name = (r.name || '').toLowerCase();
+    const series = (r.series || '').toLowerCase();
+    if (name.indexOf(q) !== -1 || series.indexOf(q) !== -1) return true;
+    if (/^[a-z]+$/.test(q)) {
+      const ini = initialsOf(r.name);
+      const iniS = initialsOf(r.series);
+      if (ini.indexOf(q) !== -1 || iniS.indexOf(q) !== -1) return true;
+      return q.length >= 3 && (fuzzyIncludes(ini, q) || fuzzyIncludes(iniS, q));
+    }
+    return q.length >= 3 && fuzzyIncludes(name, q);
+  }
+
   function filteredRecords() {
     let list = records.slice();
     if (state.period === 'rewatch') list = list.filter((r) => watchNoOf(r) >= 2 || r.rewatch);
@@ -1630,7 +1695,7 @@
     if (state.tag) list = list.filter((r) => (r.tags || []).indexOf(state.tag) !== -1);
     if (state.query) {
       const q = state.query.trim().toLowerCase();
-      list = list.filter((r) => r.name.toLowerCase().indexOf(q) !== -1);
+      list = list.filter((r) => recordMatchesQuery(r, q));
     }
     return applySort(list);
   }
@@ -1756,7 +1821,7 @@
     const actions = r.favorite ?
       '<div class="card-actions"><span class="fav-static" title="已收藏">' + SVG_STAR + '</span></div>' : '';
     const cover = r.coverUrl ?
-      '<div class="card-cover"><img src="' + esc(coverSrc(r.coverUrl)) + '" alt="" loading="lazy" ' +
+      '<div class="card-cover"><img class="cover-fade" src="' + esc(coverSrc(r.coverUrl)) + '" alt="" loading="lazy" decoding="async" ' +
       'onerror="this.parentNode.style.display=\'none\'"></div>' : '';
     const note = (r.note && String(r.note).trim()) ?
       '<div class="card-note">' + esc(r.note) + '</div>' : '';
@@ -1797,7 +1862,7 @@
     // 占位砖垫在图片下面：图片加载失败时自己隐藏，露出的就是占位砖
     const body = '<div class="tile-placeholder">' + esc(r.name) + '</div>' +
       (r.coverUrl ?
-        '<img src="' + esc(coverSrc(r.coverUrl)) + '" alt="" loading="lazy" ' +
+        '<img class="cover-fade" src="' + esc(coverSrc(r.coverUrl)) + '" alt="" loading="lazy" decoding="async" ' +
         'onerror="this.style.display=\'none\'">' : '');
     return '<div class="tile clickable" data-tile="' + esc(r.id) + '">' +
       body + overlay + '</div>';
@@ -1937,7 +2002,7 @@
   }
   function detailCoverHTML(url, name) {
     return '<div class="detail-cover"><div class="tile-placeholder">' + esc(name) + '</div>' +
-      (url ? '<img src="' + esc(coverSrc(url)) + '" alt="" loading="lazy" ' +
+      (url ? '<img src="' + esc(coverSrc(url)) + '" alt="" ' +
         'onerror="this.style.display=\'none\'">' : '') + '</div>';
   }
   function detailTagsBlock(tags) {
@@ -2375,6 +2440,7 @@
     if (els.randomHint) els.randomHint.classList.toggle('hidden', signed);
     if (!signed) els.randomResult.innerHTML = '';
     renderAnniversaries();
+    renderHomeOnThisDay();
   }
 
   // ---------- 开播纪念日 ----------
@@ -2419,7 +2485,7 @@
     info.todayList.forEach((a) => {
       const r = a.record;
       html += '<div class="anniv-card">' +
-        (r.coverUrl ? '<img class="anniv-cover" src="' + esc(coverSrc(r.coverUrl)) + '" alt="" loading="lazy" ' +
+        (r.coverUrl ? '<img class="anniv-cover cover-fade" src="' + esc(coverSrc(r.coverUrl)) + '" alt="" loading="lazy" decoding="async" ' +
           'onerror="this.style.display=\'none\'">' : '') +
         '<div class="anniv-text">🎂 今天是《<span class="anniv-title">' + esc(r.name) +
         '</span>》首播 ' + a.years + ' 周年<span class="when">（' + esc(r.releaseDate) + ' 首播）</span></div></div>';
@@ -2451,9 +2517,33 @@
     const years = [...new Set(hits.map((r) => r.date.slice(0, 4)))].sort().reverse();
     els.otdList.innerHTML = years.map((y) =>
       '<h3 class="otd-year">' + esc(y) + ' 年</h3><div class="cards">' +
-      hits.filter((r) => r.date.slice(0, 4) === y).map(cardHTML).join('') + '</div>'
+      hits.filter((r) => r.date.slice(0, 4) === y).map((r) => {
+        const q = quoteFor(r);
+        return '<div class="otd-item">' + cardHTML(r) +
+          (q ? '<p class="otd-quote-line">' + esc(q) + '</p>' : '') + '</div>';
+      }).join('') + '</div>'
     ).join('');
     bindCards(els.otdList);
+  }
+
+  // ---------- 主页「那年今日」彩蛋卡（phase 57） ----------
+  // 今天在往年有看完的番才显示；同一天多部取最早看完的一部。
+  function renderHomeOnThisDay() {
+    const box = els.homeOnThisDay;
+    if (!box) return;
+    const md = todayStr().slice(5);
+    const thisYear = todayStr().slice(0, 4);
+    const hits = records.filter((r) => r.date && r.date.slice(5) === md && r.date.slice(0, 4) < thisYear)
+      .slice().sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+    if (!hits.length) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+    const r = hits[0];
+    const y = r.date.slice(0, 4);
+    const q = quoteFor(r);
+    box.innerHTML =
+      '<div class="otd-eyebrow">' + esc(y) + ' 年的今天 · ' + (Number(thisYear) - Number(y)) + ' 年前</div>' +
+      '<div class="otd-name">' + esc(r.name) + '</div>' +
+      (q ? '<blockquote class="otd-quote">' + esc(q) + '</blockquote>' : '');
+    box.classList.remove('hidden');
   }
 
   function renderAnnivPage() {
@@ -2480,7 +2570,7 @@
       info.todayList.forEach((a) => {
         const r = a.record;
         html += '<div class="anniv-card">' +
-          (r.coverUrl ? '<img class="anniv-cover" src="' + esc(coverSrc(r.coverUrl)) + '" alt="" loading="lazy" ' +
+          (r.coverUrl ? '<img class="anniv-cover cover-fade" src="' + esc(coverSrc(r.coverUrl)) + '" alt="" loading="lazy" decoding="async" ' +
             'onerror="this.style.display=\'none\'">' : '') +
           '<div class="anniv-text">今天是《<span class="anniv-title">' + esc(r.name) +
           '</span>》首播 ' + a.years + ' 周年<span class="when">（' + esc(r.releaseDate) + ' 首播）</span></div></div>';
@@ -2532,7 +2622,7 @@
       '<div class="card-tags random-tags">' + r.tags.map((t) =>
         '<span class="tag-chip">' + esc(t) + '</span>').join('') + '</div>' : '';
     const cover = r.coverUrl ?
-      '<div class="random-cover"><img src="' + esc(coverSrc(r.coverUrl)) + '" alt="" loading="lazy" ' +
+      '<div class="random-cover"><img class="cover-fade" src="' + esc(coverSrc(r.coverUrl)) + '" alt="" loading="lazy" decoding="async" ' +
       'onerror="this.parentNode.style.display=\'none\'"></div>' :
       '<div class="random-cover"><div class="random-cover-empty">' + esc(r.name) + '</div></div>';
     els.randomResult.innerHTML =
@@ -2637,6 +2727,23 @@
       .filter((s) => s.episodes > 0)
       .sort((a, b) => b.episodes - a.episodes || b.count - a.count)
       .slice(0, 10);
+    // 总时长（phase 57）：Σ 集数 × 单集时长；有真实时长（补全数据的 Bangumi
+    // 片长折算）用真实的，没有按 24 分钟。
+    const totalMinutes = list.reduce((sum, r) => sum + (r.episodes || 0) * (r.duration ? r.duration : 24), 0);
+    // 热力图逐日集数 + 有日期的年份 + 最早年份（时间跨度）
+    const perDay = {};
+    const yearSet = new Set();
+    let earliestYear = null;
+    list.forEach((r) => {
+      if (r.date && /^\d{4}-\d{2}-\d{2}/.test(r.date)) {
+        const dk = r.date.slice(0, 10);
+        perDay[dk] = (perDay[dk] || 0) + (r.episodes || 0);
+        const yy = parseInt(dk.slice(0, 4), 10);
+        yearSet.add(yy);
+        if (earliestYear === null || yy < earliestYear) earliestYear = yy;
+      }
+    });
+    const dateYears = [...yearSet].sort((a, b) => a - b);
     return {
       records: list.length,
       titles: titles.size,
@@ -2649,7 +2756,8 @@
       latest: byRelease.slice().reverse().slice(0, 10),
       releaseMissing: list.length - withRelease.length,
       likedList, likes, dislikes,
-      tagCounts, seriesTop, seriesEpsTop
+      tagCounts, seriesTop, seriesEpsTop,
+      totalMinutes, perDay, dateYears, earliestYear
     };
   }
 
@@ -2704,6 +2812,41 @@
     setTimeout(finals, 420);
   }
 
+  // ---------- 追番日历热力图（phase 57） ----------
+  // GitHub 贡献图式：一年按周排成 52/53 列 × 7 行（第一行是周日），每格一天，
+  // 颜色深浅 = 那天看完的集数（按记录的看完日期汇总）。年份只列有记录的年份。
+  let heatmapYear = null;   // null = 最近一年
+  function renderHeatmap(s) {
+    const wrap = $('heatmap');
+    if (!wrap) return;
+    const years = s.dateYears || [];
+    const sel = $('heatmap-year');
+    if (!years.length) {
+      wrap.innerHTML = '<p class="stats-note">还没有带日期的记录</p>';
+      if (sel) sel.innerHTML = '';
+      return;
+    }
+    const target = (heatmapYear && years.indexOf(heatmapYear) !== -1) ? heatmapYear : years[years.length - 1];
+    if (sel) {
+      const opts = years.map((y) => '<option value="' + y + '"' + (y === target ? ' selected' : '') + '>' + y + ' 年</option>').join('');
+      if (sel.innerHTML !== opts) sel.innerHTML = opts;
+    }
+    const jan1 = new Date(target, 0, 1);
+    const startOffset = jan1.getDay();
+    const daysInYear = Math.round((new Date(target + 1, 0, 1) - jan1) / 86400000);
+    const weeks = Math.ceil((startOffset + daysInYear) / 7);
+    let html = '';
+    for (let i = 0; i < weeks * 7; i++) {
+      const d = new Date(target, 0, 1 - startOffset + i);
+      if (d.getFullYear() !== target) { html += '<span class="hm-cell hm-out"></span>'; continue; }
+      const key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      const eps = (s.perDay && s.perDay[key]) || 0;
+      const lv = eps === 0 ? 0 : eps <= 2 ? 1 : eps <= 5 ? 2 : 3;
+      html += '<span class="hm-cell lv' + lv + '" data-date="' + key + '" data-eps="' + eps + '" title="' + key + ' · ' + eps + ' 集"></span>';
+    }
+    wrap.innerHTML = html;
+  }
+
   function renderStats() {
     const s = computeStats(records);
     countUp($('stat-records'), s.records, 0);
@@ -2717,6 +2860,19 @@
     // 想看只报数量：清单条目不进任何集数/作品统计（v56，用户要求数据不重复统计）
     const statWlEl = $('stat-watchlist');
     if (statWlEl) statWlEl.textContent = String(watchlist.length);
+    // 总时长 + 时间跨度（phase 57）
+    const durEl = $('stat-duration');
+    if (durEl) {
+      const hrs = Math.round(s.totalMinutes / 60);
+      durEl.textContent = '总时长 ≈ ' + hrs + ' 小时 · ' + Math.round(hrs / 24) + ' 天 · ' + Math.round(hrs / 24 / 30) + ' 个月';
+    }
+    const spanEl = $('stat-span');
+    if (spanEl) {
+      spanEl.textContent = s.earliestYear
+        ? '从 ' + s.earliestYear + ' 年看到现在，共 ' + (new Date().getFullYear() - s.earliestYear + 1) + ' 年'
+        : '';
+    }
+    renderHeatmap(s);
 
     const periodKeys = sortPeriods(Object.keys(s.perPeriod));
     const maxP = Math.max(1, ...periodKeys.map((p) => s.perPeriod[p]));
@@ -3175,6 +3331,26 @@
     } catch (e) { /* 没有清单就继续用 Bangumi 原地址 */ }
   }
 
+  // ---------- 代表台词（quotes.json，phase 57） ----------
+  // 同目录 quotes.json：{ 片名或系列名: "一句经典台词" }。只收录确定无误的
+  // 短句，查不到就留空——主页彩蛋卡与那年今天列表没台词时只显示番名。
+  let quotesData = {};
+  function quoteFor(r) {
+    if (!r) return '';
+    return quotesData[r.name] || quotesData[r.series] || '';
+  }
+  async function probeQuotes() {
+    try {
+      const resp = await fetch('./quotes.json', { cache: 'no-store' });
+      if (!resp.ok) return;
+      const data = await resp.json();
+      if (!data || typeof data !== 'object' || Array.isArray(data)) return;
+      quotesData = data;
+      renderHomeOnThisDay();
+      if (state.view === 'onthisday') renderOnThisDay();
+    } catch (e) { /* 没有台词文件就静默 */ }
+  }
+
   // 部署时若同目录存在 enrich.json（条目 {name, status, episodes, coverUrl, note?}），
   // 本人登录后显示「应用补全数据」按钮：按 片名+时期 匹配记录，只填补当前为空的字段。
   // 文件不存在（404）时按钮保持隐藏，不打扰用户。
@@ -3211,6 +3387,7 @@
       if (!r || !r.id) return;
       const updates = {};
       if (e.episodes != null && r.episodes == null) updates.episodes = e.episodes;
+      if (e.duration != null && r.duration == null) updates.duration = e.duration;
       if (e.coverUrl && !r.coverUrl) updates.coverUrl = e.coverUrl;
       if (e.note && !(r.note && String(r.note).trim())) updates.note = e.note;
       if (e.releaseDate && !r.releaseDate) updates.releaseDate = e.releaseDate;
@@ -3356,8 +3533,13 @@
     ((cleanupData && cleanupData.updates) || []).forEach((u) => {
       if (!u || !u.id) return;
       const r = records.find((x) => x.id === u.id);
-      if (r && u.watchNo != null && Number(r.watchNo) !== Number(u.watchNo)) {
-        batch.update(db.collection('records').doc(u.id), { watchNo: u.watchNo });
+      if (!r) return;
+      const upd = {};
+      if (u.watchNo != null && Number(r.watchNo) !== Number(u.watchNo)) upd.watchNo = u.watchNo;
+      // 看完日期修正（phase 57：《伪恋》按用户确认改为 2018 年）
+      if (u.date && (r.date || '') !== u.date) upd.date = u.date;
+      if (Object.keys(upd).length) {
+        batch.update(db.collection('records').doc(u.id), upd);
         changed++;
       }
     });
@@ -3638,7 +3820,7 @@
     els.wlList.innerHTML = watchlist.map((w) => {
       const added = fmtAdded(w.createdAt);
       const cover = '<div class="wl-cover"><span class="wl-cover-ph">' + esc(w.name) + '</span>' +
-        (w.coverUrl ? '<img src="' + esc(coverSrc(w.coverUrl)) + '" alt="" loading="lazy" ' +
+        (w.coverUrl ? '<img class="cover-fade" src="' + esc(coverSrc(w.coverUrl)) + '" alt="" loading="lazy" decoding="async" ' +
           'onerror="this.style.display=\'none\'">' : '') + '</div>';
       const quick = edit ? '<div class="wl-quick">' +
         '<button class="mini-btn verdict-btn' + (w.verdict === 'like' ? ' selected' : '') + '" data-v="like" data-wl-like="' + esc(w.id) + '" title="赞">' + SVG_HEART + '</button>' +
@@ -3797,7 +3979,7 @@
     if (e.episodes != null) meta.push('<span class="tag">' + e.episodes + ' 集</span>');
     if (e.releaseDate) meta.push('<span class="tag date">首播 ' + esc(e.releaseDate) + '</span>');
     const cover = e.coverUrl ?
-      '<div class="card-cover"><img src="' + esc(coverSrc(e.coverUrl)) + '" alt="" loading="lazy" ' +
+      '<div class="card-cover"><img class="cover-fade" src="' + esc(coverSrc(e.coverUrl)) + '" alt="" loading="lazy" decoding="async" ' +
       'onerror="this.parentNode.style.display=\'none\'"></div>' : '';
     const actions = canEdit() ?
       '<div class="seq-actions">' +
@@ -4082,7 +4264,7 @@
     if (it.episodes != null) meta.push('<span class="tag">' + it.episodes + ' 集</span>');
     if (it.releaseDate) meta.push('<span class="tag date">首播 ' + esc(it.releaseDate) + '</span>');
     const cover = it.coverUrl ?
-      '<div class="card-cover"><img src="' + esc(coverSrc(it.coverUrl)) + '" alt="" loading="lazy" ' +
+      '<div class="card-cover"><img class="cover-fade" src="' + esc(coverSrc(it.coverUrl)) + '" alt="" loading="lazy" decoding="async" ' +
       'onerror="this.parentNode.style.display=\'none\'"></div>' : '';
     // 导视标签：与记录卡同一套 .tag-chip 样式，纯展示（点了不筛选，用 span 不用 button）
     const tags = (it.tags && it.tags.length) ?
@@ -4282,7 +4464,7 @@
     const actions = m.favorite ?
       '<div class="card-actions"><span class="fav-static" title="已收藏">' + SVG_STAR + '</span></div>' : '';
     const cover = m.coverUrl ?
-      '<div class="card-cover"><img src="' + esc(coverSrc(m.coverUrl)) + '" alt="" loading="lazy" ' +
+      '<div class="card-cover"><img class="cover-fade" src="' + esc(coverSrc(m.coverUrl)) + '" alt="" loading="lazy" decoding="async" ' +
       'onerror="this.parentNode.style.display=\'none\'"></div>' : '';
     const note = (m.note && String(m.note).trim()) ?
       '<div class="card-note">' + esc(m.note) + '</div>' : '';
@@ -4874,6 +5056,12 @@
       r.watchNo = Math.max(1, Math.floor(Number(r.watchNo)));
     }
     r.rewatch = r.watchNo >= 2;
+    // 单集时长（分钟，phase 57）：只有补全数据带了真实值（Bangumi 片长折算）
+    // 时才有，其余一律 null——统计总时长时按 24 分钟兜底。
+    if (r.duration != null) {
+      const durN = Number(r.duration);
+      r.duration = (isFinite(durN) && durN > 0) ? Math.round(durN) : null;
+    } else r.duration = null;
     return r;
   }
 
@@ -4899,6 +5087,25 @@
   probeSequels();
   probeSeasons();
   probeCovers();
+  probeQuotes();
+  // 封面淡入（phase 57）：load / error 事件捕获 + MutationObserver 兜底
+  // （图片在插入 DOM 前已进缓存时 load 可能先于监听发生，用 complete 检查补上）。
+  document.addEventListener('load', (ev) => {
+    if (ev.target && ev.target.tagName === 'IMG' && ev.target.classList.contains('cover-fade')) ev.target.classList.add('ld');
+  }, true);
+  document.addEventListener('error', (ev) => {
+    if (ev.target && ev.target.tagName === 'IMG' && ev.target.classList.contains('cover-fade')) ev.target.classList.add('ld');
+  }, true);
+  if (typeof MutationObserver !== 'undefined' && document.body) {
+    new MutationObserver((muts) => {
+      muts.forEach((m) => m.addedNodes.forEach((node) => {
+        if (node.nodeType !== 1) return;
+        const imgs = node.tagName === 'IMG' ? [node] : (node.querySelectorAll ? node.querySelectorAll('img.cover-fade') : []);
+        imgs.forEach((img) => { if (img.complete && img.naturalWidth > 0) img.classList.add('ld'); });
+      }));
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+
 
   if (isPlaceholder) {
     // 本地预览模式：只读种子数据

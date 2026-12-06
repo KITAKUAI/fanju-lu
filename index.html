@@ -101,6 +101,7 @@
 
     <!-- 开播纪念日（有匹配才显示，内容由 app.js 渲染） -->
     <div id="home-anniversaries"></div>
+    <div id="home-onthisday" class="onthisday-card hidden"></div>
 
     <!-- 随机重温（未登录不可用，按钮禁用与提示由 app.js 按登录状态切换） -->
     <div class="home-random">
@@ -269,6 +270,15 @@
         <span class="stat-chip">赞 <b id="stat-likes">0</b></span>
         <span class="stat-chip">踩 <b id="stat-dislikes">0</b></span>
       </div>
+      <div class="stat-hero-sub" id="stat-duration"></div>
+      <div class="stat-hero-sub" id="stat-span"></div>
+    </div>
+
+    <div class="stat-section heatmap-section">
+      <h3 class="section-title">追番日历 <select id="heatmap-year" class="heatmap-year" aria-label="选择年份"></select></h3>
+      <div id="heatmap" class="heatmap"></div>
+      <p id="heatmap-tip" class="heatmap-tip">点任意一天，看那天看完了多少集</p>
+      <div class="heatmap-legend"><span>少</span><span class="hm-cell lv0"></span><span class="hm-cell lv1"></span><span class="hm-cell lv2"></span><span class="hm-cell lv3"></span><span>多</span></div>
     </div>
 
     <div class="stat-section tint-1">
@@ -458,7 +468,7 @@
         </span>
       </div>
       <button id="settings-close-2" class="btn btn-primary settings-close-bottom">关闭</button>
-      <p class="settings-version">番剧录 v56</p>
+      <p class="settings-version">番剧录 v57</p>
     </div>
   </div>
 </div>
