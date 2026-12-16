@@ -625,6 +625,11 @@
   }
   function queueOp(op) {
     const ops = loadPendingOps();
+    // v61：同一部番的 create 只排一条——连点「看过了」/重复触发不许在队列里
+    // 堆出多条同名新建（上传时就会建出多条重复记录，2026-12-17 事故）。
+    if (op.op === 'create' && op.data && ops.some((o) => o.op === 'create' && o.data &&
+        o.data.name === op.data.name &&
+        Number(o.data.watchNo || 1) === Number(op.data.watchNo || 1))) return;
     ops.push(op);
     savePendingOps(ops);
     uploadPromptDismissed = false;   // 有新修改攒下时，重新向主人征求上传同意
@@ -847,6 +852,44 @@
     return canEdit() && !cloudSkipped && loadPendingOps().length === 0 &&
       !(typeof navigator !== 'undefined' && navigator.onLine === false);
   }
+
+  // ---------- 幂等建记录（v61） ----------
+  // 2026-12-17 事故：续集「看过了」连点/多端并发时，每次点击都查本地 records
+  // 快照（云端新记录还没经 onSnapshot 回来），于是同一部番被 add() 多次，
+  // 云端出现 8 条同名。修法三层：①确定性文档 id（同名+watchNo 永远落同一
+  // 文档，并发 set 也只剩一条）；②建之前向云端现查同名（不信本地快照）；
+  // ③调用方加 in-flight 防连点。返回 true=本次新建，false=已存在跳过。
+  function recordDocId(prefix, name, watchNo) {
+    const str = String(name) + '|' + Number(watchNo || 1);
+    let h1 = 0x811c9dc5, h2 = 0x01000193;
+    for (let i = 0; i < str.length; i++) {
+      const c = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ c, 0x01000193);
+      h2 = Math.imul(h2 ^ (c + i), 0x85ebca6b);
+    }
+    return prefix + (h1 >>> 0).toString(36) + (h2 >>> 0).toString(36);
+  }
+  async function cloudHasRecord(name, watchNo) {
+    try {
+      const snap = await db.collection('records').where('name', '==', name).get();
+      const docs = (snap && snap.docs) || [];
+      return docs.some((d) => {
+        const data = typeof d.data === 'function' ? d.data() : d.data;
+        return Number((data && data.watchNo) || 1) === Number(watchNo || 1);
+      });
+    } catch (e) { return false; }   // 查不到就靠确定性 id 兜底
+  }
+  async function createRecordIdempotent(data, prefix) {
+    if (records.some((r) => r.name === data.name &&
+        Number(r.watchNo || 1) === Number(data.watchNo || 1))) return false;
+    if (await cloudHasRecord(data.name, data.watchNo)) return false;
+    const ref = db.collection('records').doc(recordDocId(prefix, data.name, data.watchNo));
+    const existing = await ref.get();
+    if (existing && existing.exists) return false;
+    await ref.set(data);
+    return true;
+  }
+  const watchedInFlight = new Set();   // 「看过了」防连点：同名处理中直接忽略
   let opsFlushing = false;
   async function flushPendingOps() {
     if (opsFlushing || !db || !canEdit()) return;
@@ -855,11 +898,18 @@
     let sent = 0;
     try {
       let ops = loadPendingOps();
+      const flushedCreateKeys = new Set();   // v61：本次上传已建的同名记录不许再建
       for (const op of ops.slice()) {
         try {
           if (op.op === 'create') {
-            if (!(cloudRecords || []).some((r) => r.name === op.data.name)) {
-              await db.collection('records').add(op.data);
+            const key = op.data.name + '|' + Number(op.data.watchNo || 1);
+            const already = flushedCreateKeys.has(key) ||
+              (cloudRecords || []).some((r) => r.name === op.data.name &&
+                Number(r.watchNo || 1) === Number(op.data.watchNo || 1)) ||
+              await cloudHasRecord(op.data.name, op.data.watchNo);
+            if (!already) {
+              await db.collection('records').doc(recordDocId('loc-', op.data.name, op.data.watchNo)).set(op.data);
+              flushedCreateKeys.add(key);
               await syncWatchlistOnRecordCreate(op.data.name, null);
             }
           } else if (op.op === 'update') {
@@ -1450,7 +1500,10 @@
   // ---------- 数据去重（设置内工具，v55）：同名+同系列分组列出，人工选保留哪条，
   // 合并 = 把其他条的空缺字段补进保留条，再删掉其他条。绝不自动执行；
   // 集数/日期不同的多半是不同季，界面里写明提醒，最终由人决定。 ----------
-  function dedupeGroups() {
+  function isRewatchRecord(r) {
+    return !!(r && (r.rewatch || watchNoOf(r) >= 2));
+  }
+  function dedupeAllGroups() {
     const map = new Map();
     records.forEach((r) => {
       const k = normTitleKey(r.name, r.series);
@@ -1458,6 +1511,14 @@
       map.get(k).push(r);
     });
     return [...map.values()].filter((g) => g.length >= 2);
+  }
+  // v61：同名组里只要有一条是二刷（rewatch 标记或 watchNo>=2），整组都是
+  // 「二刷保留」——不是重复，绝不列入可合并名单（用户 2026-12-17 指出）。
+  function dedupeGroups() {
+    return dedupeAllGroups().filter((g) => !g.some(isRewatchRecord));
+  }
+  function rewatchGroups() {
+    return dedupeAllGroups().filter((g) => g.some(isRewatchRecord));
   }
   function recordCompleteness(r) {
     let n = 0;
@@ -1476,11 +1537,14 @@
   function renderDedupe() {
     if (!els.dedupeBody) return;
     const groups = dedupeGroups();
-    if (!groups.length) {
+    const rewatches = rewatchGroups();
+    if (!groups.length && !rewatches.length) {
       els.dedupeBody.innerHTML = '<p class="dedupe-tip">没有发现同名同系列的重复记录，数据很干净。</p>';
       return;
     }
-    let html = '<p class="dedupe-tip">共 ' + groups.length + ' 组疑似重复。合并 = 保留选中的一条，把其他条里它缺的字段补过来，再删掉其他条。<br>注意：集数、看完日期不同的，通常是不同季，不要合并。</p>';
+    let html = groups.length
+      ? '<p class="dedupe-tip">共 ' + groups.length + ' 组疑似重复。合并 = 保留选中的一条，把其他条里它缺的字段补过来，再删掉其他条。<br>注意：集数、看完日期不同的，通常是不同季，不要合并。</p>'
+      : '<p class="dedupe-tip">没有真重复，数据很干净。</p>';
     groups.forEach((g, gi) => {
       const sorted = g.slice().sort((a, b) => recordCompleteness(b) - recordCompleteness(a));
       const keeperId = sorted[0].id;
@@ -1495,6 +1559,21 @@
       });
       html += '<button type="button" class="btn btn-primary" data-merge-group="' + gi + '">合并到所选</button></div>';
     });
+    // 二刷组只展示、不给合并按钮，明确标注保留
+    rewatches.forEach((g) => {
+      html += '<div class="dedupe-group dedupe-rewatch"><div class="dedupe-group-title">' +
+        esc(g[0].name) + '（' + g.length + ' 条）<span class="dedupe-rec-tag">二刷，保留</span></div>';
+      g.forEach((r) => {
+        const meta = [];
+        meta.push(r.episodes != null ? r.episodes + ' 集' : '集数未填');
+        meta.push(r.date ? '看完 ' + r.date : '无看完日期');
+        meta.push('时期 ' + (r.status || '—'));
+        if (isRewatchRecord(r)) meta.push(watchBadgeText(watchNoOf(r)));
+        html += '<div class="dedupe-rec"><span>' + esc(r.name) +
+          '<span class="dedupe-meta">' + esc(meta.join(' · ')) + '</span></span></div>';
+      });
+      html += '</div>';
+    });
     els.dedupeBody.innerHTML = html;
     els.dedupeBody.querySelectorAll('[data-merge-group]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -1508,6 +1587,10 @@
   function dedupeFieldEmpty(v) { return v == null || v === '' || (Array.isArray(v) && !v.length) || v === false; }
   async function mergeDedupeGroup(group, keeperId) {
     if (!group) return;
+    if (group.some(isRewatchRecord)) {   // v61：二刷绝不合并删除
+      showNotice('《' + esc(group[0].name) + '》含二刷记录，不是重复，已保留。');
+      return;
+    }
     const keeper = group.find((r) => r.id === keeperId);
     if (!keeper) return;
     const others = group.filter((r) => r.id !== keeperId);
@@ -3590,6 +3673,9 @@
       // v60：按 id 修正片名/首播（如 13 集的《【我推的孩子】》实为第二季）
       if (u.name && r.name !== u.name) upd.name = u.name;
       if (u.releaseDate && (r.releaseDate || '') !== u.releaseDate) upd.releaseDate = u.releaseDate;
+      // v61：时期修正（如重复清理后保留的那条要回到补录应有的时期/无日期）
+      if (u.status && r.status !== u.status) upd.status = u.status;
+      if (Array.isArray(u.tags) && JSON.stringify(r.tags || []) !== JSON.stringify(u.tags)) upd.tags = u.tags;
       if (Object.keys(upd).length) {
         batch.update(db.collection('records').doc(u.id), upd);
         changed++;
@@ -3629,11 +3715,17 @@
 
   // 把 importsData 应用到云端；返回实际新建的记录数。
   async function applyImportsData() {
-    const existing = new Set(records.map((r) => r.name));
-    const todo = (importsData || []).filter((e) => e && e.name && !existing.has(e.name));
+    // v61：清单内先按名去重；每条走幂等建记录（云端现查 + 确定性 id），
+    // 中途关软件/刷新后下次登录续跑，已建的不重建、没建的接着建。
+    const seenNames = new Set();
+    const todo = (importsData || []).filter((e) => {
+      if (!e || !e.name || seenNames.has(e.name)) return false;
+      seenNames.add(e.name);
+      return true;
+    });
     let added = 0;
     for (const e of todo) {
-      await db.collection('records').add({
+      const created = await createRecordIdempotent({
         name: e.name,
         episodes: e.episodes != null ? e.episodes : null,
         date: e.date || '',
@@ -3649,8 +3741,8 @@
         summary: e.summary || '',
         coverUrl: e.coverUrl || null,
         releaseDate: e.releaseDate || null
-      });
-      added++;
+      }, 'imp-');
+      if (created) added++;
       if (e.watchedName) {
         await db.collection('sequel_marks').doc(sequelMarkId(e.watchedName, e.name))
           .set({ action: 'watched', ts: visitTimestamp() });
@@ -4099,7 +4191,8 @@
     if (!canEdit()) { showNotice('🔒 只读浏览模式下不能导入记录（只有本人账号可以编辑）。'); return; }
     if (!db) return;
     const e = seqEntryByMark[mid];
-    if (!e) return;
+    if (!e || watchedInFlight.has(e.sequelName)) return;   // v61 防连点
+    watchedInFlight.add(e.sequelName);
     const today = todayStr();
     const watched = records.find((r) => r.name === e.watchedName);
     let series = '';
@@ -4108,12 +4201,12 @@
     // 观看次数：续集名一般与已有记录都不同名 → 1；万一同名已存在（重复导入）就递增
     const seqWatchNo = nextWatchNoFor(e.sequelName);
     try {
-      if (records.some((r) => r.name === e.sequelName)) {
+      if (records.some((r) => r.name === e.sequelName) || await cloudHasRecord(e.sequelName, 1)) {
         await db.collection('sequel_marks').doc(mid).set({ action: 'watched', ts: visitTimestamp() });
         showNotice('✅ 《' + esc(e.sequelName) + '》已在片库里，已从续集待看移除。');
         return;
       }
-      await db.collection('records').add({
+      await createRecordIdempotent({
         name: e.sequelName,
         episodes: e.episodes != null ? e.episodes : null,
         date: today,
@@ -4129,13 +4222,15 @@
         summary: e.summary || '',
         coverUrl: e.coverUrl || null,
         releaseDate: e.releaseDate || null
-      });
+      }, 'watched-');
       await db.collection('sequel_marks').doc(mid).set({ action: 'watched', ts: visitTimestamp() });
       // 想看同步：这部续集若在想看清单里，记成看过后自动移除
       await syncWatchlistOnRecordCreate(e.sequelName);
       showNotice('✅ 已把《' + esc(e.sequelName) + '》记入全部目录（看完日期 ' + today + '）。');
     } catch (err) {
       alert('导入失败：' + err.message);
+    } finally {
+      watchedInFlight.delete(e.sequelName);
     }
   }
 
@@ -4444,7 +4539,8 @@
     if (!db) return;
     const season = currentSeason();
     const it = season ? season.items.find((x) => x.name === name) : null;
-    if (!it) return;
+    if (!it || watchedInFlight.has(it.name)) return;   // v61 防连点
+    watchedInFlight.add(it.name);
     const today = todayStr();
     // 观看次数：与已有记录同名（完整标题相同）才递增，否则 1
     const seasonWatchNo = nextWatchNoFor(it.name);
@@ -4471,16 +4567,19 @@
       queueOp({ op: 'create', tempId: 'local-' + Date.now(), data });
       await syncWatchlistOnRecordCreate(it.name);
       applyLocalChange();
+      watchedInFlight.delete(it.name);
       showNotice('💾 已在本机把《' + esc(it.name) + '》记为看过；本人登录并点同意后上传云端。');
       return;
     }
     try {
-      await db.collection('records').add(data);
+      await createRecordIdempotent(data, 'watched-');
       // 想看同步：从导视记成看过的番，若在想看清单里就自动移除
       await syncWatchlistOnRecordCreate(it.name);
       showNotice('✅ 已把《' + esc(it.name) + '》记入全部目录（看完日期 ' + today + '）。');
     } catch (err) {
       alert('导入失败：' + err.message);
+    } finally {
+      watchedInFlight.delete(it.name);
     }
   }
 

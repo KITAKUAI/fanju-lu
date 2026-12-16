@@ -1,5 +1,22 @@
 {
- "deleteIds": [],
+ "deleteIds": [
+  "GxYxV0zjjv3xDcRhRs7T",
+  "RuWKYIdW8f5NkOOXKbAC",
+  "fNhVtwTBpz1gXcePCH00",
+  "uF9ddzxu3smex91HRq5H",
+  "wjqzeKNlhsYuxiZphyzf",
+  "zbI9Fv8xLGoOrnNV6hX1",
+  "zzsDlKtxSLs3iSyLcqzH",
+  "gh4fzr8gY03JMdzNemP1",
+  "hHZdQMOOt4BZ95CmjUMJ",
+  "r6fwsGSaqwfIAp3LK22j",
+  "rLpOCPP2iSuETfY9CVv8",
+  "JkaDdvbiUUSj7ODzGVmD",
+  "bKQBS6XaQ2RUlsqxtKNN",
+  "de6VIvv7hs3ZaqEdsplX",
+  "ifTeU3Kn9Yh1L6P7pIKf",
+  "22FZWg6QOdKOWlZSdavj"
+ ],
  "updates": [
   {
    "id": "x0xy2DzMFURSQFCzcEV2",
@@ -9,6 +26,11 @@
    "id": "BR1N0P3nwFdP79lpUby7",
    "name": "【我推的孩子】 第二季",
    "releaseDate": "2024-07-03"
+  },
+  {
+   "id": "7XepzmM0nf90pgFd6PoB",
+   "status": "2019~2023",
+   "date": ""
   }
  ]
 }
