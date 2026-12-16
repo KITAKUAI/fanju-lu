@@ -1936,9 +1936,12 @@
       return da < db ? -1 : da > db ? 1 : 0;
     });
   }
+  let seriesReturnScrollY = null;   // v60：从系列列表进系列详情前的滚动位置
   function openSeries(name) {
+    seriesReturnScrollY = window.scrollY || 0;
     state.seriesName = name;
     setView('series');
+    try { window.scrollTo(0, 0); } catch (e) { /* 忽略 */ }
   }
   function renderSeriesDetail() {
     const name = state.seriesName || '';
@@ -1948,7 +1951,15 @@
     els.seriesCards.innerHTML = members.map(cardHTML).join('');
     bindCards(els.seriesCards);
   }
-  els.btnSeriesBack.addEventListener('click', () => setView('catalogue'));
+  els.btnSeriesBack.addEventListener('click', () => {
+    setView('catalogue');
+    if (seriesReturnScrollY != null) {
+      const y = seriesReturnScrollY;
+      const doScroll = () => { try { window.scrollTo(0, y); } catch (e) { /* 忽略 */ } };
+      if (typeof requestAnimationFrame === 'function') requestAnimationFrame(doScroll);
+      setTimeout(doScroll, 0);
+    }
+  });
   els.tagFilters.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-ftag]');
     if (!btn) return;
@@ -1972,6 +1983,36 @@
   let detailCtx = null;            // {type:'record'|'watchlist'|'sequel'|'season'|'media', ...}
   let detailPushed = false;        // 本次打开是否推了历史条目
   let detailPopSuppressed = false; // ✕ 关闭触发的那次 popstate 只做记账，不还原视图
+  let detailReturn = null;         // v60：打开详情前的视图快照（滚动位置+筛选/分组状态），关闭时原样恢复
+  if (typeof history !== 'undefined' && 'scrollRestoration' in history) {
+    try { history.scrollRestoration = 'manual'; } catch (e) { /* 不支持就靠手动恢复 */ }
+  }
+  function captureDetailReturn() {
+    return {
+      scrollY: window.scrollY || 0,
+      view: state.view, catalogueView: state.catalogueView, seriesName: state.seriesName,
+      mediaKind: state.mediaKind, mediaSeriesName: state.mediaSeriesName,
+      query: state.query, period: state.period, sort: state.sort, tag: state.tag
+    };
+  }
+  function restoreDetailReturn() {
+    const snap = detailReturn;
+    detailReturn = null;
+    if (!snap) return;
+    // 视图/筛选状态若被详情期间的重渲染改动，恢复到打开前；滚动位置最后恢复，
+    // 等一帧让列表高度稳定（封面加载/重渲染）后再定位，避免回顶部。
+    state.catalogueView = snap.catalogueView;
+    state.seriesName = snap.seriesName;
+    state.mediaKind = snap.mediaKind;
+    state.mediaSeriesName = snap.mediaSeriesName;
+    state.query = snap.query; state.period = snap.period;
+    state.sort = snap.sort; state.tag = snap.tag;
+    const y = snap.scrollY;
+    const doScroll = () => { try { window.scrollTo(0, y); } catch (e) { /* jsdom 等环境忽略 */ } };
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(doScroll);
+    setTimeout(doScroll, 0);
+    setTimeout(doScroll, 60);
+  }
 
   function detailRow(label, value) {
     if (value == null || String(value) === '') return '';
@@ -2183,6 +2224,7 @@
   }
 
   function openDetail(ctx) {
+    if (!detailCtx) detailReturn = captureDetailReturn();
     detailCtx = ctx;
     renderDetail();
     if (!detailCtx) return;   // 渲染时发现对象已不存在，renderDetail 已自行关闭
@@ -2220,6 +2262,7 @@
     if (!detailCtx) { els.detailOverlay.classList.add('hidden'); return; }
     detailCtx = null;
     els.detailOverlay.classList.add('hidden');
+    restoreDetailReturn();
     if (detailPushed) {
       detailPushed = false;
       detailPopSuppressed = true;
@@ -2231,11 +2274,15 @@
   function hideDetail() {
     detailCtx = null;
     detailPushed = false;
+    detailReturn = null;   // 切栏目离开：不恢复旧滚动位置
     els.detailOverlay.classList.add('hidden');
   }
   // 后退关面板（popstate 里调用）：历史指针已经退回，只需隐藏面板并把记账对齐当前视图
   function closeDetailFromHistory() {
+    const snap = detailReturn;
     hideDetail();
+    detailReturn = snap;
+    restoreDetailReturn();
     lastNavJSON = JSON.stringify(navSnapshot());
   }
   els.detailClose.addEventListener('click', closeDetail);
@@ -3540,6 +3587,9 @@
       if (u.watchNo != null && Number(r.watchNo) !== Number(u.watchNo)) upd.watchNo = u.watchNo;
       // 看完日期修正（phase 57：《伪恋》按用户确认改为 2018 年）
       if (u.date && (r.date || '') !== u.date) upd.date = u.date;
+      // v60：按 id 修正片名/首播（如 13 集的《【我推的孩子】》实为第二季）
+      if (u.name && r.name !== u.name) upd.name = u.name;
+      if (u.releaseDate && (r.releaseDate || '') !== u.releaseDate) upd.releaseDate = u.releaseDate;
       if (Object.keys(upd).length) {
         batch.update(db.collection('records').doc(u.id), upd);
         changed++;
@@ -3616,7 +3666,7 @@
     importsAutoDone = true;
     applyImportsData().then((added) => {
       if (added > 0) {
-        showNotice('✅ 已补录 ' + added + ' 部早期续作，归入各自系列（时期 2019~2023，未填看完日期）。');
+        showNotice('✅ 已补录 ' + added + ' 部缺失的中间季，归入各自系列（未填看完日期）。');
       }
     }).catch(() => { /* 自动补录失败就静默，下次登录再试 */ });
   }
@@ -3968,7 +4018,11 @@
   }
 
   function visibleSequels() {
+    // v60：续集名已在片库里（手动添加/补录/点过看过了）就不再显示——
+    // 如手动上传的《杖与剑的魔剑谭 第二季》不会在续集待看里重复出现。
+    const inLibrary = new Set(records.map((r) => r.name));
     return sequelsData.filter((e) => e && e.watchedName && e.sequelName &&
+      !inLibrary.has(e.sequelName) &&
       !sequelMarks[sequelMarkId(e.watchedName, e.sequelName)]);
   }
 
@@ -4054,6 +4108,11 @@
     // 观看次数：续集名一般与已有记录都不同名 → 1；万一同名已存在（重复导入）就递增
     const seqWatchNo = nextWatchNoFor(e.sequelName);
     try {
+      if (records.some((r) => r.name === e.sequelName)) {
+        await db.collection('sequel_marks').doc(mid).set({ action: 'watched', ts: visitTimestamp() });
+        showNotice('✅ 《' + esc(e.sequelName) + '》已在片库里，已从续集待看移除。');
+        return;
+      }
       await db.collection('records').add({
         name: e.sequelName,
         episodes: e.episodes != null ? e.episodes : null,
