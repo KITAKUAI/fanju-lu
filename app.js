@@ -1219,6 +1219,42 @@
   // 对应视图，还原过程不再推新条目。首次导航用 replaceState 占位；重复选中当前视图
   // （快照与上一条相同）不重复推。弹窗开着时按后退：先关弹窗并把当前视图重新推一条，
   // 这一次后退只消费在关弹窗上，不离开当前视图（也不进深链接，URL 始终不变）。
+  // v62：统一滚动恢复。安卓 WebView/浏览器在 history.back() 后会异步把滚动
+  // 拉回历史条目保存的位置（系列详情条目是在顶部创建的），单次 rAF/0ms 恢复
+  // 会被它覆盖、表现为返回跳顶部；所以恢复要跨帧重试到 450ms，用户一动手
+  // 滚动（触摸/滚轮）就取消，避免跟用户抢。
+  let scrollRestoreToken = 0;
+  function restoreScrollY(y) {
+    if (y == null) return;
+    const token = ++scrollRestoreToken;
+    const doScroll = () => {
+      if (token !== scrollRestoreToken) return;
+      try { window.scrollTo(0, y); } catch (e) { /* jsdom 等环境忽略 */ }
+    };
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(doScroll);
+    [0, 60, 200, 450].forEach((ms) => setTimeout(doScroll, ms));
+  }
+  ['touchstart', 'wheel'].forEach((ev) => {
+    window.addEventListener(ev, () => { scrollRestoreToken++; }, { passive: true });
+  });
+  // v62：系列嵌套返回的快照——进系列详情前片库的样子（滚动+筛选），
+  // 以及离开系列详情时它自己的滚动（前进再回来时恢复）。
+  let detailReturnY = null;   // v62：详情关闭后待 popstate 再恢复的滚动位置
+  let catalogueReturnSnap = null;
+  let seriesDetailScrollY = null;
+  function applyCatalogueReturnSnap() {
+    const snap = catalogueReturnSnap;
+    if (!snap) return false;
+    state.catalogueView = snap.catalogueView;
+    state.query = snap.query; state.period = snap.period;
+    state.sort = snap.sort; state.tag = snap.tag;
+    if (els.search) els.search.value = snap.query || '';
+    if (els.sort) els.sort.value = snap.sort;
+    buildPeriodUI();
+    renderCatalogue();
+    restoreScrollY(snap.scrollY);
+    return true;
+  }
   let navRestoring = false;   // popstate 还原中：setView 不要推条目
   let navStarted = false;     // 是否已用 replaceState 占过位
   let lastNavJSON = '';       // 上一条历史条目的快照（去重用）
@@ -1252,6 +1288,10 @@
   }
   function restoreNav(snap) {
     if (!snap || typeof snap.view !== 'string') return;
+    const prevView = state.view;
+    if (prevView === 'series' && snap.view !== 'series') {
+      seriesDetailScrollY = window.scrollY || 0;   // 记住系列详情滚到哪，前进回来恢复
+    }
     navRestoring = true;
     try {
       if (snap.mediaKind && MEDIA_KINDS[snap.mediaKind]) state.mediaKind = snap.mediaKind;
@@ -1261,6 +1301,10 @@
     } finally {
       navRestoring = false;
     }
+    // v62：系统返回键从系列详情回片库（popstate 路径）也要恢复进系列前的
+    // 滚动与筛选——以前只有页面上的「← 返回」按钮恢复，系统返回直接跳顶部。
+    if (prevView === 'series' && snap.view === 'catalogue') applyCatalogueReturnSnap();
+    else if (snap.view === 'series' && seriesDetailScrollY != null) restoreScrollY(seriesDetailScrollY);
     // setView 可能因门禁 / 权限把视图改道（如回主页）：以改道后的实际快照为准记账
     lastNavJSON = JSON.stringify(navSnapshot());
   }
@@ -1270,6 +1314,9 @@
     if (detailPopSuppressed) {
       detailPopSuppressed = false;
       lastNavJSON = JSON.stringify(navSnapshot());
+      // v62：✕ 关闭详情时 history.back() 的异步滚动恢复发生在这次 popstate
+      // 前后，必须在这里再恢复一次打开详情前的位置，否则会被拉回顶部。
+      if (detailReturnY != null) { restoreScrollY(detailReturnY); detailReturnY = null; }
       return;
     }
     const dlgOpen = (els.dialog && els.dialog.open) || (els.mediaDialog && els.mediaDialog.open) || (els.dedupeDialog && els.dedupeDialog.open);
@@ -1514,11 +1561,22 @@
   }
   // v61：同名组里只要有一条是二刷（rewatch 标记或 watchNo>=2），整组都是
   // 「二刷保留」——不是重复，绝不列入可合并名单（用户 2026-12-17 指出）。
+  // v62：标点差异会被规范化键抹掉（俺妹！/俺妹。、伪恋/伪恋:、路人/路人♭），
+  // 但首播日期和集数都不同的是不同季，不是重复——归「疑似不同季，保留」，
+  // 不给合并按钮（用户 2026-12-17 截图的 4 组里 3 组是这种情况）。
+  function isDifferentSeasonGroup(g) {
+    const releases = new Set(g.map((r) => r.releaseDate || '').filter(Boolean));
+    const eps = new Set(g.map((r) => r.episodes).filter((e) => e != null));
+    return releases.size >= 2 && eps.size >= 2;
+  }
   function dedupeGroups() {
-    return dedupeAllGroups().filter((g) => !g.some(isRewatchRecord));
+    return dedupeAllGroups().filter((g) => !g.some(isRewatchRecord) && !isDifferentSeasonGroup(g));
   }
   function rewatchGroups() {
     return dedupeAllGroups().filter((g) => g.some(isRewatchRecord));
+  }
+  function differentSeasonGroups() {
+    return dedupeAllGroups().filter((g) => !g.some(isRewatchRecord) && isDifferentSeasonGroup(g));
   }
   function recordCompleteness(r) {
     let n = 0;
@@ -1538,7 +1596,8 @@
     if (!els.dedupeBody) return;
     const groups = dedupeGroups();
     const rewatches = rewatchGroups();
-    if (!groups.length && !rewatches.length) {
+    const diffSeasons = differentSeasonGroups();
+    if (!groups.length && !rewatches.length && !diffSeasons.length) {
       els.dedupeBody.innerHTML = '<p class="dedupe-tip">没有发现同名同系列的重复记录，数据很干净。</p>';
       return;
     }
@@ -1553,6 +1612,7 @@
         const meta = [];
         meta.push(r.episodes != null ? r.episodes + ' 集' : '集数未填');
         meta.push(r.date ? '看完 ' + r.date : '无看完日期');
+        if (r.releaseDate) meta.push('首播 ' + r.releaseDate);
         meta.push('时期 ' + (r.status || '—'));
         meta.push('完整度 ' + recordCompleteness(r));
         html += '<label class="dedupe-rec"><input type="radio" name="dedupe-' + gi + '" value="' + esc(r.id) + '"' + (r.id === keeperId ? ' checked' : '') + '><span>' + esc(r.name) + '<span class="dedupe-meta">' + esc(meta.join(' · ')) + '</span></span>' + (r.id === keeperId ? '<span class="dedupe-rec-tag">推荐保留</span>' : '') + '</label>';
@@ -1574,6 +1634,20 @@
       });
       html += '</div>';
     });
+    // 疑似不同季组只展示、不给合并按钮
+    diffSeasons.forEach((g) => {
+      html += '<div class="dedupe-group dedupe-rewatch"><div class="dedupe-group-title">' +
+        esc(g[0].name) + '（' + g.length + ' 条）<span class="dedupe-rec-tag">疑似不同季，保留</span></div>';
+      g.forEach((r) => {
+        const meta = [];
+        meta.push(r.episodes != null ? r.episodes + ' 集' : '集数未填');
+        if (r.releaseDate) meta.push('首播 ' + r.releaseDate);
+        meta.push(r.date ? '看完 ' + r.date : '无看完日期');
+        html += '<div class="dedupe-rec"><span>' + esc(r.name) +
+          '<span class="dedupe-meta">' + esc(meta.join(' · ')) + '</span></span></div>';
+      });
+      html += '</div>';
+    });
     els.dedupeBody.innerHTML = html;
     els.dedupeBody.querySelectorAll('[data-merge-group]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -1589,6 +1663,10 @@
     if (!group) return;
     if (group.some(isRewatchRecord)) {   // v61：二刷绝不合并删除
       showNotice('《' + esc(group[0].name) + '》含二刷记录，不是重复，已保留。');
+      return;
+    }
+    if (isDifferentSeasonGroup(group)) {   // v62：不同季绝不合并删除
+      showNotice('《' + esc(group[0].name) + '》首播和集数都不同，是不同季，已保留。');
       return;
     }
     const keeper = group.find((r) => r.id === keeperId);
@@ -2022,6 +2100,11 @@
   let seriesReturnScrollY = null;   // v60：从系列列表进系列详情前的滚动位置
   function openSeries(name) {
     seriesReturnScrollY = window.scrollY || 0;
+    catalogueReturnSnap = {
+      scrollY: seriesReturnScrollY, catalogueView: state.catalogueView,
+      query: state.query, period: state.period, sort: state.sort, tag: state.tag
+    };
+    seriesDetailScrollY = null;
     state.seriesName = name;
     setView('series');
     try { window.scrollTo(0, 0); } catch (e) { /* 忽略 */ }
@@ -2035,13 +2118,9 @@
     bindCards(els.seriesCards);
   }
   els.btnSeriesBack.addEventListener('click', () => {
+    seriesDetailScrollY = window.scrollY || 0;
     setView('catalogue');
-    if (seriesReturnScrollY != null) {
-      const y = seriesReturnScrollY;
-      const doScroll = () => { try { window.scrollTo(0, y); } catch (e) { /* 忽略 */ } };
-      if (typeof requestAnimationFrame === 'function') requestAnimationFrame(doScroll);
-      setTimeout(doScroll, 0);
-    }
+    if (!applyCatalogueReturnSnap() && seriesReturnScrollY != null) restoreScrollY(seriesReturnScrollY);
   });
   els.tagFilters.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-ftag]');
@@ -2090,11 +2169,8 @@
     state.mediaSeriesName = snap.mediaSeriesName;
     state.query = snap.query; state.period = snap.period;
     state.sort = snap.sort; state.tag = snap.tag;
-    const y = snap.scrollY;
-    const doScroll = () => { try { window.scrollTo(0, y); } catch (e) { /* jsdom 等环境忽略 */ } };
-    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(doScroll);
-    setTimeout(doScroll, 0);
-    setTimeout(doScroll, 60);
+    detailReturnY = snap.scrollY;
+    restoreScrollY(snap.scrollY);
   }
 
   function detailRow(label, value) {
