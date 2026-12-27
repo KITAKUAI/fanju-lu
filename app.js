@@ -4997,7 +4997,7 @@
       const key = e.kind + '|' + e.name;
       if (seen.has(key)) return false;
       seen.add(key);
-      return !mediaItems.some((m) => m.kind === e.kind && m.name === e.name);
+      return true;
     });
     let added = 0;
     for (const e of todo) {
@@ -5010,7 +5010,20 @@
           return data && data.kind === e.kind;
         });
       } catch (err) { /* 查不到就靠确定性 id 兜底 */ }
-      if (exists) continue;
+      if (exists) {
+        // 已存在的条目只填空字段（玩完时间/备注/封面/发售日），不覆盖已有值
+        const m = mediaItems.find((x) => x.kind === e.kind && x.name === e.name);
+        if (m && m.id) {
+          const updates = {};
+          if (e.finishedDate && !m.finishedDate) updates.finishedDate = e.finishedDate;
+          if (e.note && !(m.note && String(m.note).trim())) updates.note = e.note;
+          if (e.coverUrl && !m.coverUrl) updates.coverUrl = e.coverUrl;
+          if (e.releaseDate && !m.releaseDate) updates.releaseDate = e.releaseDate;
+          if (e.series && !(m.series && String(m.series).trim())) updates.series = e.series;
+          if (Object.keys(updates).length) { await db.collection('media_items').doc(m.id).update(updates); added++; }
+        }
+        continue;
+      }
       const ref = db.collection('media_items').doc(recordDocId('mimp-', e.kind + '|' + e.name, 1));
       const existing = await ref.get();
       if (existing && existing.exists) continue;

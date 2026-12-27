@@ -1,1 +1,74 @@
-[{"coverUrl":"https://cdn.cloudflare.steamstatic.com/steam/apps/477740/library_600x900.jpg","kind":"game","name":"Zero Escape: The Nonary Games","note":"Steam 全成就 · 游玩 61.3 小时","releaseDate":"2017-03-24","series":"Zero Escape"},{"coverUrl":"https://cdn.cloudflare.steamstatic.com/steam/apps/1144400/library_600x900.jpg","kind":"game","name":"千恋＊万花","note":"Steam 全成就 · 游玩 61 小时","releaseDate":"2020-02-14","series":""},{"coverUrl":"https://cdn.cloudflare.steamstatic.com/steam/apps/311240/library_600x900.jpg","kind":"game","name":"Zero Escape: Zero Time Dilemma","note":"Steam 全成就 · 游玩 33.6 小时","releaseDate":"2016-06-29","series":"Zero Escape"},{"coverUrl":"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3780110/2c39e92ca95559d9d881fd5e22820eef997ef973/header.jpg?t=1778253366","kind":"game","name":"梅染倾情琉璃塔","note":"Steam 全成就 · 游玩 11.8 小时","releaseDate":"2026-03-09","series":""},{"coverUrl":"https://cdn.cloudflare.steamstatic.com/steam/apps/1377360/library_600x900.jpg","kind":"game","name":"Vampires' Melody","note":"Steam 全成就 · 游玩 10.1 小时","releaseDate":"2020-10-02","series":"Vampires' Melody"},{"coverUrl":"https://cdn.cloudflare.steamstatic.com/steam/apps/2532050/library_600x900.jpg","kind":"game","name":"Vampires' Melody 2","note":"Steam 全成就 · 游玩 10 小时","releaseDate":"2023-09-27","series":"Vampires' Melody"},{"coverUrl":"https://cdn.cloudflare.steamstatic.com/steam/apps/1555110/library_600x900.jpg","kind":"game","name":"Chasing Tails 〜雪中誓约〜","note":"Steam 全成就 · 游玩 5.6 小时","releaseDate":"2021-08-13","series":""},{"coverUrl":"https://cdn.cloudflare.steamstatic.com/steam/apps/1708870/library_600x900.jpg","kind":"game","name":"第七号列车 - Train No. 7","note":"Steam 全成就 · 游玩 60 分钟","releaseDate":"2021-08-13","series":""}]
+[
+ {
+  "coverUrl": "https://cdn.cloudflare.steamstatic.com/steam/apps/477740/library_600x900.jpg",
+  "kind": "game",
+  "name": "Zero Escape: The Nonary Games",
+  "note": "Steam 全成就 · 游玩 61.3 小时",
+  "releaseDate": "2017-03-24",
+  "series": "Zero Escape",
+  "finishedDate": "2025-11-16"
+ },
+ {
+  "coverUrl": "https://cdn.cloudflare.steamstatic.com/steam/apps/1144400/library_600x900.jpg",
+  "kind": "game",
+  "name": "千恋＊万花",
+  "note": "Steam 全成就 · 游玩 61 小时",
+  "releaseDate": "2020-02-14",
+  "series": "",
+  "finishedDate": "2024-09-30"
+ },
+ {
+  "coverUrl": "https://cdn.cloudflare.steamstatic.com/steam/apps/311240/library_600x900.jpg",
+  "kind": "game",
+  "name": "Zero Escape: Zero Time Dilemma",
+  "note": "Steam 全成就 · 游玩 33.6 小时",
+  "releaseDate": "2016-06-29",
+  "series": "Zero Escape",
+  "finishedDate": "2026-02-24"
+ },
+ {
+  "coverUrl": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3780110/2c39e92ca95559d9d881fd5e22820eef997ef973/header.jpg?t=1778253366",
+  "kind": "game",
+  "name": "梅染倾情琉璃塔",
+  "note": "Steam 全成就 · 游玩 11.8 小时",
+  "releaseDate": "2026-03-09",
+  "series": "",
+  "finishedDate": "2026-09-13"
+ },
+ {
+  "coverUrl": "https://cdn.cloudflare.steamstatic.com/steam/apps/1377360/library_600x900.jpg",
+  "kind": "game",
+  "name": "Vampires' Melody",
+  "note": "Steam 全成就 · 游玩 10.1 小时",
+  "releaseDate": "2020-10-02",
+  "series": "Vampires' Melody",
+  "finishedDate": "2023-10-05"
+ },
+ {
+  "coverUrl": "https://cdn.cloudflare.steamstatic.com/steam/apps/2532050/library_600x900.jpg",
+  "kind": "game",
+  "name": "Vampires' Melody 2",
+  "note": "Steam 全成就 · 游玩 10 小时",
+  "releaseDate": "2023-09-27",
+  "series": "Vampires' Melody",
+  "finishedDate": "2024-12-25"
+ },
+ {
+  "coverUrl": "https://cdn.cloudflare.steamstatic.com/steam/apps/1555110/library_600x900.jpg",
+  "kind": "game",
+  "name": "Chasing Tails 〜雪中誓约〜",
+  "note": "Steam 全成就 · 游玩 5.6 小时",
+  "releaseDate": "2021-08-13",
+  "series": "",
+  "finishedDate": "2023-12-14"
+ },
+ {
+  "coverUrl": "https://cdn.cloudflare.steamstatic.com/steam/apps/1708870/library_600x900.jpg",
+  "kind": "game",
+  "name": "第七号列车 - Train No. 7",
+  "note": "Steam 全成就 · 游玩 60 分钟",
+  "releaseDate": "2021-08-13",
+  "series": "",
+  "finishedDate": "2022-02-11"
+ }
+]
