@@ -4766,10 +4766,10 @@
           ? kind.label + '清单暂时不可用（云端集合还没就绪）。'
           : canEdit() ? '这里还空着。点上方「＋ 记一条」把玩过 / 读过的' + kind.label + '加进来。' : '这里还空着。';
       }
-      const entries = groupBySeries(items);
+      // 三个类型统一以系列为显示方式：单作也是一个系列砖，点进去再看具体条目
+      const entries = groupAllBySeries(items);
       els.mediaCards.innerHTML = entries.map((e) =>
-        e.type === 'series' ? seriesTileHTML(e.name, e.members, 'finishedDate', 'data-media-series-open')
-          : mediaCardHTML(e.item)
+        seriesTileHTML(e.name, e.members, 'finishedDate', 'data-media-series-open')
       ).join('');
     }
     bindMediaCards(els.mediaCards);
