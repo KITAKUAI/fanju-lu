@@ -529,6 +529,9 @@
   let editingMediaId = null;
   let mediaEnrichData = null;    // media-enrich.json 的条目 [{kind, name, coverUrl, releaseDate, count}]
   let mediaEnrichAutoDone = false;
+  let mediaImportsData = null;   // media-imports.json 的条目 [{kind, name, coverUrl, releaseDate, note, series}]
+  let mediaImportsAutoDone = false;
+  let mediaLoaded = false;       // media_items 快照是否已到过（空集合也算到）
   // 访客是否在主页点过「游客登录」（明确以游客身份只读浏览 → 显示只读标记）
   let guestChosen = false;
 
@@ -4905,11 +4908,13 @@
     try {
       return db.collection('media_items').onSnapshot((snap) => {
         mediaAvailable = true;
+        mediaLoaded = true;
         mediaItems = snap.docs.map((d) => normalizeMediaItem(Object.assign({ id: d.id }, d.data())));
         saveMediaSnapshot();
         renderMedia();
         if (detailCtx) renderDetail();   // 详情开着时跟着刷新（条目被删则自动关）
         maybeAutoMediaEnrich();   // 条目到位后，若媒体补全数据已取到则自动补全一次（仅主人）
+        maybeAutoMediaImports();  // 媒体补录同理（空集合也要跑，所以看 mediaLoaded）
       }, () => {
         mediaAvailable = false;
         mediaItems = [];
@@ -4967,6 +4972,74 @@
         showNotice('✅ 已自动补全 ' + updated + ' 条媒体条目（只填补了原本为空的封面 / 日期 / 卷数·话数 / 简介）。');
       }
     }).catch(() => { /* 自动补全失败就静默 */ });
+  }
+
+  // ---------- 媒体补录（media-imports.json） ----------
+  // 与番剧 imports 同一套语义：清单条目 {kind, name, coverUrl, releaseDate,
+  // finishedDate, note, series, summary}，本人登录后自动跑一次；同 kind 同名
+  // 已存在就跳过，确定性文档 id 兜底并发/重跑，天然幂等。2026-12-27 首批：
+  // Steam GALGAME 分类里全成就的 8 部，游玩时间写在 note。
+  async function probeMediaImports() {
+    if (isPlaceholder) return;
+    try {
+      const resp = await fetch('./media-imports.json', { cache: 'no-store' });
+      if (!resp.ok) return;
+      const data = await resp.json();
+      mediaImportsData = Array.isArray(data) ? data : [];
+      maybeAutoMediaImports();
+    } catch (e) { /* 没有补录文件就跳过 */ }
+  }
+
+  async function applyMediaImportsData() {
+    const seen = new Set();
+    const todo = (mediaImportsData || []).filter((e) => {
+      if (!e || !e.name || !e.kind) return false;
+      const key = e.kind + '|' + e.name;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return !mediaItems.some((m) => m.kind === e.kind && m.name === e.name);
+    });
+    let added = 0;
+    for (const e of todo) {
+      // 云端现查同名（不信本地快照），与番剧补录同款防重复
+      let exists = false;
+      try {
+        const snap = await db.collection('media_items').where('name', '==', e.name).get();
+        exists = ((snap && snap.docs) || []).some((d) => {
+          const data = typeof d.data === 'function' ? d.data() : d.data;
+          return data && data.kind === e.kind;
+        });
+      } catch (err) { /* 查不到就靠确定性 id 兜底 */ }
+      if (exists) continue;
+      const ref = db.collection('media_items').doc(recordDocId('mimp-', e.kind + '|' + e.name, 1));
+      const existing = await ref.get();
+      if (existing && existing.exists) continue;
+      await ref.set({
+        kind: e.kind,
+        name: e.name,
+        coverUrl: e.coverUrl || null,
+        releaseDate: e.releaseDate || null,
+        finishedDate: e.finishedDate || '',
+        count: e.count != null ? e.count : null,
+        rating: null,
+        note: e.note || '',
+        favorite: false,
+        series: e.series || '',
+        summary: e.summary || ''
+      });
+      added++;
+    }
+    return added;
+  }
+
+  function maybeAutoMediaImports() {
+    if (mediaImportsAutoDone || !canEdit() || !db || !mediaImportsData || !mediaLoaded) return;
+    mediaImportsAutoDone = true;
+    applyMediaImportsData().then((added) => {
+      if (added > 0) {
+        showNotice('✅ 已补录 ' + added + ' 条 GalGame / 小说 / 漫画条目。');
+      }
+    }).catch(() => { mediaImportsAutoDone = false; /* 失败下次快照/登录再试 */ });
   }
 
   // ---------- 访客记录（visits 集合，仅主人可见） ----------
@@ -5443,6 +5516,7 @@
       accessChoice = 'signed-in';   // 登录本身即满足门禁
       enrichAutoDone = false;       // 每次登录都允许自动补全跑一次
       mediaEnrichAutoDone = false;  // 媒体补全同理
+      mediaImportsAutoDone = false; // 媒体补录同理
       renamesAutoDone = false;      // 自动改名同理
       importsAutoDone = false;      // 自动补录同理
     }
@@ -5472,6 +5546,7 @@
       if (!cloudSkipped) {
       probeEnrich();
       probeMediaEnrich();
+      probeMediaImports();
       probeRenames();
       probeCleanup();
       probeImports();
