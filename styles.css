@@ -1184,3 +1184,23 @@ button, a, input, select, textarea, [tabindex], .chip, .subchip, .card { outline
 .menu-day-title { margin: 2px 0 8px; }
 .menu-meal { margin: 0 0 8px; font-size: 14px; line-height: 1.6; }
 .menu-prep, .menu-exercise { color: var(--muted); }
+
+/* ---------- v67 记晨重（菜单页顶部，本地记录） ---------- */
+.weight-value-row { text-align: center; margin: 6px 0 2px; }
+#weight-value { font-size: 42px; font-weight: 800; color: var(--accent); }
+.weight-unit { font-size: 16px; color: var(--muted); margin-left: 4px; }
+.weight-controls { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+.weight-controls .weight-step { flex: none; padding: 8px 10px; }
+#weight-slider { flex: 1; min-width: 0; accent-color: var(--accent); height: 32px; }
+.weight-save-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 6px 0; }
+#weight-date { font: inherit; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--text); }
+.weight-saved-tip { color: var(--accent); font-size: 13px; }
+.weight-summary { font-size: 15px; margin: 8px 0 4px; }
+.weight-chart svg { width: 100%; height: auto; display: block; }
+.weight-line { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.weight-dot { fill: var(--accent); }
+.weight-goal-line { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 6 5; }
+.weight-chart-text { fill: var(--muted); font-size: 12px; }
+.weight-list { margin-top: 6px; }
+.weight-row { display: flex; justify-content: space-between; padding: 6px 4px; border-bottom: 1px dashed var(--border); font-size: 14px; }
+.weight-row:last-child { border-bottom: none; }

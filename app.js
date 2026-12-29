@@ -964,6 +964,10 @@
     bnGuide: $('bn-guide'), bnStats: $('bn-stats'), bnMenu: $('bn-menu'),
     viewMenu: $('view-menu'), menuQuickref: $('menu-quickref'),
     menuDays: $('menu-days'), menuEmpty: $('menu-empty'),
+    weightValue: $('weight-value'), weightSlider: $('weight-slider'),
+    weightDate: $('weight-date'), weightSave: $('weight-save'),
+    weightSavedTip: $('weight-saved-tip'), weightSummary: $('weight-summary'),
+    weightChart: $('weight-chart'), weightList: $('weight-list'),
     libSubbar: $('lib-subbar'), disSubbar: $('dis-subbar'),
     libChipCatalogue: $('lib-chip-catalogue'), libChipUnfinished: $('lib-chip-unfinished'),
     libChipSeries: $('lib-chip-series'), disChipAnniv: $('dis-chip-anniv'),
@@ -1227,7 +1231,111 @@
     const p = (n) => String(n).padStart(2, '0');
     return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
   }
+  // ---------- 记晨重（v67）：菜单页顶部，数据只存本地 localStorage ----------
+  // key fanju-weight-log：[{date:'YYYY-MM-DD', jin:160.6}]，同日覆盖。
+  // 不碰 Firestore/权限/同步；软件版离线可用。目标 150 斤。
+  const WEIGHT_KEY = 'fanju-weight-log';
+  const WEIGHT_GOAL = 150;
+  const WEIGHT_SEED = [
+    { date: '2026-12-14', jin: 163 }, { date: '2026-12-15', jin: 161.3 },
+    { date: '2026-12-16', jin: 160 }, { date: '2026-12-17', jin: 159.6 },
+    { date: '2026-12-18', jin: 160.3 }, { date: '2026-12-21', jin: 159.3 },
+    { date: '2026-12-22', jin: 158 }, { date: '2026-12-25', jin: 160.7 },
+    { date: '2026-12-29', jin: 160.6 },
+  ];
+  function weightRound1(n) { return Math.round(n * 10) / 10; }
+  function loadWeightLog() {
+    let log = null;
+    try {
+      const raw = window.localStorage && window.localStorage.getItem(WEIGHT_KEY);
+      if (raw) log = JSON.parse(raw);
+    } catch (e) { log = null; }
+    if (!Array.isArray(log) || !log.length) {
+      log = WEIGHT_SEED.slice();
+      saveWeightLog(log);
+    }
+    return log
+      .filter((r) => r && /^\d{4}-\d{2}-\d{2}$/.test(r.date) && isFinite(Number(r.jin)))
+      .map((r) => ({ date: r.date, jin: weightRound1(Number(r.jin)) }))
+      .sort((a, b) => a.date.localeCompare(b.date));
+  }
+  function saveWeightLog(log) {
+    try {
+      if (window.localStorage) window.localStorage.setItem(WEIGHT_KEY, JSON.stringify(log));
+    } catch (e) { /* 本地存储不可用时静默 */ }
+  }
+  function setWeightPicker(jin) {
+    if (!els.weightSlider) return;
+    const v = weightRound1(Math.min(Number(els.weightSlider.max), Math.max(Number(els.weightSlider.min), jin)));
+    els.weightSlider.value = String(v);
+    if (els.weightValue) els.weightValue.textContent = v.toFixed(1);
+  }
+  let weightWired = false;
+  function renderWeight() {
+    if (!els.weightSlider || !els.weightSummary) return;
+    const log = loadWeightLog();
+    const latest = log.length ? log[log.length - 1] : { date: menuDateStr(0), jin: 160.6 };
+    // 滑动范围 = 上次记录 ±5 斤，减重后自动跟着平移，不写死
+    els.weightSlider.min = String(weightRound1(latest.jin - 5));
+    els.weightSlider.max = String(weightRound1(latest.jin + 5));
+    els.weightSlider.step = '0.1';
+    setWeightPicker(latest.jin);
+    if (els.weightDate && !els.weightDate.value) els.weightDate.value = menuDateStr(0);
+    const diff = weightRound1(latest.jin - WEIGHT_GOAL);
+    els.weightSummary.textContent = '最新晨重 ' + latest.jin.toFixed(1) + ' 斤（' + latest.date + '），' +
+      (diff > 0 ? '距目标150斤还差 ' + diff.toFixed(1) + ' 斤。' : '已达到目标150斤，稳住！');
+    // 简单折线图（纯 SVG，无外部库）：全部记录 + 150 斤目标虚线
+    if (els.weightChart) {
+      const W = 640, H = 180, padL = 44, padR = 14, padT = 14, padB = 26;
+      const vals = log.map((r) => r.jin).concat([WEIGHT_GOAL]);
+      let lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+      if (hi - lo < 4) { hi += 2; lo -= 2; }
+      const x = (i) => padL + (log.length <= 1 ? (W - padL - padR) / 2 : i * (W - padL - padR) / (log.length - 1));
+      const y = (v) => padT + (hi - v) * (H - padT - padB) / (hi - lo);
+      const pts = log.map((r, i) => x(i).toFixed(1) + ',' + y(r.jin).toFixed(1)).join(' ');
+      const dots = log.map((r, i) =>
+        '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(r.jin).toFixed(1) + '" r="3.5" class="weight-dot"><title>' +
+        esc(r.date) + ' ' + r.jin.toFixed(1) + '斤</title></circle>').join('');
+      els.weightChart.innerHTML =
+        '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="晨重趋势图">' +
+        '<line x1="' + padL + '" y1="' + y(WEIGHT_GOAL).toFixed(1) + '" x2="' + (W - padR) +
+        '" y2="' + y(WEIGHT_GOAL).toFixed(1) + '" class="weight-goal-line"/>' +
+        '<text x="' + (W - padR) + '" y="' + (y(WEIGHT_GOAL) - 5).toFixed(1) +
+        '" text-anchor="end" class="weight-chart-text">目标150斤</text>' +
+        '<text x="' + (padL - 6) + '" y="' + (y(hi) + 4).toFixed(1) +
+        '" text-anchor="end" class="weight-chart-text">' + hi.toFixed(1) + '</text>' +
+        '<text x="' + (padL - 6) + '" y="' + (y(lo) + 4).toFixed(1) +
+        '" text-anchor="end" class="weight-chart-text">' + lo.toFixed(1) + '</text>' +
+        (log.length ? '<text x="' + padL + '" y="' + (H - 6) + '" class="weight-chart-text">' + esc(log[0].date.slice(5)) + '</text>' +
+          '<text x="' + (W - padR) + '" y="' + (H - 6) + '" text-anchor="end" class="weight-chart-text">' +
+          esc(latest.date.slice(5)) + '</text>' : '') +
+        '<polyline points="' + pts + '" class="weight-line"/>' + dots + '</svg>';
+    }
+    if (els.weightList) {
+      els.weightList.innerHTML = log.slice().reverse().slice(0, 14).map((r) =>
+        '<div class="weight-row"><span>' + esc(r.date) + '</span><b>' + r.jin.toFixed(1) + ' 斤</b></div>').join('');
+    }
+    if (!weightWired) {
+      weightWired = true;
+      els.weightSlider.addEventListener('input', () => setWeightPicker(Number(els.weightSlider.value)));
+      document.querySelectorAll('.weight-step').forEach((btn) => {
+        btn.addEventListener('click', () => setWeightPicker(Number(els.weightSlider.value) + Number(btn.dataset.delta)));
+      });
+      if (els.weightSave) els.weightSave.addEventListener('click', () => {
+        const date = (els.weightDate && els.weightDate.value) || menuDateStr(0);
+        const jin = weightRound1(Number(els.weightSlider.value));
+        const cur = loadWeightLog().filter((r) => r.date !== date);
+        cur.push({ date, jin });
+        cur.sort((a, b) => a.date.localeCompare(b.date));
+        saveWeightLog(cur);
+        if (els.weightSavedTip) els.weightSavedTip.textContent = '已保存 ' + date + ' ' + jin.toFixed(1) + ' 斤';
+        renderWeight();
+        setWeightPicker(jin);
+      });
+    }
+  }
   function renderMenu() {
+    renderWeight();
     if (!els.menuQuickref || !els.menuDays) return;
     if (!menuData) {
       if (!menuLoading) {
