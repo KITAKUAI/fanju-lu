@@ -378,12 +378,26 @@
     <div id="visits-list" class="visits-list"></div>
     <p id="visits-empty" class="empty-tip hidden">暂无访客记录。</p>
   </section>
+  <!-- 菜单（v66）：做法速查 + 每日菜单，数据在 menu-data.json，纯展示 -->
+  <section id="view-menu" class="hidden">
+    <div class="stat-section tint-1">
+      <h3 class="section-title">做法速查（海拔1120米）</h3>
+      <p class="stats-note">忘记煮多久就看这里：电磁炉功率、分钟数、怎么判断熟没熟。食物重量一律用克。</p>
+      <div id="menu-quickref" class="menu-quickref"></div>
+    </div>
+    <div class="stat-section tint-2">
+      <h3 class="section-title">每日菜单</h3>
+      <div id="menu-days" class="menu-days"></div>
+      <p id="menu-empty" class="empty-tip hidden">菜单数据还没加载出来，联网刷新一下试试。</p>
+    </div>
+  </section>
 </main>
 <!-- 底部主导航（phase 31 重构）：5 个大区 -->
 <nav id="bottom-nav" class="bottom-nav hidden">
   <button id="bn-lib" class="bn-item"><svg class="bn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg><span>片库</span></button>
   <button id="bn-guide" class="bn-item"><svg class="bn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg><span>导视</span></button>
   <button id="bn-stats" class="bn-item"><svg class="bn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg><span>统计</span></button>
+  <button id="bn-menu" class="bn-item"><svg class="bn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v7a2 2 0 0 0 2 2h0a2 2 0 0 0 2-2V3"/><path d="M6 3v18"/><path d="M20 15V2a5 5 0 0 0-4 5v6a2 2 0 0 0 2 2h2Zm0 0v7"/></svg><span>菜单</span></button>
   <button id="btn-settings" class="bn-item"><svg class="bn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="21" y1="4" x2="14" y2="4"/><line x1="10" y1="4" x2="3" y2="4"/><line x1="21" y1="12" x2="12" y2="12"/><line x1="8" y1="12" x2="3" y2="12"/><line x1="21" y1="20" x2="16" y2="20"/><line x1="12" y1="20" x2="3" y2="20"/><line x1="14" y1="2" x2="14" y2="6"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="16" y1="18" x2="16" y2="22"/></svg><span>设置</span></button>
 </nav>
 
@@ -490,7 +504,7 @@
         </span>
       </div>
       <button id="settings-close-2" class="btn btn-primary settings-close-bottom">关闭</button>
-      <p class="settings-version">番剧录 v65</p>
+      <p class="settings-version">番剧录 v66</p>
     </div>
   </div>
 </div>

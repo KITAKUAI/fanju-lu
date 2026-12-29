@@ -1171,3 +1171,16 @@ button, a, input, select, textarea, [tabindex], .chip, .subchip, .card { outline
 .otd-quote-line { font-family: 'LXGW WenKai', serif; color: var(--muted); font-size: 14px; line-height: 1.65; margin: 7px 2px 0; }
 .otd-quote-line::before { content: '「'; }
 .otd-quote-line::after { content: '」'; }
+
+/* ---------- v66 菜单栏目：做法速查 + 每日菜单 ---------- */
+.menu-quickref { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+.menu-qr-card { border: 1px solid var(--border); background: var(--surface); border-radius: 12px; padding: 10px 12px; }
+.menu-qr-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.menu-qr-time { color: var(--accent); font-weight: 700; white-space: nowrap; }
+.menu-qr-power { color: var(--muted); font-size: 13px; margin: 2px 0 4px; }
+.menu-qr-how { margin: 0; font-size: 14px; line-height: 1.55; }
+.menu-day { border: 1px solid var(--border); background: var(--surface); border-radius: 12px; padding: 10px 14px; margin-bottom: 10px; }
+.menu-day-top { border-color: var(--accent); }
+.menu-day-title { margin: 2px 0 8px; }
+.menu-meal { margin: 0 0 8px; font-size: 14px; line-height: 1.6; }
+.menu-prep, .menu-exercise { color: var(--muted); }

@@ -961,7 +961,9 @@
     viewSeasons: $('view-seasons'), viewSeries: $('view-series'), viewMedia: $('view-media'),
     tabVisits: $('tab-visits'), favTabCount: $('fav-tab-count'),
     bottomNav: $('bottom-nav'), bnLib: $('bn-lib'),
-    bnGuide: $('bn-guide'), bnStats: $('bn-stats'),
+    bnGuide: $('bn-guide'), bnStats: $('bn-stats'), bnMenu: $('bn-menu'),
+    viewMenu: $('view-menu'), menuQuickref: $('menu-quickref'),
+    menuDays: $('menu-days'), menuEmpty: $('menu-empty'),
     libSubbar: $('lib-subbar'), disSubbar: $('dis-subbar'),
     libChipCatalogue: $('lib-chip-catalogue'), libChipUnfinished: $('lib-chip-unfinished'),
     libChipSeries: $('lib-chip-series'), disChipAnniv: $('dis-chip-anniv'),
@@ -1103,6 +1105,7 @@
     els.bnLib.classList.toggle('locked', locked);
     els.bnGuide.classList.toggle('locked', locked);
     els.bnStats.classList.toggle('locked', locked);
+    if (els.bnMenu) els.bnMenu.classList.toggle('locked', locked);
     els.btnGoCatalogue.classList.toggle('locked', locked);
     els.btnGoStats.classList.toggle('locked', locked);
     // 媒体新增按钮只有本人能用
@@ -1166,6 +1169,7 @@
     els.bnLib.classList.toggle('active', LIB_VIEWS.indexOf(view) !== -1);
     els.bnGuide.classList.toggle('active', DIS_VIEWS.indexOf(view) !== -1);
     els.bnStats.classList.toggle('active', view === 'stats');
+    if (els.bnMenu) els.bnMenu.classList.toggle('active', view === 'menu');
     els.libSubbar.classList.toggle('hidden', !(canBrowse() && LIB_VIEWS.indexOf(view) !== -1));
     els.disSubbar.classList.toggle('hidden', !(canBrowse() && DIS_VIEWS.indexOf(view) !== -1));
     els.libChipUnfinished.classList.toggle('active', view === 'unfinished');
@@ -1194,6 +1198,7 @@
     els.viewOnThisDay.classList.toggle('hidden', !browse || view !== 'onthisday');
     els.viewSeries.classList.toggle('hidden', !browse || view !== 'series');
     els.viewMedia.classList.toggle('hidden', !browse || view !== 'media');
+    if (els.viewMenu) els.viewMenu.classList.toggle('hidden', !browse || view !== 'menu');
     // 访客记录视图双保险：不是主人本人就绝不显示（标签隐藏之外，视图本身再验一次）
     els.viewVisits.classList.toggle('hidden', !(browse && view === 'visits' && isOwner()));
     applyNavVisibility();
@@ -1209,6 +1214,54 @@
     if (browse && view === 'series') renderSeriesDetail();
     if (browse && view === 'media') renderMedia();
     if (browse && view === 'visits' && isOwner()) loadVisits();
+    if (browse && view === 'menu') renderMenu();
+  }
+  // ---------- 菜单（v66）：做法速查 + 每日菜单，数据在 menu-data.json ----------
+  // 更新菜单：往 menu-data.json 的 days 里加新的一天（或改 quickref），
+  // 重新部署该文件即可；页面按日期倒序展示，今天/明天自动置顶。
+  // 纯展示，不读写任何云端/本地记录数据。
+  let menuData = null;
+  let menuLoading = false;
+  function menuDateStr(offset) {
+    const d = new Date(); d.setDate(d.getDate() + (offset || 0));
+    const p = (n) => String(n).padStart(2, '0');
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+  function renderMenu() {
+    if (!els.menuQuickref || !els.menuDays) return;
+    if (!menuData) {
+      if (!menuLoading) {
+        menuLoading = true;
+        fetch('./menu-data.json', { cache: 'no-store' })
+          .then((r) => (r.ok ? r.json() : Promise.reject(new Error('menu-data ' + r.status))))
+          .then((data) => { menuData = data; menuLoading = false; renderMenu(); })
+          .catch(() => { menuLoading = false; if (els.menuEmpty) els.menuEmpty.classList.remove('hidden'); });
+      }
+      return;
+    }
+    if (els.menuEmpty) els.menuEmpty.classList.add('hidden');
+    const quick = Array.isArray(menuData.quickref) ? menuData.quickref : [];
+    els.menuQuickref.innerHTML = quick.map((q) =>
+      '<div class="menu-qr-card"><div class="menu-qr-head"><b>' + esc(q.name) + '</b>' +
+      '<span class="menu-qr-time">' + esc(q.time) + '</span></div>' +
+      '<div class="menu-qr-power">电磁炉 ' + esc(q.power) + '</div>' +
+      '<p class="menu-qr-how">' + esc(q.how) + '</p></div>').join('');
+    const today = menuDateStr(0), tomorrow = menuDateStr(1);
+    const days = (Array.isArray(menuData.days) ? menuData.days.slice() : [])
+      .sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    // 今天/明天置顶（明天在最前，其次今天），其余按日期倒序
+    const rank = (d) => (d.date === tomorrow ? 0 : d.date === today ? 1 : 2);
+    days.sort((a, b) => rank(a) - rank(b) || String(b.date).localeCompare(String(a.date)));
+    els.menuDays.innerHTML = days.map((d) => {
+      const tag = d.date === today ? ' · 今天' : d.date === tomorrow ? ' · 明天' : '';
+      const meals = (d.meals || []).map((m) =>
+        '<p class="menu-meal">' + esc(m.text).replace(/\n/g, '<br>') + '</p>').join('');
+      const prep = d.prep ? '<p class="menu-meal menu-prep">' + esc(d.prep).replace(/\n/g, '<br>') + '</p>' : '';
+      const ex = d.exercise ? '<p class="menu-meal menu-exercise">' + esc(d.exercise).replace(/\n/g, '<br>') + '</p>' : '';
+      return '<div class="menu-day' + (tag ? ' menu-day-top' : '') + '">' +
+        '<h4 class="menu-day-title">' + esc(d.date) + ' ' + esc(d.weekday || '') + tag + '</h4>' +
+        meals + prep + ex + '</div>';
+    }).join('');
   }
   // 媒体页签：三个页签共用一个视图，点哪个就切到哪个 kind（并退出系列详情）
   function setMediaKind(kind) {
@@ -1347,7 +1400,7 @@
     // 门禁：还没选登录方式时，全部目录/统计/收藏/想看等进不去——留在主页并提示先选
     if ((view === 'catalogue' || view === 'stats' || view === 'favorites' || view === 'watchlist' ||
          view === 'unfinished' || view === 'sequels' || view === 'seasons' || view === 'series' || view === 'onthisday' ||
-         view === 'media' || view === 'visits' || view === 'anniv') && !gateOpen()) {
+         view === 'media' || view === 'visits' || view === 'anniv' || view === 'menu') && !gateOpen()) {
       state.view = 'home';
       applyView();
       applyAccessUI();
@@ -1377,6 +1430,7 @@
   });
   els.bnGuide.addEventListener('click', () => setView('seasons'));
   els.bnStats.addEventListener('click', () => setView('stats'));
+  if (els.bnMenu) els.bnMenu.addEventListener('click', () => setView('menu'));
   els.libChipCatalogue.addEventListener('click', () => setView('catalogue'));
   els.libChipUnfinished.addEventListener('click', () => setView('unfinished'));
   els.libChipFavorites.addEventListener('click', () => setView('favorites'));
