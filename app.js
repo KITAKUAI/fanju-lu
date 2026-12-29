@@ -967,6 +967,7 @@
     weightValue: $('weight-value'), weightSlider: $('weight-slider'),
     weightDate: $('weight-date'), weightSave: $('weight-save'),
     weightSavedTip: $('weight-saved-tip'), weightSummary: $('weight-summary'),
+    weightAverages: $('weight-averages'),
     weightChart: $('weight-chart'), weightList: $('weight-list'),
     libSubbar: $('lib-subbar'), disSubbar: $('dis-subbar'),
     libChipCatalogue: $('lib-chip-catalogue'), libChipUnfinished: $('lib-chip-unfinished'),
@@ -1243,7 +1244,8 @@
     { date: '2026-12-22', jin: 158 }, { date: '2026-12-25', jin: 160.7 },
     { date: '2026-12-29', jin: 160.6 },
   ];
-  function weightRound1(n) { return Math.round(n * 10) / 10; }
+  // +1e-6 抵消浮点误差：160.65 应四舍五入为 160.7，不是 160.6
+  function weightRound1(n) { return Math.round(n * 10 + 1e-6) / 10; }
   function loadWeightLog() {
     let log = null;
     try {
@@ -1284,6 +1286,26 @@
     const diff = weightRound1(latest.jin - WEIGHT_GOAL);
     els.weightSummary.textContent = '最新晨重 ' + latest.jin.toFixed(1) + ' 斤（' + latest.date + '），' +
       (diff > 0 ? '距目标150斤还差 ' + diff.toFixed(1) + ' 斤。' : '已达到目标150斤，稳住！');
+    // 平均体重（v68，纯本地计算）：近7天 = 最新记录日往前共7个自然日，
+    // 只平均有记录的日子并标注天数；全部平均 = 所有记录平均。单日波动大，看平均更准。
+    if (els.weightAverages) {
+      const avg = (rows) => rows.length
+        ? weightRound1(rows.reduce((s, r) => s + r.jin, 0) / rows.length) : null;
+      const end = new Date(latest.date + 'T00:00:00');
+      const start = new Date(end); start.setDate(start.getDate() - 6);
+      const p2 = (n) => String(n).padStart(2, '0');
+      const startStr = start.getFullYear() + '-' + p2(start.getMonth() + 1) + '-' + p2(start.getDate());
+      const last7 = log.filter((r) => r.date >= startStr && r.date <= latest.date);
+      const avg7 = avg(last7), avgAll = avg(log);
+      els.weightAverages.innerHTML =
+        '<div class="weight-avg"><span>近7天平均</span><b>' +
+        (avg7 === null ? '—' : avg7.toFixed(1) + ' 斤') + '</b>' +
+        '<small>' + esc(startStr.slice(5)) + '~' + esc(latest.date.slice(5)) +
+        '，' + last7.length + '天有记录</small></div>' +
+        '<div class="weight-avg"><span>全部平均</span><b>' +
+        (avgAll === null ? '—' : avgAll.toFixed(1) + ' 斤') + '</b>' +
+        '<small>共' + log.length + '条记录</small></div>';
+    }
     // 简单折线图（纯 SVG，无外部库）：全部记录 + 150 斤目标虚线
     if (els.weightChart) {
       const W = 640, H = 180, padL = 44, padR = 14, padT = 14, padB = 26;

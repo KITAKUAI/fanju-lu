@@ -1,6 +1,17 @@
 {
- "_说明": "番剧录「菜单」页数据。更新方法：往 days 数组里加新的一天（date/weekday/meals[{label,text}]/prep/exercise），或改 quickref 速查条目，然后重新部署 menu-data.json 即可；页面按日期倒序展示，今天/明天自动置顶。食物重量一律用克。",
+ "_说明": "番剧录「菜单」页数据。更新方法：往 days 数组里加新的一天（date/weekday/meals[{label,text}]/prep/exercise），或改 quickref 速查条目，然后重新部署 menu-data.json 即可；页面按日期倒序展示，今天/明天自动置顶。食物重量一律用克。 weight 字段是体重摘要（latest/avg7/avg7Days/avgAll/records/target），每日菜单同步时一并按最新晨重记录更新；页面平均体重以设备本地记录计算为准，weight 仅作同步参考，不覆盖本地记录。",
  "updated": "2026-12-29",
+ "weight": {
+  "latest": {
+   "date": "2026-12-29",
+   "jin": 160.6
+  },
+  "avg7": 160.7,
+  "avg7Days": 2,
+  "avgAll": 160.3,
+  "records": 9,
+  "target": 150
+ },
  "quickref": [
   {
    "name": "水煮鸡胸（切条）",
