@@ -3519,6 +3519,31 @@
           ]
         },
         {
+          "name": "朱色假面 第2部分",
+          "releaseDate": "2027-04-01",
+          "coverUrl": "https://lain.bgm.tv/pic/cover/l/3b/2c/637949_s8S2Z.jpg",
+          "episodes": null,
+          "summary": "《朱色假面》第2部分，佩尔为销毁师父打造的全部面具、赎清自己的罪，继续踏上与强敌对峙的旅程。",
+          "tags": [
+            "战斗",
+            "奇幻",
+            "热血",
+            "冒险"
+          ]
+        },
+        {
+          "name": "涌动千年家族",
+          "releaseDate": "2027-04-01",
+          "coverUrl": "https://lain.bgm.tv/pic/cover/l/c8/5a/684433_dRROr.jpg",
+          "episodes": null,
+          "summary": "因不老不死的诅咒活了千年的贝恩菲尔德一家七兄妹，为躲避觊觎其力量的组织时隔数百年重聚，展开无厘头的共同生活。",
+          "tags": [
+            "搞笑",
+            "日常",
+            "奇幻"
+          ]
+        },
+        {
           "name": "狐狸女孩Q",
           "releaseDate": "2027-04-04",
           "coverUrl": "https://lain.bgm.tv/pic/cover/l/54/02/672301_4ajF2.jpg",
@@ -3697,6 +3722,18 @@
             "奇幻",
             "热血"
           ]
+        },
+        {
+          "name": "泛而不精的我被逐出了勇者队伍 第二季",
+          "releaseDate": "2027-07-01",
+          "coverUrl": "https://lain.bgm.tv/pic/cover/l/b9/c9/637123_tqtaP.jpg",
+          "episodes": null,
+          "summary": "《泛而不精的我被逐出了勇者队伍》第二季，被逐出勇者队伍的冒险者的故事继续展开。",
+          "tags": [
+            "奇幻",
+            "战斗",
+            "冒险"
+          ]
         }
       ]
     },
@@ -3791,6 +3828,38 @@
             "搞笑",
             "日常",
             "战斗"
+          ]
+        },
+        {
+          "name": "琉璃龙龙",
+          "releaseDate": "2027-10-01",
+          "coverUrl": "https://lain.bgm.tv/pic/cover/l/b1/9b/618472_JKMg3.jpg",
+          "episodes": null,
+          "summary": "某天早上突然长出龙角的高中生青木琉璃，一边偶尔吐火放电，一边过着和朋友打长电话、放学后学习、参加学校活动的普通高中生活。",
+          "tags": [
+            "日常",
+            "校园",
+            "奇幻",
+            "搞笑"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2028-spring",
+      "label": "2028年春季（4月）",
+      "items": [
+        {
+          "name": "关于我转生变成史莱姆这档事 第四季 第5部分",
+          "releaseDate": "2028-04-01",
+          "coverUrl": "https://lain.bgm.tv/pic/cover/l/92/7b/616598_wvhBB.jpg",
+          "episodes": null,
+          "summary": "《关于我转生变成史莱姆这档事》第四季第5部分，利姆鲁的故事继续展开。",
+          "tags": [
+            "转生",
+            "异世界",
+            "战斗",
+            "奇幻"
           ]
         }
       ]
